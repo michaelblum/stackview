@@ -85,6 +85,27 @@ def parse(provider, help_text, catalog=""):
     return models, efforts
 
 
+def mcp_inventory(binary, help_text):
+    """Configuration is separate from runtime access. Never retain plugin details."""
+    out = dict(configured="unknown", enabled_plugins=None, access="unverified",
+               verify="Check /mcp in the intended workspace for any required server.")
+    if re.search(r"(?m)^\s*mcp\s+", help_text) and "list" in read(binary, "help", "mcp"):
+        listing = read(binary, "mcp", "list").strip()
+        if listing == "No MCP servers configured.":
+            out["configured"] = "none listed (plugins may still supply servers)"
+        elif listing:
+            out["configured"] = "inspect agy mcp list locally"
+    if re.search(r"(?m)^\s*plugin\s+", help_text) and "--json" in read(binary, "help", "plugin"):
+        try:
+            plugins = json.loads(read(binary, "plugin", "list", "--json"))
+            if isinstance(plugins, list) and all(isinstance(p, dict) and
+                    isinstance(p.get("enabled"), bool) for p in plugins):
+                out["enabled_plugins"] = sum(p["enabled"] for p in plugins)
+        except ValueError:
+            pass
+    return out
+
+
 def inspect(provider, binary, docs):
     row = dict(provider=provider, path=binary, models={}, efforts=[], catalog="unavailable",
                documentation=documentation(provider) if docs else dict(url=DOCS[provider], status="offline"))
@@ -97,6 +118,7 @@ def inspect(provider, binary, docs):
     if provider == "antigravity":
         if re.search(r"(?m)^\s*usage\s+", help_text) and "--json" in read(binary, "usage", "--help"):
             row["usage_surface"] = "agy usage --json"
+        row["mcp"] = mcp_inventory(binary, help_text)
         guide = Path.home()/".gemini/antigravity-cli/builtin/skills/agy-customizations/SKILL.md"
         row["local_customization_guide"] = guide.is_file()
     raw = ""

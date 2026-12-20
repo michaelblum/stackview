@@ -170,6 +170,44 @@ def claude(binary):
         os.close(slave)
 
 
+def codexbar(binary, provider):
+    """Local CLI-only fallback. Project only fresh numeric windows from one account."""
+    raw = subprocess.check_output(
+        [str(binary), "usage", "--provider", provider, "--source", "cli",
+         "--format", "json", "--no-credits"], timeout=12, stdin=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, cwd=binary.parent)
+    rows = json.loads(raw)
+    if not isinstance(rows, list) or len(rows) != 1:
+        return {}
+    row = rows[0]
+    if row.get("provider") != provider or row.get("error"):
+        return {}
+    usage = row["usage"]
+    stamp = datetime.fromisoformat(usage["updatedAt"].replace("Z", "+00:00"))
+    if not 0 <= (datetime.now(timezone.utc)-stamp).total_seconds() <= 300:
+        return {}
+    values = {}
+    for slot in ("primary", "secondary", "tertiary"):
+        data = usage.get(slot)
+        if not data:
+            continue
+        minutes = data.get("windowMinutes")
+        if type(minutes) is not int or not 0 < minutes <= 525600:
+            continue
+        reset = data.get("resetsAt")
+        if reset:
+            parsed = datetime.fromisoformat(reset.replace("Z", "+00:00"))
+            if parsed.tzinfo is None or parsed <= stamp:
+                continue
+            reset = parsed.astimezone(timezone.utc).isoformat()
+        values[f"{slot} {minutes}min"] = window(data["usedPercent"], reset)
+    return values
+
+
+CODEXBAR = Path.home()/".config/review-with-jury/tools/codexbar"/(
+    "codexbar.exe" if os.name == "nt" else "codexbar")
+
+
 def capture(seats):
     def read(seat):
         try:
@@ -177,7 +215,15 @@ def capture(seats):
             values = {"A":claude,"B":agy,"C":codex}[seat](binary) if binary else {}
         except Exception:
             values = {}
-        return {"at":now(), "source":PROVIDERS[seat], "windows":values,
+        reader = "provider"
+        if not values and CODEXBAR.is_file():
+            try:
+                values = codexbar(CODEXBAR, PROVIDERS[seat])
+                reader = "codexbar"
+            except Exception:
+                pass
+        return {"at":now(), "source":PROVIDERS[seat], "reader":reader if values else None,
+                "scope":"account", "windows":values,
                 "status":"observed" if values else "unavailable"}
     with ThreadPoolExecutor(max_workers=3) as pool:
         return dict(zip(seats, pool.map(read, seats)))
@@ -189,7 +235,9 @@ def changes(start, end):
         for key, before in result["windows"].items():
             after = end.get(seat,{}).get("windows",{}).get(key)
             diff, reason = None, None
-            if not after:
+            if result.get("reader") != end.get(seat, {}).get("reader") and after:
+                reason = "reader changed"
+            elif not after:
                 reason = "missing end reading"
             elif not before["reset"] or before["reset"] != after["reset"]:
                 reason = "reset changed or unavailable"

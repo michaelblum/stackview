@@ -37,3 +37,13 @@ On later steps check the bound ID before resuming. If a reviewer cannot write lo
 Adaptive seats own their tools and any internal helpers allowed by the host. The same authorization, evidence boundary and remaining time follow the work. The seat consolidates one return, finishes or cancels its helpers, and stays isolated from other seats. Team size never changes the comparison. Solo requests individual work, not a guarantee about provider internals.
 
 Claude uses default built-ins in plan mode for adaptive work, or Read/Glob/Grep for solo. Its direct adapter isolates MCP. Antigravity requests plan mode and terminal sandboxing. Codex requests a read-only shell. Approved connectors can be used through the host or an explicit handoff. Tool policies and shared filesystem access vary. Use disposable environments for sensitive work. These controls provide procedural separation, not guaranteed host isolation.
+
+## Antigravity plugin access
+
+A startup warning about reloading plugin servers while sign-in is pending warrants a targeted check when the brief depends on MCP. A successful account read or model turn only establishes that particular capability.
+
+- Use `discover --probe` for configuration hints. An empty `agy mcp list` can coexist with enabled plugins. Check `agy plugin list --json` locally. Keep paths and account information private.
+- In an approved workspace, wait for sign-in and inspect `/mcp` in the interactive CLI. Check the required server and its advertised tools. Never send that slash command as a model prompt. A listed tool may still lack permission for a particular operation.
+- For **Auth Needed**, the server's Authenticate action starts a separate provider consent flow. Let the user complete it privately, then recheck the server. Avoid resets of unrelated accounts or changes to plugins. If access is essential, disclose the gap and choose an authorized alternative or pause that part. An unrelated connector need not block an independent review.
+
+See [Google's MCP guide](https://antigravity.google/docs/mcp/) for configuration scopes and authentication.

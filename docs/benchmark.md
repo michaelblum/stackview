@@ -75,3 +75,9 @@ After close, use `usage RUN` for account changes and `accounting RUN` for privat
 For subscription work the optional full-use allocation is the monthly fee multiplied by 12/52 and by the ratio of measured API-equivalent work to the sampled weekly API equivalent. It assumes full use throughout the year. The sensitivity range substitutes the sample's middle-half endpoints. A third-party sample with a different model mix, small cohort, or price revision is especially uncertain. Wokey sells a competing service. The reader rejects stale publication and sample dates. No cash cost or remaining quota can be inferred from this allocation. Missing rows stay unpriced. Provider-reported usage, API values, subscription allocation and overages must never be summed together.
 
 For Google AI Ultra, use reported quota windows and any actual overage record. Storage size, subscription fee and model group percentages alone do not determine token value. For API and mixed plans verify actual expenses with the relevant provider invoice.
+
+## Existing tools and evidence
+
+Use [CodexBar](https://github.com/steipete/CodexBar/releases) as an optional local fallback. See [setup and measurement boundaries](../skills/review-with-jury/references/benchmark.md#external-account-reader). A provider reader can expose more windows than a normalized report. For privacy, inspect only the projected output from `usage RUN`. Raw third-party JSON can include account identities. The release ZIP contains no third-party binaries.
+
+Accounting reports tag complete, partial or absent price coverage. Community scenarios include the sample size and observation week where available. The invoice field stays empty because no invoice reader is connected.

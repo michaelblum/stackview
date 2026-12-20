@@ -22,7 +22,7 @@ class Meters(unittest.TestCase):
             self.assertIsNone(meters.changes(start,end)[0]["used_points"])
 
     def test_unsupported_meter_is_nonfatal(self):
-        with patch.object(meters,"discover",side_effect=ValueError("PRIVATE")):
+        with patch.object(meters,"CODEXBAR",Path(__file__).parent), patch.object(meters,"discover",side_effect=ValueError("PRIVATE")):
             results=meters.capture("ABC")
         self.assertNotIn("PRIVATE",str(results))
         self.assertTrue(all(v["status"]=="unavailable" for v in results.values()))
@@ -74,3 +74,44 @@ class Meters(unittest.TestCase):
                 path.write_text(json.dumps(dict(codex=dict(type="api",**bad))))
                 with self.assertRaises(ValueError):
                     billing.profile(path)
+
+
+class ExternalReaders(unittest.TestCase):
+    def test_codexbar_projects_one_fresh_account(self):
+        from datetime import datetime, timezone
+        data = dict(updatedAt=datetime.now(timezone.utc).isoformat(), accountEmail="PRIVATE",
+                    primary=dict(usedPercent=12, windowMinutes=300, resetsAt="2099-01-01T00:00:00Z"))
+        row = dict(provider="claude", usage=data)
+        def read(rows):
+            with patch.object(meters.subprocess,"check_output",return_value=json.dumps(rows)):
+                return meters.codexbar(Path("codexbar"), "claude")
+        self.assertEqual(read([row])["primary 300min"]["used_pct"],12)
+        self.assertNotIn("PRIVATE", str(read([row])))
+        self.assertFalse(read([row,row]))
+        self.assertFalse(read([dict(row,provider="codex")]))
+        data["updatedAt"]="2001-01-01T00:00:00Z"
+        self.assertFalse(read([row]))
+
+    def test_automatic_fallback_and_source_change(self):
+        values = {"primary 300min":meters.window(12,"today")}
+        with patch.object(meters,"discover",return_value=None), patch.object(
+                meters,"CODEXBAR",Path(__file__)),patch.object(meters,"codexbar",return_value=values):
+            out = meters.capture("A")
+        self.assertEqual(out["A"]["reader"],"codexbar")
+        end = {"A":dict(out["A"],reader="provider")}
+        self.assertIsNone(meters.changes(out,end)[0]["used_points"])
+
+    def test_mcp_access_is_not_inferred(self):
+        import capabilities
+        with patch.object(capabilities,"read",side_effect=[
+                "list","No MCP servers configured.","--json",'[{"enabled":true,"path":"PRIVATE"}]']):
+            result=capabilities.mcp_inventory("agy","  mcp   Manage\n  plugin   Manage")
+        self.assertEqual(result["enabled_plugins"],1)
+        self.assertEqual(result["access"],"unverified")
+        self.assertNotIn("PRIVATE",str(result))
+
+    def test_partial_estimate_is_labeled(self):
+        rows=[dict(provider="claude",estimated_usd=2),dict(provider="claude")]
+        out=billing.summarize(rows,{"claude":{"type":"api"}},{})["claude"]
+        self.assertEqual(out["coverage"],"partial")
+        self.assertIsNone(out["invoice_usd"])

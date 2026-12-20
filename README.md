@@ -4,6 +4,10 @@ Give each reviewer the same decision and let them choose how to investigate it. 
 
 [Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
 
+## What changed in v0.3.1
+
+Discovery distinguishes Antigravity plugin configuration from runtime access. See [MCP troubleshooting](skills/review-with-jury/references/routing.md#antigravity-plugin-access). Usage capture supports an [optional CodexBar fallback](docs/benchmark.md#existing-tools-and-evidence). Accounting labels estimate coverage and sample assumptions.
+
 ## What changed in v0.3.0
 
 - **Adaptive reviews.** Give reviewers room for original approaches, experiments and internal helpers. Use `--harness solo` for an individual comparison. The same evidence boundary, deadline and privacy rules apply to every participant.

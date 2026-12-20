@@ -129,6 +129,9 @@ def summarize(rows, plans, sources):
         values = [r["estimated_usd"] for r in group if r.get("estimated_usd") is not None]
         total = sum(values)
         out = dict(config, assignments=len(group), priced=len(values),
+                   coverage="complete" if group and len(group)==len(values) else "partial" if values else "none",
+                   basis="API-equivalent estimate for priced assignments only",
+                   invoice_usd=None,
                    priced_equivalent_usd=round(total,8) if values else None)
         summary[name] = out
         ref = sources.get(config.get("reference"),{})
@@ -139,7 +142,9 @@ def summarize(rows, plans, sources):
         price = config["monthly_usd"]
         def allocation(cap):
             return round(total*price*12/(52*cap),6)
-        out.update(full_use_share_usd=allocation(ref["weekly_equivalent_usd"]),
+        out.update(scenario="Full weekly utilization at community sample rates",
+                   sample_accounts=ref.get("accounts"), week_ending=ref.get("week_ending"),
+                   full_use_share_usd=allocation(ref["weekly_equivalent_usd"]),
                    sensitivity_usd=[allocation(v) for v in reversed(ref["middle_half"])],
                    provisional=ref["rechecking"])
     return summary
