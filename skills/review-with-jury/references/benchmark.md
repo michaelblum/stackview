@@ -2,13 +2,13 @@
 
 Run `python3 "$J" benchmark "$RUN"` after close. This local JSON report contains assignment timing, model and effort requests, observed labels, sources, changes and stage completion. Timing starts at packet issue, ends at receipt, and includes launch or collection delay. Run wall time spans init's original clock through close, rounded to seconds. Parallel durations overlap. Never infer the work of internal agents or ask reviewers to identify themselves.
 
-Optional flags read only files you deliberately select. Use trusted snapshots, outside the review, with no active writers. A failed optional reader leaves a warning and available receipt data. Never retry a paid call for telemetry.
+Optional flags read only files you deliberately select. Use trusted snapshots, outside the review, with no active writers. A failed optional reader leaves a warning. Explicit Codex CLI log checks withhold unverified counts. Never retry a paid call for telemetry.
 
-- `--codex-log CHILD.jsonl` reads a native Codex child rollout. Match its bound agent path and task marker in tool output, then use the completed turn's context for model and effort. Use a fresh child for this run only.
+- `--codex-log ROLLOUT.jsonl` reads a completed Codex CLI or native child rollout. Match the bound exec thread ID or native child path and an exact assignment marker in tool output. Use a fresh session for each run.
 - `--agy-db CONVERSATION.db` reads a matching checkpointed Antigravity database. Session labels are hints only, never attributed to dispatches. Skip this optional input if the CLI no longer uses that storage layout.
 - Repeat `--supplement FILE` for trusted local converters. Provide a JSON object with version 1, source slug, as_of date and records list. Each record needs digest from the matching accepted status task and scope "turn". Only supply measurements tied to that exact turn. Benchmark reads model labels only. Accounting also understands estimated_usd and usage with input_tokens, output_tokens, cached_input_tokens and cache_write_tokens. The default freshness window for supplements is 30 days, adjustable with --max-age. Protect the private inputs, review exported model labels before sharing.
 
-Direct means the CLI or matching child context reported a label. A single usage label or supplemental source is indirect. Missing fields stay unknown. If a provider changes its format, use an updated converter, rerun benchmark against saved receipts, and test on a synthetic record. Do not install remote code, substitute a reviewer, or weaken permission checks to recover metrics.
+Direct means the CLI or matching turn context reported a label. A single usage label or supplemental source is indirect. Missing fields stay unknown. If a provider changes its format, use an updated converter, rerun benchmark against saved receipts, and test on a synthetic record. Do not install remote code, substitute a reviewer, or weaken permission checks to recover metrics.
 
 ## Discovery
 
@@ -16,7 +16,9 @@ Use `discover` to see local paths. After trusting them, `discover --probe --docs
 
 ## Optional accounting
 
-Use `python3 "$J" accounting "$RUN"` separately. Add `--codex-log CHILD.jsonl` for completed child turn deltas or `--prices api.json --as-of YYYY-MM-DD` for an explicitly dated local copy of [models.dev](https://models.dev/api.json). Use this for text assignments only. Unsupported tiers, stale rates or unknown counter scope leave prices empty. Cache and reasoning counters may overlap totals. Never sum resumed dollar fields of unknown scope. Equivalent API prices do not establish charges. Only time and rounds govern review. Accounting never influences grading or dispatch.
+Use `python3 "$J" accounting "$RUN"` separately. Add `--codex-log ROLLOUT.jsonl` for completed turn deltas or `--prices api.json --as-of YYYY-MM-DD` for an explicitly dated local copy of [models.dev](https://models.dev/api.json). Use this for text assignments only. Unsupported tiers, stale rates or unknown counter scope leave prices empty. Cache and reasoning counters may overlap totals. Never sum resumed dollar fields of unknown scope. Equivalent API prices do not establish charges. Only time and rounds govern review. Accounting never influences grading or dispatch.
+
+For Codex CLI 0.179.0, accounting converts cumulative receipts to per-turn differences. Raw status readings still overlap. A missing baseline, reset or changing counter fields can leave a turn unknown. For other CLI versions provide a matching rollout to verify resumed counts. Compare the final sample from each completed turn against the receipt. Use the accounting output once. Never subtract the deltas again or add cache reads to Codex input.
 
 ## Live account snapshots
 

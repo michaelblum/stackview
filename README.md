@@ -4,6 +4,10 @@ Give each reviewer the same decision and let them choose how to investigate it. 
 
 [Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
 
+## What changed in v0.3.2
+
+[Codex accounting](docs/benchmark.md#resumed-codex-sessions) now handles cumulative CLI receipts and checks optional local session logs. Recalculate earlier reports from saved runs without dispatching a jury. Keep original receipts intact.
+
 ## What changed in v0.3.1
 
 Discovery distinguishes Antigravity plugin configuration from runtime access. See [MCP troubleshooting](skills/review-with-jury/references/routing.md#antigravity-plugin-access). Usage capture supports an [optional CodexBar fallback](docs/benchmark.md#existing-tools-and-evidence). Accounting labels estimate coverage and sample assumptions.

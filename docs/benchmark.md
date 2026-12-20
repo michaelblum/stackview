@@ -10,11 +10,27 @@ python3 "$J" accounting "$RUN" --prices /path/to/api.json --as-of YYYY-MM-DD --o
 
 Replace the date with the verified snapshot date. A new output file is required. Standard Python is sufficient. The foreman can use the same command with the installed script. See [local inputs and accounting](../skills/review-with-jury/references/benchmark.md).
 
+## Resumed Codex sessions
+
+Recalculate an existing private run offline. The first command needs only the saved run. The other two read a completed local rollout you select. Keep outputs private.
+
+```sh
+python3 "$J" accounting "$RUN"
+python3 "$J" accounting "$RUN" --codex-log "$ROLLOUT"
+python3 "$J" benchmark "$RUN" --codex-log "$ROLLOUT"
+```
+
+Codex CLI 0.179.0 reports cumulative token counts on resume. A fresh thread starts at zero. If successive input readings are 30, 70 and 90, the assignments used 30, 40 and 20. Sum the corrected accounting rows once. Raw status receipts preserve the original readings. The same subtraction applies independently to output, cache and reasoning counters. Cache reads are included in input and reasoning is included in output.
+
+The Codex CLI accounting field `counter_source` identifies the first reading (`cli-first-turn`), a difference between adjacent receipts (`cli-receipt-delta`) or verified local evidence (`cli-log-delta`). Without a log, a missing baseline, changing field set or decreasing counter prevents a reliable difference. The affected turn stays unknown. Other CLI versions need a matching log for resumed counters because increasing values alone cannot establish cumulative scope.
+
+With a log, the reader matches the bound exec thread ID, an assignment marker in tool output and a completed turn. It uses the final cumulative sample for each completed turn. CLI receipt fields must agree with that sample or the derived turn values. An unmatched or conflicting log withholds the affected CLI counts. A matching turn context also supplies model and effort for the benchmark. Pricing still requires reliable model evidence and dated rates. Raw logs, session identifiers and prompts stay local.
+
 ## Free sources and integration boundaries
 
 | Project | What the skill uses | What to verify |
 | --- | --- | --- |
-| [models.dev](https://github.com/anomalyco/models.dev) | Pass a local copy of [api.json](https://models.dev/api.json) to the built-in price reader. No remote lookup occurs in the skill. | Verify the model key, current rates, units and effective date. Unsupported tiers stay unpriced. |
+| [models.dev](https://github.com/anomalyco/models.dev) | Pass a local copy of [api.json](https://models.dev/api.json) to the built-in price reader. The accounting command works offline. Live initialization can fetch rates with --refresh. | Verify the model key, current rates, units and effective date. Unsupported tiers stay unpriced. |
 | [Antigravity Usage](https://github.com/Sethu-madhav/antigravity-usage) | Its [parser](https://github.com/Sethu-madhav/antigravity-usage/blob/master/agy_usage/parser.py) documents the generation field layout. Our independent optional reader uses actual blob length, including zero-size metadata counters. | Session labels are context only. A default, enum, quota or session summary cannot prove which model handled a dispatch. |
 | [ccusage](https://github.com/ccusage/ccusage) | Optional independent comparison for Claude Code and Codex. Convert only isolated assignment measurements to the supplement format below. | Do not attach a day or an entire resumed session to one turn. The skill does not execute ccusage or ingest its raw session exports. |
 

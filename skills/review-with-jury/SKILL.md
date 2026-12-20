@@ -73,6 +73,6 @@ Use `advance RUN STEP "reason"` or `close RUN STEP "reason"`, adding --partial f
 
 Give the user a decision, reasons, important dissent and the next useful action. Apply [evaluation guidance](references/evaluation.md) proportionately. Preserve independent reports, verified facts and minority insights. Use private/findings.csv for evidence and private/judgments.csv for professional judgment and taste. Keep the latter visible in the narrative. Compare the panel with the strongest solo reviewer when evidence permits.
 
-Use score RUN for JSON or add --format html --out FILE. Check usage RUN and benchmark RUN. Optional accounting RUN reports token and price estimates separately. Keep identifiers and private logs local.
+Use score RUN for JSON or add --format html --out FILE. Check usage RUN and benchmark RUN. Optional accounting RUN reports token and price estimates separately. Use accounting for resumed Codex totals because raw CLI receipts can overlap. Add --codex-log with a matching local rollout for turn evidence. Keep identifiers and private logs local.
 
 After a closed review, use `playbook --learn "$RUN"` to retain route outcomes. Save only a reusable, non-sensitive observation with --remember when useful. Review any compatibility change, verify it on a fixture and keep a rollback path. Stop after reporting.

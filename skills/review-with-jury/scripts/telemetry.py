@@ -100,36 +100,62 @@ def agy_models(file, handle):
         db.close()
 
 
-def codex_turns(file, handle, keys):
-    """Associate only completed child turns containing one exact assignment marker."""
+def codex_delta(total, previous):
+    """An empty baseline means a fresh thread. None means a gap."""
+    if not total or previous is None or (previous and previous.keys() != total.keys()):
+        return {}
+    delta = {k: v-previous.get(k, 0) for k, v in total.items()}
+    if any(v < 0 for v in delta.values()):
+        return {}
+    for subset, parent in (("cached_input_tokens", "input_tokens"),
+                           ("reasoning_tokens", "output_tokens")):
+        if subset in delta and delta[subset] > delta.get(parent, -1):
+            return {}
+    if {"input_tokens", "output_tokens", "total_tokens"} <= delta.keys():
+        if delta["input_tokens"] + delta["output_tokens"] != delta["total_tokens"]:
+            return {}
+    return delta
+
+
+def codex_turns(file, handle, keys, *, cli=False):
+    """Bind a completed turn by thread identity and an exact assignment marker."""
     require(file.is_file() and not file.is_symlink() and file.stat().st_size <= 128*1024**2,
-            "Expected a local child rollout up to 128 MiB.")
+            "Expected a local Codex rollout up to 128 MiB.")
     output, previous, current = {}, {}, None
     with file.open(encoding="utf-8") as stream:
         first = json.loads(next(stream))
         meta = first["payload"]
-        require(first["type"] == "session_meta" and meta.get("agent_path") == handle
-                and meta.get("parent_thread_id"), "Wrong native child")
+        require(first["type"] == "session_meta" and handle, "Missing session identity")
+        if cli:
+            require(meta.get("id") == handle and meta.get("source") == "exec",
+                    "Wrong Codex CLI thread")
+        else:
+            require(meta.get("agent_path") == handle and meta.get("parent_thread_id"),
+                    "Wrong native child")
         for line in stream:
             event = json.loads(line)
             body = event["payload"]
             kind = body.get("type")
             if event["type"] == "turn_context":
+                if current is not None:
+                    previous = None  # an unfinished turn can contain unaccounted work
                 current = dict(model=label(body.get("model")), effort=label(body.get("effort")))
                 seen, total = set(), {}
             elif current is not None:
                 if event["type"] == "response_item" and kind in ("custom_tool_call_output", "function_call_output"):
-                    seen.update(k for k in keys if "END "+k in line)
+                    seen.update(k for k in keys if re.search(
+                        r"END " + re.escape(k) + r"(?![A-Za-z0-9_-])", line))
                 if event["type"] == "event_msg" and kind == "token_count" and body.get("info"):
                     total = counters(body["info"].get("total_token_usage"))
                 if event["type"] == "event_msg" and kind == "task_complete":
                     if len(seen) == 1:
                         key = seen.pop()
-                        require(key not in output, "Duplicate child turn")
-                        if previous is not None and (not previous or previous.keys() == total.keys()):
-                            delta = {k: v-previous.get(k, 0) for k, v in total.items()}
-                            if all(v >= 0 for v in delta.values()):
-                                current["tokens"] = delta
+                        require(key not in output, "Duplicate Codex turn")
+                        delta = codex_delta(total, previous)
+                        if delta:
+                            current["tokens"] = delta
+                        if cli:
+                            current["total"] = total
                         output[key] = current
                     previous, current = total or None, None
     return output
@@ -173,17 +199,42 @@ def estimate(catalog, provider, model, usage):
     return round(sum(n*rates[k] for k, n in buckets.items() if n)/1e6, 9)
 
 
+def cli_usage(spec, raw, previous, match, log_requested):
+    """Return turn counts and provenance, never ambiguous session totals."""
+    if log_requested:
+        if not match or not match.get("tokens"):
+            return {}, "missing or invalid Codex log delta"
+        delta = match["tokens"]
+        # CLI envelopes may expose a subset of the rollout fields.
+        if raw and not any(all(values.get(k) == v for k, v in raw.items())
+                           for values in (match["total"], delta)):
+            return {}, "Codex receipt disagrees with log"
+        return delta, "cli-log-delta"
+    if not raw:
+        return {}, "missing Codex counters"
+    if previous == {}:
+        return codex_delta(raw, previous), "cli-first-turn"
+    # Counter scope is not part of the CLI JSON schema. Do not infer it from
+    # rising numbers alone when a different CLI build is in use.
+    if spec.get("version") != "0.179.0":
+        return {}, "unknown resumed Codex scope, supply --codex-log"
+    return codex_delta(raw, previous), "cli-receipt-delta"
+
+
 def benchmark(status, keys, args):
-    warnings, supplements, native, agy = [], {}, {}, []
+    warnings, supplements, turns, agy = [], {}, {}, []
     errors = (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, StopIteration,
               OverflowError, sqlite3.Error, RecursionError)
     if args.codex_log:
         try:
-            require(status["routes"]["C"]["route"] == "native", "Not native")
-            native = codex_turns(args.codex_log, status["sessions"]["C"], keys.values())
-            require(native, "No matches")
+            route = status["routes"]["C"]["route"]
+            require(route in ("native", "cli"), "Unsupported Codex route")
+            turns = codex_turns(args.codex_log, status["sessions"]["C"],
+                                [k for (seat, _), k in keys.items() if seat == "C"],
+                                cli=route == "cli")
+            require(turns, "No matches")
         except errors:
-            warnings.append("Native log unavailable or unmatched")
+            warnings.append("Codex log unavailable or unmatched")
     if args.agy_db:
         try:
             require(status["routes"]["B"]["route"] == "cli", "Not CLI")
@@ -217,6 +268,7 @@ def benchmark(status, keys, args):
             catalog = {}
             warnings.append("Price snapshot stale, missing date or unsupported")
     rows, last = [], {}
+    previous = {}  # first CLI assignment starts a fresh thread
     for task in status["tasks"]:
         s, phase = task["seat"], task["step"]
         spec = status["routes"][s]
@@ -227,13 +279,18 @@ def benchmark(status, keys, args):
         source = meta.get("model_source", "cli") if model else None
         hints, flags, sources, match = [], [], [], None
         if task["state"] == "received":
-            if s == "C" and native:
-                match = native.get(keys[s, phase])
+            if s == "C" and turns:
+                match = turns.get(keys.get((s, phase)))
                 if match:
-                    model, effort = match["model"], match["effort"]
-                    source = "child-turn" if model else None
+                    if ((model and match["model"] and model != match["model"]) or
+                            (effort and match["effort"] and effort != match["effort"])):
+                        flags.append("conflicting Codex context")
+                    if match["model"]:
+                        model = match["model"]
+                        source = "cli-turn" if spec["route"] == "cli" else "child-turn"
+                    effort = match["effort"] or effort
                 else:
-                    flags.append("unmatched child turn")
+                    flags.append("unmatched Codex turn")
             sources = supplements.get(task["digest"], [])
             for name, item in sources:
                 if label(item.get("model")):
@@ -257,14 +314,23 @@ def benchmark(status, keys, args):
         else:
             flags.append("model unverified")
         confidence = ("unverified" if not model else "conflicting" if "conflicting model evidence" in flags
-                      else "direct" if source in ("cli", "child-turn") else "indirect")
+                      else "direct" if source in ("cli", "cli-turn", "child-turn") else "indirect")
         if accounting:
             usage = counters(meta.get("reported_tokens"))
-            if match:
+            basis = None
+            if provider == "codex" and spec["route"] == "cli":
+                raw = usage if task["state"] == "received" else {}
+                usage, reason = cli_usage(spec, raw, previous, match, args.codex_log)
+                previous = raw or None
+                if usage:
+                    basis = reason
+                else:
+                    flags.append("invalid Codex delta or baseline" if reason.startswith("cli-") else reason)
+            elif match:
                 usage = match.get("tokens", {})
             scope = "unknown" if provider == "antigravity" or not usage else "turn"
             estimate_source = estimated = None
-            if catalog and scope == "turn" and source in ("cli", "child-turn", "single-usage-label") and not flags:
+            if catalog and scope == "turn" and source in ("cli", "cli-turn", "child-turn", "single-usage-label") and not flags:
                 try:
                     estimated = estimate(catalog, provider, model, usage)
                     if estimated is not None:
@@ -284,6 +350,8 @@ def benchmark(status, keys, args):
                              counters=usage, scope=scope, reported_usd=money(meta.get("reported_usd")),
                              reported_usd_scope="unspecified", estimated_usd=estimated,
                              estimate_source=estimate_source, warnings=flags))
+            if basis:
+                rows[-1]["counter_source"] = basis
             continue
         rows.append(dict(seat=s, step=phase, state=task["state"], elapsed_s=task["elapsed_s"],
                          provider=provider, route=spec["route"], cli_version=spec.get("version"),
