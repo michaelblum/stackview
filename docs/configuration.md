@@ -13,7 +13,28 @@ python3 skills/review-with-jury/scripts/jury.py plan --host codex --config examp
 python3 skills/review-with-jury/scripts/jury.py plan --host codex --config examples/code.json --probe
 ```
 
-Check paths before the second command. Plain plan performs local discovery. Probe calls trusted binaries with help and optional version flags. Neither submits a task. Inspect `routes_available` and each route's reason. A plan can be printed even when a route is unavailable. Login, native capabilities and tool access require separate verification.
+Check paths before the second command. Plain plan performs local discovery. Probe checks help and versions. When a quality preset is requested, it also queries model catalogs, which may contact providers. Neither submits a task. Inspect `routes_available` and each route's reason. A plan can be printed even when a route is unavailable. Login, native capabilities and tool access require separate verification.
+
+## Quality presets
+
+Pass `--quality economy`, `--quality balanced` or `--quality maximum` to either skill. Jury JSON also accepts a top-level `"quality": "balanced"`. A preset affects entry dispatch only. It leaves the panel, mode, timing, permissions and harness unchanged. Without a preset the provider supplies any unspecified defaults.
+
+| Preference | Model selection heuristic | Effort preference |
+| --- | --- | --- |
+| Economy | Compact families such as Mini, Haiku or Helium | Low |
+| Balanced | General families such as Sol, Sonnet or Carbon | Medium |
+| Maximum quality | First listed visible Codex model, Fable or Opus, Gemini Neon or Pro | Highest recognized finite level, excluding persistent |
+
+These are routing preferences. They cannot establish cost, capability or subscription entitlement. The helper chooses advertised IDs at runtime using family preferences and catalog order. New versions in a known family need no pinned release number. If no family matches, inspect the first eligible catalog choice. Antigravity automatic selection uses Gemini entries and excludes orchestrators. Use an explicit ID for another available model.
+
+Inspect trusted paths before probing. A plain preview leaves selection pending. With `--probe`, review each route’s model, effort and source. Catalog reads may use the network. CLI help can expose aliases and global effort switches without confirming model-specific access. Codex can expose a bundled fallback. A missing compatible model blocks automatic CLI selection. If no recognized effort is advertised the plan indicates provider default. Native, desktop and handoff routes rely on the foreman to inspect the active host and apply its controls.
+
+```sh
+python3 skills/review-with-jury/scripts/jury.py plan --host codex --mode full --quality maximum --effort claude=high --probe
+python3 skills/route-work/scripts/route.py --quality economy --probe
+```
+
+Use the same settings for jury init and include --probe. Route Work checks again at --live. To preserve an exact choice, pin both fields using --model PROVIDER=ID and --effort PROVIDER=LEVEL. An Antigravity variant with an effort suffix carries its level via --model alone. Conflicting levels are rejected. Review explicit selections on the actual host before dispatch. Keep observed receipt fields separate from requested settings.
 
 ## Settings
 
@@ -33,6 +54,7 @@ Only an explicit `--config FILE` is loaded. Command-line options take precedence
 | Option | Example or meaning |
 | --- | --- |
 | `--seats claude,codex` | Select one to three. A is Claude, B is Antigravity and C is Codex. |
+| `--quality balanced` | Optional dynamic entry settings for trusted CLI probes. |
 | `--model codex=MODEL_ID` | Substitute an exact installed ID. Repeat per provider or use the models map. |
 | `--effort claude=medium` | Use an effort level advertised by the selected provider and model. Omit for defaults. |
 | `--profile code` | Choose general, code, product, assessment or critique. |

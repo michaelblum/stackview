@@ -18,6 +18,10 @@ Use the sibling review-with-jury skill's references/onboarding.md on first use. 
 
 Inspect the host's actual tools and native capabilities too. Consult the shared playbook and provider help for changes. Prefer the route with the context, access and capabilities the job needs. Use balance and timing as context. With one stack, work directly when possible. Keep tightly coupled edits together. Split only independent deliverables with a clear interface, for example a patch and independent acceptance tests. Leave methods and internal orchestration to each worker.
 
+## Choose entry settings
+
+Map Economy, Balanced and Maximum quality to `--quality economy`, `--quality balanced` and `--quality maximum`. Omit the option for provider defaults. Check trusted executable paths before --probe. With a preset, probes consult current model catalogs and help, which may use the network. Compare the proposed model and effort with the task and any explicit pins. Use --model PROVIDER=ID and --effort PROVIDER=LEVEL for exact choices. Antigravity can encode effort in its model ID. Honor explicit choices and surface conflicts before spending credits. Use the host's actual controls for native or managed routes. Distinguish requested settings from receipt evidence. Preview with --probe and use the same settings for --live.
+
 ## Deliver
 
 For authorized native editing, use the host's scoped tools and separate worktrees or disjoint file ownership. For CLI handoffs, prepare a self-contained text brief per worker with the goal, relevant authorized excerpts, constraints, acceptance checks and requested artifact. Exclude credentials and unrelated files. Use a private staging directory outside the project. Running a worker can consume credits.

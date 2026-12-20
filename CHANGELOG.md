@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.5.2 · 2026-12-20
+
+- Both skills share optional Economy, Balanced and Maximum quality presets. Trusted probes consult current CLI catalogs and help to select an entry model and effort.
+- Plans show the selection source. Pin individual settings to override a preset. Antigravity model variants carry their own effort level.
+- Existing runs without a preset keep their previous behavior. No provider settings or personal preferences are installed.
+
 ## v0.5.1 · 2026-12-20
 
 - Preview and apply offline receipt recovery for indexed reviews. Inspect recovered tasks in Overview → Insights. Existing measurements and original run files stay intact.

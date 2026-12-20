@@ -39,6 +39,10 @@ Invent a better route when useful. You can prepare local scripts, use a browser,
 
 Choose CLI, a clean native child (--native for the matching host), an authorized host-managed transport such as --handoff B=mcp, or an approved desktop session. Use `discover --probe --docs --choose panel.local.json` for guided settings when useful. Keep provider defaults unless a specific choice matters. --harness adaptive allows internal teamwork. Use --harness solo for an individual comparison. Do not infer internal routing or require reviewers to describe it.
 
+## Choose entry settings
+
+Map Economy, Balanced and Maximum quality to `--quality economy`, `--quality balanced` and `--quality maximum`. Omit the option for provider defaults. Check trusted executable paths before --probe. With a preset, probes consult current model catalogs and help, which may use the network. Compare the proposed model and effort with the task and any explicit pins. Use --model PROVIDER=ID and --effort PROVIDER=LEVEL for exact choices. Antigravity can encode effort in its model ID. Honor explicit choices and surface conflicts before spending credits. Use the host's actual controls for native or managed routes. Distinguish requested settings from receipt evidence. Pass the same preset and overrides to plan and init.
+
 ## Keep time and independence
 
 | Mode | Available steps | Default minutes |

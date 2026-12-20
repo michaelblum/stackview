@@ -77,7 +77,7 @@ def parse(provider, help_text, catalog=""):
     else:
         try:
             for m in json.loads(catalog)["models"]:
-                if m.get("visibility") == "list" and settings.MODEL.fullmatch(m["slug"]):
+                if m.get("visibility") == "list" and settings.MODEL.fullmatch(m["slug"]) and ".." not in m["slug"]:
                     models[m["slug"]] = [r["effort"] for r in m["supported_reasoning_levels"]
                                          if r["effort"] in settings.EFFORTS]
         except (KeyError, TypeError, ValueError, AttributeError):
@@ -106,7 +106,7 @@ def mcp_inventory(binary, help_text):
     return out
 
 
-def inspect(provider, binary, docs):
+def inspect(provider, binary, docs, *, selection=False):
     row = dict(provider=provider, path=binary, models={}, efforts=[], catalog="unavailable",
                documentation=documentation(provider) if docs else dict(url=DOCS[provider], status="offline"))
     if not binary:
@@ -115,7 +115,7 @@ def inspect(provider, binary, docs):
     row["shell_help"] = bool(help_text)
     row["usage_surface"] = {"claude": "interactive /usage", "codex": "app-server account/rateLimits/read",
                             "antigravity": "interactive /usage"}[provider]
-    if provider == "antigravity":
+    if provider == "antigravity" and not selection:
         if re.search(r"(?m)^\s*usage\s+", help_text) and "--json" in read(binary, "usage", "--help"):
             row["usage_surface"] = "agy usage --json"
         row["mcp"] = mcp_inventory(binary, help_text)
@@ -193,3 +193,67 @@ def discover(args):
             json.dump(config, f, indent=2)
         return config
     return rows
+
+
+# Preference order within each live catalog. Never synthesize version numbers.
+FAMILIES = {
+    "claude": {"economy": ("haiku","sonnet"), "balanced": ("sonnet","opus"),
+               "maximum": ("fable","opus","sonnet")},
+    "codex": {"economy": ("mini","nano","luna"), "balanced": ("sol","codex","astra"),
+              "maximum": ()},
+    "antigravity": {"economy": ("helium","flash","lite"), "balanced": ("carbon","pro","neon"),
+                    "maximum": ("neon","pro","carbon")},
+}
+LEVELS = {
+    "economy": ("low","minimal","medium","high"),
+    "balanced": ("medium","high","low","xhigh"),
+    "maximum": ("ultra","max","xhigh","high","medium","low"),
+}
+
+
+def variant(name):
+    base, sep, level = name.rpartition("-")
+    return (base,level) if sep and level in settings.EFFORTS else (name,None)
+
+
+def select_quality(spec, info):
+    """Fill unpinned CLI fields. Preserve catalog order for equally ranked families."""
+    provider, quality = spec["provider"], spec["quality"]
+    models = info["models"]
+    model, effort = spec["model"], spec["effort"]
+    agy = provider == "antigravity"
+    choices = LEVELS[quality]
+    families = FAMILIES[provider][quality]
+    if not model:
+        candidates = list(models)
+        if agy:
+            candidates = [m for m in candidates if m.startswith("gemini-") and "orchestrator" not in m]
+        if effort:
+            candidates = [m for m in candidates if
+                          (variant(m)[1]==effort if agy and variant(m)[1] else effort in models[m])]
+        require(candidates,"No compatible catalog entry. Inspect discovery or pin the model and effort.")
+        def rank(name):
+            parts = name.split("-")
+            return next((i for i,f in enumerate(families) if f in parts),len(families))
+        model = min(candidates,key=rank)
+        if agy and variant(model)[1]:
+            base = variant(model)[0]
+            variants = {variant(m)[1]:m for m in candidates if variant(m)[0]==base}
+            model = next((variants[v] for v in choices if v in variants),model)
+    if models and provider != "claude":
+        require(model in models,"Pinned model missing from catalog. Check the provider before dispatch.")
+    embedded = variant(model)[1] if agy else None
+    levels = models.get(model,info["efforts"])
+    if embedded:
+        require(not effort or effort==embedded,"Effort conflicts with the selected model variant.")
+        effort = embedded
+        spec["effort_in_model"] = True
+    elif effort:
+        require(not levels or effort in levels,"Selected effort unavailable for this model.")
+    else:
+        effort = next((v for v in choices if v in levels),None)
+    model_source = "explicit" if spec["model"] else "catalog"
+    effort_source = ("model variant" if embedded else "explicit" if spec["effort"] else
+                     "catalog" if effort else "provider default")
+    spec.update(model=model,effort=effort,selection=info["catalog"],model_source=model_source,
+                effort_source=effort_source)

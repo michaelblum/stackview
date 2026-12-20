@@ -26,6 +26,7 @@ def run(argv=None):
         p.add_argument("--"+flag, action="append", default=[], metavar="PROVIDER=VALUE")
     p.add_argument("--minutes", type=int, default=15)
     p.add_argument("--out", type=Path)
+    settings.quality_flag(p)
     activity.flags(p)
     a = p.parse_args(argv)
     tasks = settings.assigned(a.task)
@@ -44,7 +45,7 @@ def run(argv=None):
     require(set(models) | set(efforts) <= set(seats), "Override outside assignment")
     require(all(settings.MODEL.fullmatch(v) and ".." not in v for v in models.values()), "Invalid model")
     require(all(v in settings.EFFORTS for v in efforts.values()), "Invalid effort")
-    cfg = argparse.Namespace(native=False, handoff={}, desktop={}, harness="adaptive",
+    cfg = argparse.Namespace(quality=a.quality, native=False, handoff={}, desktop={}, harness="adaptive",
                              models=models, efforts=efforts, probe=a.probe or a.live,
                              omit={s:"Inactive" for s in settings.PROVIDERS if s not in seats})
     specs = clients.plan(cfg)
@@ -72,7 +73,7 @@ def run(argv=None):
             require(answer.strip(), "Empty result")
             with (folder/"result.md").open("x",encoding="utf-8") as output:
                 output.write(answer)
-            result = dict(status="returned",model=meta.get("reported_model"),counts=meta.get("reported_tokens",{}))
+            result = dict(status="returned",effort=meta.get("reported_effort"),model=meta.get("reported_model"),counts=meta.get("reported_tokens",{}))
         except Exception as error:
             result = dict(status="check before retry",error=type(error).__name__)
         return dict(result,issued=issued,seconds=round(time.monotonic()-start,3))

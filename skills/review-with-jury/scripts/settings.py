@@ -16,7 +16,8 @@ MODES = {
     "verify": (30, {"walk": 22, "review": 50, "check": 80}),
     "full": (60, {"walk": 20, "review": 45, "check": 65, "decide": 80}),
 }
-ALLOWED = {"seats", "mode", "profile", "minutes", "models", "efforts", "harness"}
+QUALITIES = ("economy","balanced","maximum")
+ALLOWED = {"quality", "seats", "mode", "profile", "minutes", "models", "efforts", "harness"}
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:+/-]{0,150}")
 EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent")
 
@@ -116,7 +117,13 @@ def enabled():
     return found
 
 
+def quality_flag(parser):
+    parser.add_argument("--quality", choices=QUALITIES,
+                        help="Choose entry model and effort from trusted catalogs with --probe")
+
+
 def add_flags(parser):
+    quality_flag(parser)
     parser.add_argument("--host", choices=HOSTS, required=True, help="Active foreman application")
     parser.add_argument("--config", type=Path, help="Explicit JSON file. CLI overrides its fields.")
     parser.add_argument("--seats", help="Comma-separated providers, e.g. claude,codex")
@@ -161,6 +168,8 @@ def resolve(args):
     require(all(isinstance(v, str) and MODEL.fullmatch(v) and ".." not in v for v in models.values()),
             "Invalid model ID. Use a provider model name without spaces or flags.")
     require(all(v in EFFORTS for v in efforts.values()), "Unknown effort level.")
+    quality = args.quality if args.quality is not None else cfg.get("quality")
+    require(quality is None or quality in QUALITIES, "Invalid quality preset")
     harness = args.harness or cfg.get("harness", "adaptive")
     require(harness in ("adaptive","solo"), "Invalid harness")
     handoff = assigned(args.handoff)
@@ -175,7 +184,7 @@ def resolve(args):
     for s in SEATS:
         if s not in seats:
             omitted[s] = "Outside selected panel"
-    return argparse.Namespace(host=args.host, native=args.native, mode=mode, profile=profile,
+    return argparse.Namespace(quality=quality, host=args.host, native=args.native, mode=mode, profile=profile,
                               models=models, efforts=efforts, harness=harness, handoff=handoff, desktop=desktop, omit=omitted,
                               minutes=minutes, probe=args.probe, steps=list(schedule),
                               offsets={k: round(minutes * 60 * n / 90) for k, n in schedule.items()})

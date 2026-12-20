@@ -39,7 +39,7 @@ def probe(spec):
             return "Help exited unsuccessfully."
         content = result.stdout.decode("utf-8", errors="replace")
         if spec["provider"] != "codex":
-            flags += tuple("--" + k for k in ("model", "effort") if spec[k])
+            flags += tuple("--" + k for k in ("model", "effort") if spec[k] and not (k == "effort" and spec.get("effort_in_model")))
         for flag in flags:
             if not re.search(r"(?<![\w-])" + re.escape(flag) + r"(?![\w-])", content):
                 alias = {"-p": "--print", "--conversation": "--resume"}.get(flag)
@@ -59,6 +59,17 @@ def discover(cmd):
             and binary.resolve().parent != Path.cwd().resolve(),
             f"Refusing a working-directory executable for {cmd}.")
     return str(binary)
+
+
+def probe_selection(spec):
+    if spec.get("quality"):
+        import capabilities
+        info = capabilities.inspect(spec["provider"],spec["executable"],False,selection=True)
+        try:
+            capabilities.select_quality(spec,info)
+        except ValueError as error:
+            return str(error)
+    return probe(spec)
 
 
 def plan(cfg):
@@ -82,10 +93,20 @@ def plan(cfg):
                 reason = f"{BINARIES[s]} missing from this PATH"
         seats[s] = dict(provider=provider, route=route, executable=binary, reason=reason, harness=cfg.harness,
                         model=cfg.models.get(s), effort=cfg.efforts.get(s))
+    quality = getattr(cfg,"quality",None)
+    if quality:
+        for spec in seats.values():
+            if spec["route"] in ("omitted","unavailable"):
+                continue
+            spec["quality"] = quality
+            if spec["route"] != "cli":
+                spec["selection"] = "Host-managed. Resolve against the active host controls."
+            elif not cfg.probe:
+                spec["selection"] = "Pending trusted --probe"
     if cfg.probe:
         cli = [item for item in seats.values() if item["route"] == "cli"]
         with ThreadPoolExecutor(max_workers=3) as pool:
-            for spec, problem in zip(cli, pool.map(probe, cli)):
+            for spec, problem in zip(cli, pool.map(probe_selection, cli)):
                 spec["help_checked"] = True
                 if not problem:
                     try:
@@ -112,7 +133,7 @@ def argv(spec, phase, handle=None):
         require(HANDLE.fullmatch(handle), "Unexpected conversation handle.")
     cmd = [spec["executable"]]
     opts = ["--model", model] if model else []
-    if effort and provider != "codex":
+    if effort and provider != "codex" and not spec.get("effort_in_model"):
         opts += ["--effort", effort]
     aliases = spec.get("aliases", {})
     prompt = "--print" if aliases.get("-p") == "--print" else "-p"
