@@ -1,0 +1,6 @@
+{
+  "profile": "code",
+  "mode": "verify",
+  "minutes": 25,
+  "seats": ["claude", "codex"]
+}

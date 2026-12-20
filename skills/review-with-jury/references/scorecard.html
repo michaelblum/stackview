@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{title} · {label}</title>
+<style>
+*{{box-sizing:border-box}}
+body{{margin:0;background:#f4f5ef;color:#142f32;font:16px/1.55 system-ui,sans-serif}}
+main{{max-width:960px;margin:auto;padding:clamp(16px,5vw,52px)}}
+header{{border-top:6px solid #12665b;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;
+padding:18px 0;font-weight:700;letter-spacing:.02em}}
+header span{{color:#435c60;font-size:.9em}}
+h1{{font:normal clamp(32px,5vw,52px)/1.06 Georgia,serif;letter-spacing:-.03em;margin:22px 0}}
+figure{{margin:28px 0;background:white;border:1px solid #cbd7d0;border-radius:14px;padding:clamp(12px,4vw,32px)}}
+figcaption{{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:16px;font-size:14px}}
+.plot{{display:grid;grid-template-columns:minmax(92px,24%) 1fr 44px;gap:12px;margin:.6rem 0;align-items:center;font-size:14px}}
+.plot:last-child{{font-weight:bold}}.plot b{{text-align:right;font-variant-numeric:tabular-nums}}
+.track{{background:#f0f2ed;height:18px;border-radius:4px;overflow:hidden;display:flex}}
+i{{display:inline-block}}figcaption i{{height:11px;width:11px;margin-right:5px}}
+.true{{background:#087564}}.false{{background:#cf603d}}.unknown{{background:#9aabb8}}
+.scroll{{overflow:auto}}table{{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}}
+th,td{{font-size:.9rem;padding:10px 6px;border-bottom:1px solid #cbd7d0;text-align:right}}
+th:first-child{{text-align:left}}tbody tr:last-child{{color:#08594c;font-weight:700}}
+summary{{cursor:pointer;font-weight:700;margin-top:30px;font-size:1.1rem}}
+dl{{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:10px;font-size:15px}}
+dt{{font-weight:600}}dd{{margin:0}}footer{{font-size:.85rem;max-width:78ch;color:#425b5d;margin-top:32px}}
+@media print{{body{{background:white}}main{{padding:0}}figure{{break-inside:avoid}}.scroll{{overflow:visible}}}}
+</style>
+<main>
+<header>{title}<span>{label}</span></header>
+<h1>What did the panel add?</h1>
+<figure aria-label="Confirmed findings out of all findings by stage. Exact counts in the table.">
+<figcaption><span><i class="true"></i>Confirmed</span><span><i class="false"></i>False</span><span><i class="unknown"></i>Unknown</span></figcaption>
+{bars}
+</figure>
+<div class="scroll" tabindex="0"><table aria-label="Review scorecard"><thead><tr>{columns}</tr></thead>
+<tbody>{records}</tbody></table></div>
+<details open><summary>Evidence and changes</summary><dl>{details}</dl></details>
+<footer>{note} This export omits raw reports, file paths, and reviewer identities. Check before sharing.</footer>
+</main>
+</html>

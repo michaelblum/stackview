@@ -1,0 +1,6 @@
+{
+  "profile": "assessment",
+  "mode": "full",
+  "minutes": 90,
+  "seats": ["claude", "antigravity", "codex"]
+}

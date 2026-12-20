@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Orchestrate independent reviews. Only batch --live submits prompts to provider CLIs."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+import clients
+import settings
+import report
+from scorecard import COLUMNS, SEATS, STEPS, require, scores
+
+HERE = Path(__file__).resolve().parent.parent
+REPORT_LIMIT = 4 * 1024 * 1024
+
+
+def utc(at):
+    return datetime.fromtimestamp(at, timezone.utc).isoformat(timespec="seconds")
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def emit(value):
+    print(json.dumps(value, ensure_ascii=True, indent=2), flush=True)
+
+
+def load_prompts(profile, rubric=None):
+    text = (HERE / "references" / "assignments.md").read_text(encoding="utf-8")
+    sections = {}
+    for block in text.split("\n## ")[1:]:
+        name, body = block.split("\n", 1)
+        sections[name.strip()] = body.strip()
+    if profile != "assessment":
+        sections["walk"] = sections["inspect"]
+        sections["review"] = sections["audit"]
+        if profile in ("code", "product"):
+            sections["review"] += "\n\n" + sections[profile]
+    if rubric:
+        require(rubric.stat().st_size <= 131072, "Rubric exceeds 128 KiB.")
+        extra = rubric.read_text(encoding="utf-8-sig").strip()
+        require(extra, "Empty rubric.")
+        sections["review"] += "\n\n## Additional criteria\n\n" + extra
+    return {name: sections[name] for name in ("common", *STEPS)}
+
+
+def init(root, args, cfg, seats):
+    require(all(s["route"] != "unavailable" for s in seats.values()),
+            "Resolve missing CLI routes with a documented desktop fallback or omission before init.")
+    require(any(s["route"] != "omitted" for s in seats.values()), "All seats omitted.")
+    require(all(s.get("help_checked") for s in seats.values() if s["route"] == "cli"),
+            "Inspect plan first, then use init --probe for the trusted executable paths.")
+    now = time.time()
+    t = now if args.started_at is None else args.started_at
+    require(0 <= now - t < cfg.offsets[cfg.steps[0]] - 30,
+            "Check start time. The first assignment needs a valid, unexpired original clock.")
+    prompts = load_prompts(cfg.profile, args.rubric)
+    limits = json.dumps(dict(mode=cfg.mode, minutes=cfg.minutes, steps=cfg.steps, offsets=cfg.offsets))
+    root.mkdir(mode=0o700, parents=True, exist_ok=False)
+    private = root / "private"
+    private.mkdir(mode=0o700)
+    for s in SEATS:
+        (root / s).mkdir(mode=0o700)
+    with sqlite3.connect(private / "run.db") as db:
+        db.executescript("""
+            CREATE TABLE run(id TEXT, host TEXT, profile TEXT, start REAL, stage INTEGER,
+                             seats TEXT, prompts TEXT, limits TEXT, closed TEXT);
+            CREATE TABLE sessions(seat TEXT PRIMARY KEY, handle TEXT UNIQUE);
+            CREATE TABLE tasks(seat TEXT, step TEXT, key TEXT UNIQUE, issued REAL, packet TEXT,
+                               state TEXT, ended REAL, receipt BLOB, meta TEXT, PRIMARY KEY(seat,step));
+            CREATE TABLE audit(at REAL, event TEXT, info TEXT);
+        """)
+        db.execute("INSERT INTO run VALUES(?,?,?,?,0,?,?,?,NULL)",
+                   (uuid.uuid4().hex[:12], cfg.host, cfg.profile, t,
+                    json.dumps(seats), json.dumps(prompts), limits))
+        audit(db, "init", args.host)
+    with (private / "findings.csv").open("x", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerow(COLUMNS)
+    db.close()
+    return status(root)
+
+
+def audit(db, event, info):
+    db.execute("INSERT INTO audit VALUES(?,?,?)", (time.time(), event, info))
+
+
+@contextmanager
+def access(root, write=False):
+    file = root / "private" / "run.db"
+    require(file.is_file() and not file.is_symlink(), "Unknown run directory.")
+    db = sqlite3.connect(file, timeout=6)
+    db.row_factory = sqlite3.Row
+    try:
+        with db:
+            if write:
+                db.execute("BEGIN IMMEDIATE")
+            r = dict(db.execute("SELECT * FROM run").fetchone())
+            r.update(json.loads(r.pop("limits")))
+            r["step"] = r["steps"][r["stage"]]
+            r["due"] = r["start"] + r["offsets"][r["step"]]
+            r["seats"] = json.loads(r["seats"])
+            r["sessions"] = dict(db.execute("SELECT seat,handle FROM sessions"))
+            if write:
+                require(not r["closed"], "Run already closed.")
+                require(time.time() >= db.execute("SELECT MAX(at) FROM audit").fetchone()[0],
+                        "Clock moved backwards. Check the run.")
+            yield db, r
+    finally:
+        db.close()
+
+
+def responses(db, step):
+    return {s for (s,) in db.execute("SELECT seat FROM tasks WHERE step=? AND state='received'", (step,))}
+
+
+def participants(db, r):
+    if not r["stage"]:
+        return {s for s in SEATS if r["seats"][s]["route"] != "omitted"}
+    return responses(db, r["steps"][r["stage"]-1])
+
+
+def status(root):
+    with access(root) as (db, r):
+        return dict(run=r["id"], host=r["host"], profile=r["profile"], routes=r["seats"],
+                    mode=r["mode"], step=r["step"], closed=r["closed"], sessions=r["sessions"],
+                    eligible=sorted(participants(db, r)), started=utc(r["start"]),
+                    deadlines={s: utc(r["start"] + deadline) for s, deadline in r["offsets"].items()},
+                    seconds_left=max(0, int(r["due"]-time.time())), report_due=utc(r["start"]+60*r["minutes"]),
+                    tasks=[dict(seat=s, step=p, state=v, issued=utc(t),
+                                elapsed_s=round(end-t, 1) if end else None,
+                                digest=sha(b) if b else None, meta=json.loads(meta) if meta else None)
+                           for s,p,v,t,end,b,meta in db.execute(
+                               "SELECT seat,step,state,issued,ended,receipt,meta FROM tasks ORDER BY issued")],
+                    audit=[[utc(t), a, info] for t,a,info in db.execute("SELECT * FROM audit")])
+
+
+def check_step(r, step):
+    require(step == r["step"], "Step mismatch. Use status before continuing.")
+    require(time.time() < r["due"], "Step expired. Advance or close, with omissions if necessary.")
+
+
+def folder(root, seat):
+    directory = root / seat
+    require(directory.is_dir() and directory.resolve() == directory, "Invalid seat directory.")
+    return directory
+
+
+def prepare(root, args):
+    extra = settings.assigned(args.extra)
+    base = Path(args.brief).read_text(encoding="utf-8-sig").strip()
+    require(base, "Empty brief.")
+    step, result = args.step, {}
+    with access(root, True) as (db, r):
+        check_step(r, step)
+        require(not db.execute("SELECT 1 FROM tasks WHERE step=?", (step,)).fetchone(),
+                "Batch already issued. Do not resend.")
+        prompts = json.loads(r["prompts"])
+        require(set(extra) <= participants(db, r), "Extra input for an inactive seat.")
+        batch = []
+        for s in sorted(participants(db, r)):
+            spec = r["seats"][s]
+            route = spec["route"]
+            home = folder(root, s)
+            packet, out = home / (step+".md"), home / (step+".done.md")
+            require(all(not p.exists() and not p.is_symlink() for p in (packet, out)), "Stale files.")
+            key = f"{r['id']}-{s}-{step}-{uuid.uuid4().hex[:8]}"
+            facts = base
+            if s in extra:
+                facts += "\n\n" + Path(extra[s]).read_text(encoding="utf-8-sig").strip()
+            delivery = ("Return the entire report in your final message." if route == "cli" else
+                        f"Save the entire report with a temporary file and rename to {out}. "
+                        "If you cannot write, return the exact full report in your final message.")
+            text = (f"# Assignment {key}\n\nFinish before {utc(r['due']-30)}. "
+                    f"Your private folder is {home}.\n\n" + prompts["common"] + "\n\n"
+                    + prompts[step] + "\n\n## Authorized material\n\n" + facts
+                    + "\n\n## Delivery\n\n" + delivery
+                    + f" End the report with this exact line and stop.\n\nEND {key}\n")
+            batch.append((s, key, packet, text))
+            result[s] = dict(route=route, deadline=utc(r["due"]), handle=r["sessions"].get(s))
+            if route != "cli":
+                result[s]["message"] = f"Read your assignment at {packet}. Complete it once and stop."
+        for s, key, packet, text in batch:
+            with packet.open("x", encoding="utf-8", newline="\n") as file:
+                file.write(text)
+            db.execute("INSERT INTO tasks VALUES(?,?,?,?,?,'issued',NULL,NULL,NULL)",
+                       (s, step, key, time.time(), text))
+        audit(db, "prepare", step)
+    return result
+
+
+def accept(db, r, row, data, meta):
+    check_step(r, row["step"])
+    require(0 < len(data) <= REPORT_LIMIT, "Missing or oversized report.")
+    lines = data.decode("utf-8-sig").strip().splitlines()
+    if len(lines) >= 4 and lines[0].startswith("```") and lines[-1].strip() == "```":
+        lines = lines[1:-1]
+    require(len(lines)>1 and any(l.strip() for l in lines[:-1]) and lines[-1].strip() == "END " + row["key"], "Wrong or missing end marker.")
+    require(db.execute("UPDATE tasks SET state='received',ended=?,receipt=?,meta=? "
+                       "WHERE key=? AND state IN ('issued','running')",
+                       (time.time(), data, json.dumps(meta), row["key"])).rowcount == 1,
+            "Already finalized.")
+    audit(db, "receive", row["key"])
+
+
+def manual(root, args):
+    with access(root, True) as (db, r):
+        check_step(r, args.step)
+        if args.command == "bind":
+            seat = args.seat
+            require(r["seats"][seat]["route"] in ("native", "desktop"), "Only external handoffs need bind.")
+            require(r["stage"] == 0 and args.handle.strip() and len(args.handle)<250,
+                    "Bind once during the first step, by actual child/session ID or unique window anchor.")
+            require(db.execute("SELECT 1 FROM tasks WHERE step=? AND seat=?", (args.step,seat)).fetchone(),
+                    "Prepare the first step first.")
+            db.execute("INSERT INTO sessions VALUES(?,?)", (seat, args.handle))
+            audit(db, "bind", seat)
+            return {"bound": seat}
+        received, pending = [], {}
+        for row in db.execute("SELECT * FROM tasks WHERE step=? AND state='issued'", (args.step,)).fetchall():
+            s = row["seat"]
+            if r["seats"][s]["route"] == "cli":
+                continue
+            file = folder(root,s) / (args.step + ".done.md")
+            if s not in r["sessions"]:
+                pending[s] = "Unbound session"
+            elif not file.is_file() or file.is_symlink() or file.stat().st_size > REPORT_LIMIT:
+                pending[s] = "No usable return"
+            else:
+                try:
+                    accept(db, r, row, file.read_bytes(), {"source": r["seats"][s]["route"]})
+                    received.append(s)
+                except (ValueError, UnicodeError) as ex:
+                    pending[s] = str(ex)
+        return {"received": received, "pending": pending}
+
+
+def live(root, key):
+    with access(root) as (db, r):
+        return not r["closed"] and bool(db.execute(
+            "SELECT 1 FROM tasks WHERE key=? AND state='running' AND step=?", (key,r["step"])).fetchone())
+
+
+def supervise(root, row, spec, handle, due):
+    s, step, key = row["seat"], row["step"], row["key"]
+    try:
+        home = folder(root,s)
+        path = home / (step + ".md")
+        require(not path.is_symlink() and path.read_text(encoding="utf-8") == row["packet"],
+                "Assignment changed after issue.")
+        sid, report, meta = clients.run_cli(spec, step, home, handle, due,
+                                             lambda: live(root, key))
+        with access(root, True) as (db, r):
+            if not handle:
+                db.execute("INSERT INTO sessions VALUES(?,?)", (s, sid))
+            accept(db, r, row, report.encode("utf-8"), meta)
+        return s, "received"
+    except Exception as error:
+        # Don't echo provider stderr, customer content or decoded event data.
+        msg = str(error)[:240] if type(error) is ValueError else type(error).__name__
+        with access(root) as (db, _):
+            if db.execute("UPDATE tasks SET state='failed',ended=?,meta=? WHERE key=? AND state='running'",
+                          (time.time(), json.dumps({"error":msg}), key)).rowcount:
+                audit(db, "failed", s+" "+step)
+        return s, "failed: "+msg
+
+
+def batch(root, args):
+    step = args.step
+    with access(root, True) as (db, r):
+        check_step(r, step)
+        jobs = []
+        for row in db.execute("SELECT * FROM tasks WHERE step=? AND state='issued'", (step,)).fetchall():
+            s = row["seat"]
+            spec = r["seats"][s]
+            if spec["route"] != "cli":
+                continue
+            handle = r["sessions"].get(s)
+            require(bool(handle) == bool(r["stage"]), "Invalid session continuity.")
+            db.execute("UPDATE tasks SET state='running' WHERE key=?", (row["key"],))
+            jobs.append((root, dict(row), spec, handle, r["due"]-5))
+        require(jobs, "No unclaimed CLI assignments. Never duplicate a dispatch.")
+        audit(db, "dispatch", step+" "+"".join(job[1]["seat"] for job in jobs))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return dict(pool.map(lambda job: supervise(*job), jobs))
+
+
+def change(root, args):
+    with access(root, True) as (db, r):
+        step = r["step"]
+        require(args.step == step and args.reason.strip(), "Specify current step and reason.")
+        if args.command == "exclude":
+            require(db.execute("UPDATE tasks SET state='excluded' WHERE step=? AND seat=? AND state='received'",
+                               (step,args.seat)).rowcount, "No current receipt to exclude.")
+            audit(db, "exclude", args.seat+" "+step+" "+args.reason)
+            return {"excluded": args.seat}
+        accepted = responses(db,step)
+        missing = sorted(participants(db,r) - accepted)
+        require(not missing or args.partial, "Explain omissions and add --partial.")
+        if args.command == "advance":
+            i = r["stage"]+1
+            require(i < len(r["steps"]), "Final step reached. Close the run.")
+            next_step = r["steps"][i]
+            require(time.time() < r["start"] + r["offsets"][next_step], "Next step expired. Close the run.")
+            require(len(accepted) >= (1 if next_step == "review" else 2), "Too few returns. Close instead.")
+            db.execute("UPDATE run SET stage=?", (i,))
+        else:
+            db.execute("UPDATE run SET closed=?", (args.reason,))
+            next_step = "closed"
+        db.execute("UPDATE tasks SET state='missing',ended=? WHERE step=? AND state IN ('issued','running')",
+                   (time.time(), step))
+        audit(db, args.command, step+" missing="+",".join(missing)+" "+args.reason)
+        return {"next":next_step,"omitted":missing}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for command, help_text in [
+        ("demo", "See a synthetic example without contacting providers"),
+        ("plan", "Inspect the proposed routes without sending prompts"),
+        ("init", "Create a private ledger without sending prompts"),
+        ("prepare", "Create one packet per eligible juror"),
+        ("bind", "Record a native or desktop conversation ID"),
+        ("collect", "Freeze approved manual reports"),
+        ("batch", "Dispatch each pending CLI seat once, only with --live"),
+        ("read", "Read a frozen report"),
+        ("status", "Show session and routing metadata"),
+        ("exclude", "Mark a receipt unusable"),
+        ("advance", "Seal this step and move to the next one"),
+        ("close", "Stop accepting work and signal owned CLI jobs to exit"),
+        ("score", "Compare independently adjudicated claims"),
+    ]:
+        sub = commands.add_parser(command, help=help_text, allow_abbrev=False)
+        if command not in ("plan", "demo"):
+            sub.add_argument("run", type=Path)
+        if command in ("plan", "init"):
+            settings.add_flags(sub)
+        if command in ("demo", "score"):
+            sub.add_argument("--format", choices=["json", "markdown", "html"],
+                             default="markdown" if command == "demo" else "json")
+            sub.add_argument("--out", type=Path, help="Write a new file instead of stdout")
+        if command == "batch":
+            sub.add_argument("--live", action="store_true", required=True,
+                             help="Authorize this step's billable CLI calls")
+        if command == "init":
+            sub.add_argument("--rubric", type=Path, help="Add Markdown criteria after the blind pass")
+            sub.add_argument("--started-at", type=int, help="Unix seconds at the start of preflight.")
+        if command not in ("plan", "init", "status", "score", "demo"):
+            sub.add_argument("step", choices=STEPS)
+        if command in ("bind","read","exclude"):
+            sub.add_argument("seat",choices=SEATS)
+        if command == "bind":
+            sub.add_argument("handle")
+        if command == "prepare":
+            sub.add_argument("brief",type=Path)
+            sub.add_argument("--extra",action="append",default=[],metavar="SEAT=FILE")
+        if command in ("advance","close","exclude"):
+            sub.add_argument("reason")
+        if command in ("advance","close"):
+            sub.add_argument("--partial",action="store_true")
+    args = parser.parse_args()
+    cmd = args.command
+    if cmd == "demo":
+        return report.output(report.demo(), args, demo=True)
+    if cmd in ("plan", "init"):
+        cfg = settings.resolve(args)
+        routes = clients.plan(cfg)
+        count = sum(v["route"] != "omitted" for v in routes.values())
+        if cmd == "plan":
+            return emit(dict(host=cfg.host, mode=cfg.mode, profile=cfg.profile, routes=routes,
+                             minutes=cfg.minutes, steps=cfg.steps, live_calls=0,
+                             max_assignments=count * len(cfg.steps),
+                             routes_available=bool(count) and all(
+                                 v["route"] != "unavailable" for v in routes.values())))
+    root = args.run.expanduser().resolve()
+    if cmd == "init":
+        return emit(init(root, args, cfg, routes))
+    if cmd == "status":
+        return emit(status(root))
+    if cmd == "prepare":
+        return emit(prepare(root,args))
+    if cmd == "batch":
+        results = batch(root,args)
+        emit(results)
+        if any(v!="received" for v in results.values()):
+            sys.exit(2)
+        return
+    if cmd in ("bind","collect"):
+        return emit(manual(root,args))
+    if cmd in ("advance","close","exclude"):
+        return emit(change(root,args))
+    with access(root) as (db, r):
+        if cmd == "read":
+            row = db.execute("SELECT receipt FROM tasks WHERE step=? AND seat=?",
+                             (args.step,args.seat)).fetchone()
+            require(row and row[0], "No receipt for this assignment.")
+            sys.stdout.buffer.write(row[0])
+        else:
+            stages = {step: len(responses(db,step)) for step in STEPS}
+            card = scores(root / "private" / "findings.csv", responses(db,"review"), stages)
+            return report.output(card, args)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, sqlite3.Error, csv.Error) as exc:
+        sys.exit(str(exc))

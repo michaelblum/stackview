@@ -1,0 +1,9 @@
+id,first_seen,initial_by,impact,truth,evidence,after_check,final,reason,sme
+F01,review,A+B+C,high,true,T01,keep,keep,Exact capacity should be allowed,pending
+F02,review,A,high,true,T02,keep,keep,Repeating a request reserves twice,pending
+F03,review,B,medium,true,T03,keep,keep,A cancelled reservation still takes space,pending
+F04,review,A+B+C,high,false,T04,drop,drop,The server already rejects empty bookings,pending
+F05,review,C,critical,true,T05,open,keep,Two simultaneous requests can oversell,pending
+F06,check,,medium,true,T06,keep,keep,Expiry uses the wrong timezone,pending
+F07,review,C,low,unknown,,open,open,Clarity of a warning needs user testing,pending
+F08,review,B,low,false,T08,open,drop,Refreshing the page restores the reservation,pending

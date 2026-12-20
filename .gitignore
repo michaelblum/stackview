@@ -1,0 +1,36 @@
+# Local reviews and generated reports
+runs/
+.jury/
+jury-runs/
+private/
+*.done.md
+*.db
+*.db-*
+*.sqlite*
+findings.csv
+*.local.json
+*.local.md
+*.log
+*.zip
+dist/
+report.html
+scorecard-export.*
+# Machine state
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.credentials*
+*.token
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
