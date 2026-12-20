@@ -16,7 +16,7 @@ MODES = {
     "verify": (30, {"walk": 22, "review": 50, "check": 80}),
     "full": (60, {"walk": 20, "review": 45, "check": 65, "decide": 80}),
 }
-ALLOWED = {"seats", "mode", "profile", "minutes", "models", "efforts"}
+ALLOWED = {"seats", "mode", "profile", "minutes", "models", "efforts", "harness"}
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:+/-]{0,150}")
 EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent")
 
@@ -60,6 +60,9 @@ def add_flags(parser):
     parser.add_argument("--profile", choices=PROFILES)
     parser.add_argument("--mode", choices=MODES, help="Default verify. quick uses one assignment per seat.")
     parser.add_argument("--minutes", type=int, help="Total time including report, 5 to 90 minutes")
+    parser.add_argument("--harness", choices=("adaptive", "solo"), help="Seat autonomy (default adaptive)")
+    parser.add_argument("--handoff", action="append", default=[], metavar="SEAT=TRANSPORT",
+                        help="Reserve a host-managed session, e.g. B=mcp")
     parser.add_argument("--native", action="store_true", help="Reserve the host seat for a verified child")
     parser.add_argument("--probe", action="store_true", help="Run local --help on trusted CLI paths")
     for flag, label in (("model", "ID"), ("effort", "LEVEL"), ("desktop", "REASON"), ("omit", "REASON")):
@@ -93,14 +96,20 @@ def resolve(args):
     require(all(isinstance(v, str) and MODEL.fullmatch(v) and ".." not in v for v in models.values()),
             "Invalid model ID. Use a provider model name without spaces or flags.")
     require(all(v in EFFORTS for v in efforts.values()), "Unknown effort level.")
+    harness = args.harness or cfg.get("harness", "adaptive")
+    require(harness in ("adaptive","solo"), "Invalid harness")
+    handoff = assigned(args.handoff)
+    require(set(handoff) <= set(seats) - set(desktop) - set(omitted), "Conflicting handoff")
+    require(all(re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,39}", v) for v in handoff.values()),
+            "Give a short transport name, never a command")
     if args.native:
         s = seat(args.host)
-        require(s in seats and s not in desktop and s not in omitted,
+        require(s in seats and s not in desktop and s not in omitted and s not in handoff,
                 "Native routing requires the active host seat and cannot be combined with another route.")
     for s in SEATS:
         if s not in seats:
             omitted[s] = "Outside selected panel"
     return argparse.Namespace(host=args.host, native=args.native, mode=mode, profile=profile,
-                              models=models, efforts=efforts, desktop=desktop, omit=omitted,
+                              models=models, efforts=efforts, harness=harness, handoff=handoff, desktop=desktop, omit=omitted,
                               minutes=minutes, probe=args.probe, steps=list(schedule),
                               offsets={k: round(minutes * 60 * n / 90) for k, n in schedule.items()})

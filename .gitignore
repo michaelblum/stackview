@@ -34,3 +34,10 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+# Private host observations and accounting
+billing.json
+playbook.json
+usage-start.json
+usage-end.json
+prices.json
+judgments.csv

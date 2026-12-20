@@ -1,5 +1,6 @@
 """Trusted local surface discovery and optional public documentation checks."""
 import json
+from pathlib import Path
 import re
 import subprocess
 import urllib.request
@@ -31,10 +32,12 @@ def documentation(provider):
     result = dict(url=url, status="unavailable", switches=[])
     try:
         client = urllib.request.build_opener(OfficialOnly)
-        request = urllib.request.Request(url, headers={"User-Agent": "review-with-jury/0.2.0"})
+        request = urllib.request.Request(url, headers={"User-Agent": "review-with-jury/0.3.0"})
         with client.open(request, timeout=6) as page:
             body = page.read(3000000).decode("utf-8", "replace")
             switches = ("--model", "--effort", "--sandbox", "model_reasoning_effort", "--permission-mode")
+            result["slash_mentions"] = [name for name in ("/help", "/usage", "/agy-customizations")
+                                        if re.search(r"(?<![\w/])"+re.escape(name)+r"(?![\w/-])",body)]
             result.update(status="read" if "--model" in body else "unrecognized",
                           switches=[flag for flag in switches if flag in body])
     except (OSError, ValueError, TimeoutError):
@@ -88,6 +91,14 @@ def inspect(provider, binary, docs):
     if not binary:
         return row
     help_text = read(binary, "--help")
+    row["shell_help"] = bool(help_text)
+    row["usage_surface"] = {"claude": "interactive /usage", "codex": "app-server account/rateLimits/read",
+                            "antigravity": "interactive /usage"}[provider]
+    if provider == "antigravity":
+        if re.search(r"(?m)^\s*usage\s+", help_text) and "--json" in read(binary, "usage", "--help"):
+            row["usage_surface"] = "agy usage --json"
+        guide = Path.home()/".gemini/antigravity-cli/builtin/skills/agy-customizations/SKILL.md"
+        row["local_customization_guide"] = guide.is_file()
     raw = ""
     if provider == "codex":
         if re.search(r"(?m)^\s*debug\s+", help_text) and re.search(

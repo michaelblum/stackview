@@ -55,3 +55,23 @@ Use identical briefs, versions, route policies and clocks. Keep requested and ob
 ## Optional accounting
 
 Download a dated price snapshot separately, for example with `curl -fsSL https://models.dev/api.json -o api.json`. Use the accounting command above with its actual date. Claude input excludes cache reads and writes. Codex cached reads are a subset of input. For text-only Codex data, base pricing applies only below all recognized context thresholds. Skip unsupported rate structures. Antigravity counters with unknown scope are left unpriced. Claude’s reported USD may include prior turns. It is never summed automatically. Never add cached tokens to an inclusive input count or thinking tokens to an inclusive output count. Subscription usage, equivalent API value and actual charges are different quantities. Publish the number of assignments covered alongside any subtotal.
+
+## Personal plans and account usage
+
+Keep billing data outside the repository. For example, save the following as `~/.config/review-with-jury/billing.json`. These are illustrative inputs. Replace them with your own terms and keep the file private.
+
+```json
+{
+  "claude": {"type":"subscription","plan":"Max 5x","monthly_usd":100,"reference":"max-5x"},
+  "codex": {"type":"api"},
+  "antigravity": {"type":"mixed","plan":"Example plan","monthly_usd":25}
+}
+```
+
+Pass --capture-usage to live init. A --billing FILE override implies capture. Add --refresh on large reviews to check public plan pages, retrieve a [models.dev catalog](https://models.dev/api.json), and read matching [Claude](https://wokey.ai/claude-pro-vs-max) and [Codex](https://wokey.ai/claude-vs-codex-limits) weekly observations. No prompt, plan file, usage, or identifier is sent to a price site. The pages requested reveal which comparisons you are looking up. Allow network time inside the original review clock. Demo, plan and plain init do not trigger these readers.
+
+After close, use `usage RUN` for account changes and `accounting RUN` for private scenarios. See [reader coverage and host fallbacks](../skills/review-with-jury/references/benchmark.md#live-account-snapshots). Reviewers never get billing tasks. A quota probe does not guarantee that the signed-in account is the one paying for a given request. Verify your authentication setup separately.
+
+For subscription work the optional full-use allocation is the monthly fee multiplied by 12/52 and by the ratio of measured API-equivalent work to the sampled weekly API equivalent. It assumes full use throughout the year. The sensitivity range substitutes the sample's middle-half endpoints. A third-party sample with a different model mix, small cohort, or price revision is especially uncertain. Wokey sells a competing service. The reader rejects stale publication and sample dates. No cash cost or remaining quota can be inferred from this allocation. Missing rows stay unpriced. Provider-reported usage, API values, subscription allocation and overages must never be summed together.
+
+For Google AI Ultra, use reported quota windows and any actual overage record. Storage size, subscription fee and model group percentages alone do not determine token value. For API and mixed plans verify actual expenses with the relevant provider invoice.

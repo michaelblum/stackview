@@ -33,6 +33,8 @@ Only an explicit `--config FILE` is loaded. Command-line options take precedence
 | `--effort claude=medium` | Use an effort level advertised by the selected provider and model. Omit for defaults. |
 | `--profile code` | Choose general, code, product, assessment or critique. |
 | `--mode full --minutes 45` | Choose quick, verify or full with a total wall-clock budget. |
+| `--harness adaptive` | Default. Allow seat-local organization and tools. Use solo for individual work. |
+| `--handoff B=mcp` | Reserve a host-managed session. Supply a short identifying label, never a shell command. |
 | `--native` | Reserve the host's matching seat. The agent performs the native handoff. |
 | `--desktop "B=requires a browser"` | Explicitly reserve a manual route for that seat. |
 | `--omit "B=no available session"` | Omit a seat with a documented reason. |
@@ -48,7 +50,7 @@ This example uses a quick Claude and Codex review. Adapt shell variables and pat
 J=skills/review-with-jury/scripts/jury.py
 RUN="$HOME/.jury/runs/booking-01"
 python3 "$J" plan --host codex --mode quick --seats claude,codex
-python3 "$J" init "$RUN" --host codex --mode quick --seats claude,codex --probe --rubric examples/booking-rubric.md
+python3 "$J" init "$RUN" --host codex --mode quick --seats claude,codex --probe --capture-usage --rubric examples/booking-rubric.md
 python3 "$J" prepare "$RUN" review examples/booking-brief.md
 python3 "$J" status "$RUN"
 ```
@@ -62,7 +64,7 @@ python3 "$J" read "$RUN" review C
 python3 "$J" close "$RUN" review "Independent reviews complete"
 ```
 
-For verify and full, begin with walk. At each step prepare once, dispatch once, collect, inspect, then advance or close. Never reissue an uncertain dispatch. Use `--partial` when closing with missing reports. To cancel use close from another terminal, then stop only the run's native or desktop sessions. Keep the local supervisor running until its jobs have exited.
+For verify and full, begin with walk. At each step prepare once, dispatch once, collect, inspect, then advance or close. Never reissue an uncertain dispatch. Use `--partial` when closing with missing reports. To cancel use close from another terminal, then stop owned sessions and their internal work. Keep the local supervisor running until its jobs have exited.
 
 The clock allocates 20/90 of the budget to finishing walk, 45/90 to finishing review, 65/90 to finishing checks and 80/90 to finishing decisions. Quick gives review 80/90. Verify gives checks 80/90. These are cumulative deadlines. The foreman reports by the overall cutoff.
 
@@ -95,3 +97,20 @@ Use the private [judgment ledger](../skills/review-with-jury/references/evaluati
 | Codex | codex debug models, with bundled catalog fallback when advertised | [OpenAI CLI reference](https://developers.openai.com/codex/cli/reference/) |
 
 Docs checks report known switch mentions, not entitlement. A missing reference or model list leaves usable local choices intact. Help-derived effort levels are CLI-wide suggestions. Leave effort at the default if the model already encodes it or if support is unclear. Verify native options with the active host separately. Select the host and --native flag at plan and init time. The configuration does not change provider defaults globally.
+
+
+## Let the host adapt
+
+Use the [routing playbook](../skills/review-with-jury/references/routing.md) to choose the simplest suitable resource. The host can write local helpers, use approved MCPs or call an existing workflow. No server registry or hard-coded role assignment is required.
+
+For example, a foreman might independently calculate invoice totals with a local script. A CLI reviewer might use internal agents for separate customer journeys. A third reviewer might find a counterexample by inspection. All return one assessment each. Give each the same material and preserve the original reports. A model’s private implementation details are outside the comparison.
+
+```sh
+python3 "$J" playbook --sync --days 7 --tool browser
+python3 "$J" plan --host codex --native --handoff B=mcp --harness adaptive --probe
+# After closing an actual run
+python3 "$J" playbook --learn "$RUN"
+python3 "$J" playbook --remember 'B=Recheck the relevant quota group before long sessions'
+```
+
+The handoff flag reserves the seat even if its CLI is missing. It does not assert that an MCP server exists or that the host can use it. Confirm actual access and continuation before dispatch. CLI alias selection is based on installed help. No alias can remove required permission, sandbox, structured output or resume checks.

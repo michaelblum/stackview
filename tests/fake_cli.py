@@ -51,7 +51,7 @@ if mode == "fenced":
     response = "\x60\x60\x60markdown\n" + response + "\n\x60\x60\x60"
 model = "different" if mode == "wrong-model" else "example"
 if seat == "A":
-    assert "--strict-mcp-config" in args and "Read,Glob,Grep" in args
+    assert "--strict-mcp-config" in args and args[args.index("--tools")+1] in ("default", "Read,Glob,Grep")
     print(json.dumps(dict(session_id=thread, result=response, subtype="success",
                           is_error=False, model=model)))
 elif seat == "B":

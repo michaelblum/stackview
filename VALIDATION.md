@@ -15,3 +15,7 @@ These checks do not establish provider authentication, pricing, support for a pa
 To evaluate the method, predefine a task and independent truth labels, retain each solo judgment before debate, and use the same labels for every stage. Measure confirmed gains, lost issues, remaining uncertainty, and wall time across several runs. Report inconclusive results.
 
 The v0.2 tests also exercise critic independence, dissent and privacy, native turn correlation, changes in provider schemas and counters, zero-size metadata records, stale or conflicting supplements, tiered pricing boundaries, documentation outages and guided selection. CI uses local fixtures. For an optional online smoke test run discover first, inspect paths, then run discover --probe --docs. Check model and effort choices against the host before authorizing dispatch.
+
+Version 0.3 adds cache expiry, executable replacement, offline degradation, model and effort changes, private route learning, handoffs, adaptive and solo assignments, meter parsing and accounting fixtures. A regression test distinguishes the specific Antigravity default directory warning from model fallback and permission failures.
+
+For live validation, freeze a synthetic answer key, capture start and end readings and compare receipt handles across steps. Record excluded seats and elapsed time. Validate adapter fixes in a fresh run with a different fixture. Do not replay an uncertain dispatch. Internal teams count as a single seat and their composition may be unknown.

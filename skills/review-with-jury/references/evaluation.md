@@ -27,7 +27,7 @@ Fill the generated `RUN/private/findings.csv` with one row per claim using a pro
 | `reason` | Evidence or trade-off explaining the disposition |
 | `sme` | `pending` until validated, then `accepted`, `revised` or `rejected` for the recommendation |
 
-Run `python3 "$J" score "$RUN"`. Compare each juror, the deduplicated pool before discussion, the verified set and the final set against the same evidence. Mark unrun stages explicitly. The provisional strongest solo baseline uses confirmed critical/high count, total confirmed, then fewer false alarms. Report ties, missing jurors and differing coverage. State the selection is retrospective. Cover the following measures.
+Run `python3 "$J" score "$RUN"`. Compare each juror, the deduplicated pool before discussion, the verified set and the final set against the same evidence. Mark unrun stages explicitly. The provisional strongest solo baseline uses confirmed critical/high count, total confirmed, then fewer false alarms. Report ties, missing jurors and differing coverage. State the selection is retrospective. Focus on the measures useful to this decision.
 
 - Confirmed distinct findings, high-impact findings, unique discoveries, false alarms and unknowns. Compute precision over resolved claims only. Report recall only for a known independent issue set.
 - Confirmed gains and losses, mistaken dismissals, false alarms removed or introduced, and material changes to remedies during each additional step.
@@ -37,9 +37,9 @@ Run `python3 "$J" score "$RUN"`. Compare each juror, the deduplicated pool befor
 
 ## Deliver and stop
 
-Lead with the most important decision, blockers and at most three priority actions. Save supporting evidence, scope and coverage gaps, independent versus final judgments, minority views, source references, a sequenced plan with effort and acceptance tests, the jury scorecard, and reasons for stopping. Mark procedural isolation and any unconfirmed cancellation honestly.
+Lead with the decision. Explain the evidence that changed it, meaningful disagreement, coverage gaps and any unconfirmed cancellation. Keep enough evidence to reproduce the important checks. Give credit to the seat as a whole, regardless of how many helpers it used.
 
-For simulations, state Ready for pilot, Revise before pilot, or Insufficient evidence using the governing criteria. Include strengths worth protecting, requirement-level compliance, 1–10 dimension ratings with supporting checks, and the mapping from each competency to behavior, captured data, deterministic scoring, defensible alternatives, partial credit, misconception-based distractors, answer cues, cognitive load and verification tests. Require human evidence before claiming actual assessment reliability or validity. For a general review, use the supplied acceptance criteria and relevant outcomes instead.
+For simulations, use the governing criteria. Connect critical behavior to captured data, scoring and realistic alternatives. Reserve conclusions about validity for human evidence. Use ratings only when the brief asks for them and the evidence supports them.
 
 ## Critique
 

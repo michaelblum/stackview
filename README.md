@@ -1,22 +1,34 @@
 # Review with Jury
 
-**Did a panel catch anything the strongest solo reviewer missed?**
+Give each reviewer the same decision and let them choose how to investigate it. Claude Code, Antigravity and Codex can each use their own tools and internal teams. One seat contributes one independent judgment. The host coordinates the review, verifies claims and preserves dissent without voting.
 
-Ask Claude Code, Antigravity and Codex to review the same work independently. Check the findings that matter, keep dissent visible, and measure which observations survived. Your current agent is the non-voting foreman. Pick one, two or three reviewers.
+[Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
 
-[Try a demo](#try-the-demo) · [Install](#install) · [Configure](docs/configuration.md) · [Sample scorecard](examples/scorecard.md) · [Privacy](SECURITY.md)
+## What changed in v0.3.0
 
-## What changed in v0.2.0
-
-**Critique** gives professional judgment and personal taste their own place alongside factual review. A factual correction can block publication while a minority preference can still inspire the final direction. The scorecard counts disagreements separately. It never treats popularity as evidence of quality.
+- **Adaptive reviews.** Give reviewers room for original approaches, experiments and internal helpers. Use `--harness solo` for an individual comparison. The same evidence boundary, deadline and privacy rules apply to every participant.
+- **Host-managed handoffs.** Reserve a seat for an authorized MCP session, application or custom adapter with `--handoff B=mcp`. The host supplies the actual transport and keeps a stable handle.
+- **Reusable playbook.** Inspect trusted CLI capabilities, current official references, model catalogs and upstream releases. Store local observations and learn from closed runs. Refresh on demand when stale or when an executable changes.
+- **Account windows.** Check available provider meters at both ends of live work. Keep accounting, factual evaluation and subjective judgment separate. Only rounds and elapsed time govern a review.
 
 ```text
-Use $review-with-jury in full critique mode on these two invitations.
-First read them as a newcomer. Then compare voice, local detail and
-welcome against the event sheet. Keep dissent and challenge the preferred line.
+Use $review-with-jury to decide whether this checkout is ready for a pilot.
+Use all three seats. Let them choose their own methods within this test environment.
+Check the most consequential disagreement against the terms. Preserve good design
+ideas even if only one reviewer notices them. Leave the checkout unchanged.
 ```
 
-**Benchmark** reports elapsed time, stage completion, entry models and effort. **Accounting** separately reports token counters and optional price estimates. Only rounds and time govern a review. Local readers can supplement missing data after the run without another dispatch. See [benchmarking and free tools](docs/benchmark.md).
+## Learn once, recheck what matters
+
+```sh
+J=skills/review-with-jury/scripts/jury.py
+python3 "$J" discover
+python3 "$J" playbook
+# After checking executable paths and allowing online metadata lookups
+python3 "$J" playbook --sync
+```
+
+The default refresh interval is seven days, checked when invoked. A fresh cache avoids repeating the online survey. New releases are signals for the foreman to investigate. The skill never installs updates from a web page. Keep local notes generic. Check permissions and tools in the actual session.
 
 ## Try the demo
 
@@ -67,7 +79,7 @@ python3 tools/install.py --host codex
 
 For a manual install, extract the [standalone skill ZIP](https://github.com/michaelblum/review-with-jury/releases/latest/download/review-with-jury.zip) into the personal skills directory above, or copy the complete [skill folder](skills/review-with-jury/) into the appropriate directory. Reload skill discovery if necessary. [Try without installing](PROMPT.md).
 
-### Upgrade from v0.1.0
+### Upgrade from a previous version
 
 Move the previous skill folder outside all skills directories before installing. Retain it for rollback. Verify the new installation with a fresh conversation and a preflight. Keep existing run directories separate. Old runs can be benchmarked with fewer metadata fields.
 
@@ -115,7 +127,7 @@ Select **general**, **code**, **product**, **assessment** or **critique**. Add a
 
 ## What gets automated
 
-Python handles the schedule, assignment packets, concurrent CLI processes, session continuity, receipt checks and scorecard math. The foreman handles native sessions, redaction, evidence review, decisions and the final narrative. A human or an independent test supplies ground truth. The program cannot establish truth from agreement. It will not launch a juror during installation, demo or preflight.
+Python handles the schedule, assignment packets, concurrent CLI processes, session continuity, receipt checks and scorecard math. The foreman chooses resources, owns handoffs and resolves consequential questions. Jurors choose how to investigate. See [usage and independent accounting](docs/benchmark.md). A human or an independent test supplies ground truth. The program cannot establish truth from agreement. It will not launch a juror during installation, demo or preflight.
 
 ## Credits and license
 

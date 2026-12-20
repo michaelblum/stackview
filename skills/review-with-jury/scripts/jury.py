@@ -13,7 +13,9 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+import billing
 import clients
+import playbook
 import capabilities
 import telemetry
 import judgments
@@ -43,26 +45,19 @@ def load_prompts(profile, rubric=None):
     for block in text.split("\n## ")[1:]:
         name, body = block.split("\n", 1)
         sections[name.strip()] = body.strip()
-    if profile != "assessment":
-        sections["walk"] = sections["inspect"]
-        sections["review"] = sections["audit"]
-        if profile in ("code", "product"):
-            sections["review"] += "\n\n" + sections[profile]
-    if profile == "critique":
-        sections["review"] = sections["critique"]
-        sections["check"] = sections["critique-check"]
-        sections["decide"] = sections["critique-decide"]
+    if profile != "general":
+        sections["review"] += "\n\n" + sections[profile]
     if rubric:
         require(rubric.stat().st_size <= 131072, "Rubric exceeds 128 KiB.")
         extra = rubric.read_text(encoding="utf-8-sig").strip()
         require(extra, "Empty rubric.")
         sections["review"] += "\n\n## Additional criteria\n\n" + extra
-    return {name: sections[name] for name in ("common", *STEPS)}
+    return {name: sections[name] for name in ("common", "adaptive", "solo", *STEPS)}
 
 
 def init(root, args, cfg, seats):
     require(all(s["route"] != "unavailable" for s in seats.values()),
-            "Resolve missing CLI routes with a documented desktop fallback or omission before init.")
+            "Resolve unavailable routes with an approved handoff or omission before init.")
     require(any(s["route"] != "omitted" for s in seats.values()), "All seats omitted.")
     require(all(s.get("help_checked") for s in seats.values() if s["route"] == "cli"),
             "Inspect plan first, then use init --probe for the trusted executable paths.")
@@ -188,9 +183,10 @@ def prepare(root, args):
             delivery = ("Return the entire report in your final message." if route == "cli" else
                         f"Save the entire report with a temporary file and rename to {out}. "
                         "If you cannot write, return the exact full report in your final message.")
+            autonomy = prompts.get(spec.get("harness", "solo"), "")
             text = (f"# Assignment {key}\n\nFinish before {utc(r['due']-30)}. "
                     f"Your private folder is {home}.\n\n" + prompts["common"] + "\n\n"
-                    + prompts[step] + "\n\n## Authorized material\n\n" + facts
+                    + autonomy + "\n\n" + prompts[step] + "\n\n## Authorized material\n\n" + facts
                     + "\n\n## Delivery\n\n" + delivery
                     + f" End the report with this exact line and stop.\n\nEND {key}\n")
             batch.append((s, key, packet, text))
@@ -225,7 +221,7 @@ def manual(root, args):
         check_step(r, args.step)
         if args.command == "bind":
             seat = args.seat
-            require(r["seats"][seat]["route"] in ("native", "desktop"), "Only external handoffs need bind.")
+            require(r["seats"][seat]["route"] in ("native", "desktop", "handoff"), "Only external handoffs need bind.")
             require(r["stage"] == 0 and args.handle.strip() and len(args.handle)<250,
                     "Bind once during the first step, by actual child/session ID or unique window anchor.")
             require(db.execute("SELECT 1 FROM tasks WHERE step=? AND seat=?", (args.step,seat)).fetchone(),
@@ -334,6 +330,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for command, help_text in [
+        ("playbook", "View or refresh local provider recipes and capabilities"),
         ("discover", "List local paths, optional CLI choices and official reference coverage"),
         ("demo", "See a synthetic example without contacting providers"),
         ("plan", "Inspect the proposed routes without sending prompts"),
@@ -347,11 +344,20 @@ def main():
         ("exclude", "Mark a receipt unusable"),
         ("advance", "Seal this step and move to the next one"),
         ("close", "Stop accepting work and signal owned CLI jobs to exit"),
+        ("usage", "Show private account windows and start/end changes"),
         ("accounting", "Inspect usage and prices separately from the benchmark"),
         ("benchmark", "Read local timing and model evidence without dispatch"),
         ("score", "Compare independently adjudicated claims"),
     ]:
         sub = commands.add_parser(command, help=help_text, allow_abbrev=False)
+        if command == "playbook":
+            sub.add_argument("--sync", action="store_true",help="Refresh stale catalogs and public docs")
+            sub.add_argument("--days",type=int,default=7)
+            sub.add_argument("--force",action="store_true")
+            sub.add_argument("--tool",action="append",default=[],help="Current host capability label only")
+            sub.add_argument("--remember", action="append", default=[], metavar="SEAT=NOTE", help="Store a local, advisory routing observation")
+            sub.add_argument("--learn",type=Path,help="Record a closed run's route outcomes")
+            continue
         if command == "discover":
             sub.add_argument("--probe", action="store_true", help="Query trusted CLI help and catalogs")
             sub.add_argument("--docs", action="store_true", help="Check public provider reference pages")
@@ -363,6 +369,7 @@ def main():
             settings.add_flags(sub)
         if command in ("accounting", "benchmark"):
             if command == "accounting":
+                sub.add_argument("--billing", type=Path, help="Explicit profile for earlier runs")
                 sub.add_argument("--prices", type=Path)
                 sub.add_argument("--as-of", help="Snapshot date YYYY-MM-DD")
             for name in ("codex-log", "agy-db", "out"):
@@ -378,9 +385,12 @@ def main():
             sub.add_argument("--live", action="store_true", required=True,
                              help="Authorize this step's billable CLI calls")
         if command == "init":
+            sub.add_argument("--capture-usage", action="store_true", help="Read current account windows at init and close")
+            sub.add_argument("--billing", type=Path, help="Private plan configuration, implies --capture-usage")
+            sub.add_argument("--refresh", action="store_true", help="Fetch public rates and plan references at init")
             sub.add_argument("--rubric", type=Path, help="Add Markdown criteria after the blind pass")
             sub.add_argument("--started-at", type=int, help="Unix seconds at the start of preflight.")
-        if command not in ("plan", "init", "status", "score", "demo", "benchmark", "accounting"):
+        if command not in ("plan", "init", "status", "score", "demo", "benchmark", "accounting", "usage"):
             sub.add_argument("step", choices=STEPS)
         if command in ("bind","read","exclude"):
             sub.add_argument("seat",choices=SEATS)
@@ -395,6 +405,8 @@ def main():
             sub.add_argument("--partial",action="store_true")
     args = parser.parse_args()
     cmd = args.command
+    if cmd == "playbook":
+        return emit(playbook.play(args, status(args.learn.resolve()) if args.learn else None))
     if cmd == "discover":
         return emit(capabilities.discover(args))
     if cmd == "demo":
@@ -411,13 +423,38 @@ def main():
                                  v["route"] != "unavailable" for v in routes.values())))
     root = args.run.expanduser().resolve()
     if cmd == "init":
-        return emit(init(root, args, cfg, routes))
+        measured = args.capture_usage or args.billing or args.refresh
+        plans = {}
+        if measured and (args.billing or billing.DEFAULT.is_file()):
+            plans = billing.profile(args.billing or billing.DEFAULT)
+        result = init(root, args, cfg, routes)
+        if measured:
+            billing.start(root, result, plans, args.refresh)
+            result = status(root)
+            result["usage"] = billing.usage(root)
+        return emit(result)
     if cmd == "status":
         return emit(status(root))
+    if cmd == "usage":
+        return emit(billing.usage(root))
     if cmd in ("benchmark", "accounting"):
         with access(root) as (db, _):
             keys = {(s, p): key for s, p, key in db.execute("SELECT seat,step,key FROM tasks")}
+        plans, sources = {}, {}
+        if cmd == "accounting":
+            folder = root/"private"
+            if (folder/"usage-start.json").exists():
+                saved = telemetry.load(folder/"usage-start.json")
+                plans, sources = saved["plans"], saved["sources"]
+                rates = sources.get("rates",{})
+                if not args.prices and rates.get("as_of"):
+                    args.prices, args.as_of = folder/"prices.json", rates["as_of"]
+            if args.billing:
+                plans = billing.profile(args.billing)
         emit_data = telemetry.benchmark(status(root), keys, args)
+        if cmd == "accounting" and (plans or sources):
+            emit_data.update(plans=billing.summarize(emit_data["tasks"], plans, sources),
+                             sources=sources, allocation_note="Full-utilization scenarios only. No inferred overage or invoice.")
         return report.output(emit_data, args)
     if cmd == "prepare":
         return emit(prepare(root,args))
@@ -430,7 +467,11 @@ def main():
     if cmd in ("bind","collect"):
         return emit(manual(root,args))
     if cmd in ("advance","close","exclude"):
-        return emit(change(root,args))
+        result = change(root,args)
+        if cmd == "close" and (root/"private"/"usage-start.json").is_file():
+            billing.finish(root,status(root))
+            result["usage"] = billing.usage(root)
+        return emit(result)
     with access(root) as (db, r):
         if cmd == "read":
             row = db.execute("SELECT receipt FROM tasks WHERE step=? AND seat=?",

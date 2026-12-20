@@ -9,7 +9,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "skills" / NAME
 FILES = (
     "SKILL.md", "LICENSE", "agents/openai.yaml", "references/assignments.md",
     "references/demo.csv", "references/evaluation.md", "references/routing.md",
-    "references/scorecard.html", "scripts/clients.py", "scripts/capabilities.py", "scripts/jury.py",
+    "references/scorecard.html", "scripts/billing.py", "scripts/meters.py", "scripts/clients.py", "scripts/playbook.py", "scripts/capabilities.py", "scripts/jury.py",
     "scripts/report.py", "scripts/scorecard.py", "scripts/settings.py", "scripts/telemetry.py", "scripts/judgments.py",
     "references/benchmark.md",
 )

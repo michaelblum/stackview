@@ -8,3 +8,7 @@
 - If you find a security issue, use a private security report when enabled. Otherwise request a private contact channel without posting sensitive details. Rotate exposed credentials immediately.
 
 Discovery with --probe can contact catalog services through your local CLI. --docs checks a fixed set of official HTTPS hosts. Responses are never commands. Only enable optional benchmark readers for your own matching logs and checkpointed databases. Local model labels can reveal private deployment names. Keep telemetry inputs, receipt digests and cost data private unless reviewed.
+
+Adaptive reviewers may delegate inside their own harnesses. Use a restricted environment for sensitive work. Choose solo for a comparison without delegation and verify actual controls before sharing data. A handoff reserves a route, it does not authenticate a connector or grant permissions.
+
+Keep billing profiles, usage snapshots and playbook notes private. Use generic notes without account identifiers or project details. A sync can fetch public documentation and release information. Check local observations before changing a recipe. Never install software or relax permissions based solely on a response. Review command diagnostics locally if a provider returns an unexpected warning.

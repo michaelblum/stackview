@@ -42,7 +42,11 @@ def probe(spec):
             flags += tuple("--" + k for k in ("model", "effort") if spec[k])
         for flag in flags:
             if not re.search(r"(?<![\w-])" + re.escape(flag) + r"(?![\w-])", content):
-                missing.append(" ".join((*prefix, flag)))
+                alias = {"-p": "--print", "--conversation": "--resume"}.get(flag)
+                if alias and re.search(r"(?<![\w-])" + alias + r"(?![\w-])", content):
+                    spec.setdefault("aliases", {})[flag] = alias
+                else:
+                    missing.append(" ".join((*prefix, flag)))
     return "Help did not advertise " + ", ".join(missing) if missing else ""
 
 
@@ -65,6 +69,8 @@ def plan(cfg):
         reason = ""
         if s in cfg.omit:
             route, reason = "omitted", cfg.omit[s]
+        elif s in cfg.handoff:
+            route, reason = "handoff", cfg.handoff[s]
         elif s in cfg.desktop:
             route, reason = "desktop", cfg.desktop[s]
         elif cfg.native and provider == cfg.host:
@@ -74,7 +80,7 @@ def plan(cfg):
             route = "cli" if binary else "unavailable"
             if not binary:
                 reason = f"{BINARIES[s]} missing from this PATH"
-        seats[s] = dict(provider=provider, route=route, executable=binary, reason=reason,
+        seats[s] = dict(provider=provider, route=route, executable=binary, reason=reason, harness=cfg.harness,
                         model=cfg.models.get(s), effort=cfg.efforts.get(s))
     if cfg.probe:
         cli = [item for item in seats.values() if item["route"] == "cli"]
@@ -106,14 +112,18 @@ def argv(spec, phase, handle=None):
     opts = ["--model", model] if model else []
     if effort and provider != "codex":
         opts += ["--effort", effort]
+    aliases = spec.get("aliases", {})
+    prompt = "--print" if aliases.get("-p") == "--print" else "-p"
     if provider == "claude":
-        return cmd + ["-p", message, *opts, "--tools", "Read,Glob,Grep",
+        tools = "default" if spec.get("harness") == "adaptive" else "Read,Glob,Grep"
+        return cmd + [prompt, message, *opts, "--tools", tools,
                       "--permission-mode", "plan", "--output-format", "json",
                       "--strict-mcp-config", "--disallowedTools", "mcp__*"] + (
                           ["--resume", handle] if handle else [])
     if provider == "antigravity":
-        return cmd + ["-p", message, *opts, "--mode", "plan", "--sandbox",
-                      "--output-format", "json"] + (["--conversation", handle] if handle else [])
+        resume = "--resume" if aliases.get("--conversation") == "--resume" else "--conversation"
+        return cmd + [prompt, message, *opts, "--mode", "plan", "--sandbox",
+                      "--output-format", "json"] + ([resume, handle] if handle else [])
     require(provider == "codex", "Unknown provider.")
     opts += ["--json", "--skip-git-repo-check", "-c", 'sandbox_mode="read-only"']
     if effort:
@@ -209,6 +219,18 @@ def terminate_owned(proc):
     proc.wait(timeout=4)
 
 
+def check_warnings(provider, warnings):
+    # agy 1.6.1 can normalize its own default config directory on startup.
+    # Match only this diagnostic. A second warning must still block the turn.
+    if provider == "antigravity":
+        warnings = warnings.replace(
+            b'Failed to resolve GeminiDir ".gemini": .gemini must be an absolute path: '
+            b'path is not absolute, falling back to default', b'')
+    require(not re.search(rb"(denied|permission required|permission blocked|not authorized|"
+                          rb"fallback model|falling back to|requires authentication|quota exceeded)",
+                          warnings, re.I), "CLI reported a denial, fallback or authorization issue.")
+
+
 def run_cli(spec, phase, folder, handle, until, active):
     """Supervise only the exact CLI process created for this assignment."""
     require(discover(BINARIES[seat(spec["provider"])])
@@ -237,9 +259,7 @@ def run_cli(spec, phase, folder, handle, until, active):
         require(proc.returncode == 0, f"CLI exited {proc.returncode}. Check provider setup.")
         err.seek(0)
         warnings = err.read(OUTPUT_LIMIT)
-        require(not re.search(rb"(denied|permission required|permission blocked|not authorized|"
-                              rb"fallback model|falling back to|requires authentication|quota exceeded)",
-                              warnings, re.I), "CLI reported a denial, fallback or authorization issue.")
+        check_warnings(spec["provider"], warnings)
         out.seek(0)
         data = out.read(OUTPUT_LIMIT + 1)
         require(len(data) <= OUTPUT_LIMIT, "CLI output too large.")

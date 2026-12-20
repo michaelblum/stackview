@@ -17,3 +17,15 @@ Use `discover` to see local paths. After trusting them, `discover --probe --docs
 ## Optional accounting
 
 Use `python3 "$J" accounting "$RUN"` separately. Add `--codex-log CHILD.jsonl` for completed child turn deltas or `--prices api.json --as-of YYYY-MM-DD` for an explicitly dated local copy of [models.dev](https://models.dev/api.json). Use this for text assignments only. Unsupported tiers, stale rates or unknown counter scope leave prices empty. Cache and reasoning counters may overlap totals. Never sum resumed dollar fields of unknown scope. Equivalent API prices do not establish charges. Only time and rounds govern review. Accounting never influences grading or dispatch.
+
+## Live account snapshots
+
+The host takes readings before dispatch and after the last response. For live reviews add --capture-usage at init. The matching close collects end readings. Use `usage RUN` to compare. The host can supplement unavailable readings from authorized usage panels. Account windows can include unrelated work, delayed refreshes and host activity. Do not add overlapping windows. A percentage change is in points, never a dollar charge. Keep screenshots, IDs and account details private.
+
+- Google [agy usage --json](https://antigravity.google/docs/cli/commands/usage/) reports model-group windows. API credentials may need Google AI Studio instead.
+- Claude Code [/usage](https://code.claude.com/docs/en/commands) shows session, weekly and model-specific limits. The optional automated reader uses an already trusted Claude scratch workspace on macOS and only confirms the built-in command when advertised. Elsewhere use the host UI or an existing [status line](https://code.claude.com/docs/en/statusline) with current rate limits.
+- Codex uses the local app-server account/rateLimits/read method. /status or an authorized usage dashboard is a fallback. Confirm the correct account and authentication mode separately, especially with API billing.
+
+For a large live review add --refresh to init. Check credible current plan information and independent measurements for the actual tier. If a source is absent, disputed or stale, compare against another published measurement when available. Do not invent a conversion. The local reader checks provider page availability and collects models.dev rates and matching Wokey samples. Before dispatch, a comparable prior review can inform a rough scenario. State differences and missing coverage. Recompute after close with the current run's receipts.
+
+Optional private profile at ~/.config/review-with-jury/billing.json or --billing PATH. Use provider keys codex, claude and antigravity, with type subscription, api or mixed, an optional plan label and monthly_usd for subscription or mixed. Optional reference pro-200 or max-5x maps to the corresponding Wokey cohort. No credentials. API-only usage uses measured units and prices. A mixed plan needs billing evidence to split spend. Account meters and plan inputs never change a provider login.
