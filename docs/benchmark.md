@@ -10,6 +10,27 @@ python3 "$J" accounting "$RUN" --prices /path/to/api.json --as-of YYYY-MM-DD --o
 
 Replace the date with the verified snapshot date. A new output file is required. Standard Python is sufficient. The foreman can use the same command with the installed script. See [local inputs and accounting](../skills/review-with-jury/references/benchmark.md).
 
+## Billing editor
+
+```sh
+python3 "$J" rates
+python3 "$J" rates --refresh
+python3 "$J" rates "$RUN" --codex-log "$ROLLOUT" --refresh
+python3 "$J" rates "$RUN" --out "$RUN/private/comparison.html"
+```
+
+The first command starts the editor offline. The second fetches public data. For the last two commands set RUN to your private run directory and ROLLOUT to the matching completed Codex JSONL file when available. Use a new filename for each portable export. The editor works without a run. Choose **Plan**, **API** or **Mixed** independently for each provider. Select a plan, change its fee, and open **Adjust rates** to override a weekly sample or enter a hypothetical list-price value per run. For API and mixed billing, 80% of list models a 20% discount. A mixed scenario starts at a 50% API share unless configured. Specify your own share before saving. **Try all API** changes the draft. **Reset** returns to the saved setup and clears workload overrides.
+
+The workload starts at 100 identical runs per month as an editable example. Projected monthly spend equals the applicable fixed fees plus the number of runs times the API value per run, API share and price factor. It excludes overages, taxes and ancillary services. Missing or partial receipts require a manual value to price the entire provider. Estimates of weekly API-equivalent capacity do not pay the bill or change the rate. They flag workloads above an estimated allowance. The editor converts weeks to months using 52/12. See below for the separate full-utilization scenario in accounting.
+
+**Save setup** confirms a private replacement of `~/.config/review-with-jury/billing.json`. Pass `--billing FILE` to work with an alternate file. Workload and per-run assumptions are temporary. A standalone HTML copy includes your plan settings and aggregate cost estimates. It downloads a JSON file instead of modifying the computer. To use an exported profile, import it into the local editor or pass `--billing FILE` to init or accounting. Treat exports as private. Stop the local editor with Ctrl+C. No provider settings are modified.
+
+**Import** reads either billing.json or supported per-provider entries in a CodeBurn config.json locally. Only mapped preset IDs and monthly USD fees are imported. Unmatched providers retain their draft settings. The app does not read unrelated provider histories or require CodeBurn. Preset identifiers and Claude/Google US fees are adapted from [CodeBurn's MIT-licensed plan table](https://github.com/getagentseal/codeburn/blob/0609682cb9bf25e893a1bd54d09bce682b8af29e/src/plans.ts). Check [OpenAI tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), [Claude plans](https://claude.com/pricing) and [Google AI plans](https://one.google.com/about/google-ai-plans/) for current offers. Preset fees are editable snapshots, not live quotes.
+
+`--refresh` fetches public model rates and available plan samples using fixed public URLs, without sending private receipts or profiles. Without it, only local data is used. Plan capacity uses dated [Codex](https://wokey.ai/codex-usage-limits) and [Claude](https://wokey.ai/claude-pro-vs-max) measurements where supported. For Pro 100 the optional 10× Plus button multiplies a Plus sample as a hypothetical assumption. It does not establish an official multiplier. Missing or expired samples stay unknown. Sample sizes and middle-half ranges are available in the sources panel.
+
+New optional profile keys are `weekly_usd` (positive personal capacity estimate), `api_rate_pct` (percentage of API list rates) and `api_share_pct` (0 to 100 for mixed usage). A personal capacity overrides a community estimate. Reported list estimates remain unchanged. Accounting shows the configured API portion in `scenario_api_usd` for priced assignments only.
+
 ## Resumed Codex sessions
 
 Recalculate an existing private run offline. The first command needs only the saved run. The other two read a completed local rollout you select. Keep outputs private.

@@ -25,13 +25,34 @@ PAGES = {
 PLANS = {"max-5x":("claude","Claude Max (Max 5x)"), "pro-200":("codex","ChatGPT Pro $200 (Codex)")}
 
 
+PLANS.update({
+    "claude-pro": ("claude", "Claude Pro"),
+    "max-20x": ("claude", "Claude Ultra (Max 20x)"),
+    "plus": ("codex", "ChatGPT Plus (Codex)"),
+    "pro-100": ("codex", "ChatGPT Pro $100 (Codex)"),
+    "pro-500": ("codex", "ChatGPT Pro $500 (Codex)"),
+})
+for ref, (provider, _) in PLANS.items():
+    PAGES.setdefault(ref, PAGES["max-5x"] if provider == "claude"
+                     else "https://wokey.ai/codex-usage-limits")
+
+
 def profile(path):
-    data = telemetry.load(path)
+    return validate(telemetry.load(path))
+
+
+def validate(data):
     require(isinstance(data, dict) and set(data) <= set(PROVIDERS.values()), "Invalid provider names")
     for name, row in data.items():
         require(isinstance(row, dict) and row.get("type") in ("subscription","api","mixed")
-                and set(row) <= {"type","plan","monthly_usd","reference"}, "Invalid billing fields")
+                and set(row) <= {"type","plan","monthly_usd","reference","weekly_usd","api_rate_pct","api_share_pct"}, "Invalid billing fields")
         require(isinstance(row.get("plan",""),str) and len(row.get("plan","")) <= 100, "Invalid plan")
+        for key, limit in (("monthly_usd", 1e9), ("api_rate_pct", 10000),
+                           ("api_share_pct", 100), ("weekly_usd", 1e9)):
+            if key in row:
+                require(telemetry.money(row[key]) is not None and row[key] <= limit,
+                        "Invalid rate or amount")
+        require(row.get("weekly_usd", 1) > 0, "Weekly capacity must be positive")
         if row["type"] != "api":
             require(telemetry.money(row.get("monthly_usd")) is not None, "Missing monthly USD price")
         if "reference" in row:
@@ -64,16 +85,29 @@ def weekly(page, ref):
                 rechecking="rechecking" in end[1].lower(), weekly_equivalent_usd=mid, middle_half=[low,high])
 
 
-def refresh(folder, plans):
+def refresh(folder, plans, *, comparisons=False):
     keys = {"rates",*plans}
+    if comparisons:
+        keys.update(PLANS)
+        keys.update(PROVIDERS.values())
     keys.update(p["reference"] for p in plans.values() if p.get("reference"))
-    def read(key):
-        result = dict(url=PAGES[key], checked=meters.now(), status="unavailable")
+    def fetch(url):
         try:
-            req = urllib.request.Request(PAGES[key],headers={"User-Agent":"review-with-jury"})
+            req = urllib.request.Request(url, headers={"User-Agent":"review-with-jury"})
             with urllib.request.build_opener(FixedHosts).open(req, timeout=6) as response:
                 raw = response.read(16000001)
             require(0 < len(raw) <= 16000000, "Source size")
+            return raw
+        except (OSError, ValueError):
+            return b""
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        jobs = {url:pool.submit(fetch,url) for url in {PAGES[k] for k in keys}}
+
+    def read(key):
+        result = dict(url=PAGES[key], checked=meters.now(), status="unavailable")
+        try:
+            raw = jobs[PAGES[key]].result()
             if key == "rates":
                 data = json.loads(raw)
                 require(isinstance(data.get("openai",{}).get("models"),dict), "Unknown rates")
@@ -89,8 +123,7 @@ def refresh(folder, plans):
         except Exception:
             pass
         return key,result
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        return dict(pool.map(read,sorted(keys)))
+    return dict(read(k) for k in sorted(keys))
 
 
 def save(folder, name, data):
@@ -134,15 +167,22 @@ def summarize(rows, plans, sources):
                    invoice_usd=None,
                    priced_equivalent_usd=round(total,8) if values else None)
         summary[name] = out
+        share = {"subscription":0, "api":100}.get(config["type"], config.get("api_share_pct"))
+        if values and share is not None:
+            out["scenario_api_usd"] = round(total*share*config.get("api_rate_pct",100)/10000, 9)
         ref = sources.get(config.get("reference"),{})
-        if (not values or config["type"] != "subscription" or not ref.get("weekly_equivalent_usd")
-                or ref.get("status") != "community estimate"):
+        if "weekly_usd" in config:
+            cap = config["weekly_usd"]
+            ref = dict(weekly_equivalent_usd=cap, middle_half=[cap,cap], rechecking=False,
+                       status="user assumption")
+        if (not values or share is None or share == 100 or not ref.get("weekly_equivalent_usd")
+                or ref.get("status") not in ("community estimate","user assumption")):
             continue
         # Prorate only measured API-equivalent work, assuming full weekly utilization.
         price = config["monthly_usd"]
         def allocation(cap):
-            return round(total*price*12/(52*cap),6)
-        out.update(scenario="Full weekly utilization at community sample rates",
+            return round(total*(1-share/100)*price*12/(52*cap),6)
+        out.update(scenario="Full weekly utilization, "+ref["status"],
                    sample_accounts=ref.get("accounts"), week_ending=ref.get("week_ending"),
                    full_use_share_usd=allocation(ref["weekly_equivalent_usd"]),
                    sensitivity_usd=[allocation(v) for v in reversed(ref["middle_half"])],

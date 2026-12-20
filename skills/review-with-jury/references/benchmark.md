@@ -14,6 +14,12 @@ Direct means the CLI or matching turn context reported a label. A single usage l
 
 Use `discover` to see local paths. After trusting them, `discover --probe --docs` queries CLI help, current model catalogs where supported and fixed public provider references. No prompt is sent. Catalog commands may contact providers. The reference check looks for known switches and reports coverage. It does not execute web content. Prefer provider defaults when support is uncertain. With a terminal, add `--choose panel.local.json` to select seats, mode, profile, budget, model and effort. Pass the saved JSON to plan and init with --config. The host and native route are chosen separately. A native model and effort must be available from the host’s own selector. For offline setup use plain plan with an existing config.
 
+## Billing editor
+
+Run `python3 "$J" rates --refresh` to edit the private plan configuration. Optionally add a saved RUN and `--codex-log FILE` for receipt pricing. Omit --refresh to stay offline. The loopback editor saves only after confirmation. Stop it with Ctrl+C. Use --billing FILE for an alternate profile or --out FILE for a portable private HTML comparison with a billing.json download. Import supports per-provider CodeBurn plans and the skill’s billing profiles.
+
+Compare fixed fees and API shares with the same workload. The default 100 runs per month and mixed mode's initial 50% share are examples. The editable list-price percentage models discounts. Optional weekly API-equivalent capacity is a personal or community estimate. Treat a 10× scenario as a hypothesis. Receipt coverage, samples and price dates matter. Leave unpriced providers unknown unless the user supplies an assumption. Never use these settings to change provider logins or select jurors.
+
 ## Optional accounting
 
 Use `python3 "$J" accounting "$RUN"` separately. Add `--codex-log ROLLOUT.jsonl` for completed turn deltas or `--prices api.json --as-of YYYY-MM-DD` for an explicitly dated local copy of [models.dev](https://models.dev/api.json). Use this for text assignments only. Unsupported tiers, stale rates or unknown counter scope leave prices empty. Cache and reasoning counters may overlap totals. Never sum resumed dollar fields of unknown scope. Equivalent API prices do not establish charges. Only time and rounds govern review. Accounting never influences grading or dispatch.

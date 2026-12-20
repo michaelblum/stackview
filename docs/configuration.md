@@ -2,6 +2,10 @@
 
 Run commands from a checkout or use the absolute path to the installed `scripts/jury.py`. Python 3.10+ is the only runtime dependency. The foreman is the session receiving the request. Choose its actual application with `--host codex`, `--host claude` or `--host antigravity`.
 
+## Billing configuration
+
+Run `python3 skills/review-with-jury/scripts/jury.py rates` from the repository or follow the [installed editor instructions](../README.md#verify-and-open-the-editor). The panel configuration selects participants and tools. Billing settings live separately in `~/.config/review-with-jury/billing.json` or the file selected with `--billing FILE`. A new installation has no personal profile. See the [billing editor guide](benchmark.md#billing-editor) for imports, private exports and assumptions.
+
 ## Preview
 
 ```sh

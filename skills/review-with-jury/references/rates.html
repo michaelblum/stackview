@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Billing comparison · Review with Jury</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6f3;
+        color: #182e31;
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #dde3df;
+      }
+      main,
+      nav {
+        max-width: 1192px;
+        padding: 0 32px;
+        margin: auto;
+      }
+      nav,
+      .row,
+      .split,
+      .seg,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .split,
+      nav {
+        justify-content: space-between;
+      }
+      nav {
+        height: 72px;
+      }
+      .brand {
+        font-size: 17px;
+        font-weight: 680;
+        letter-spacing: -0.5px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(29px, 3vw, 38px);
+        letter-spacing: -1.55px;
+        line-height: 1.15;
+        margin-bottom: 9px;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.55px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      p,
+      small,
+      .muted {
+        color: #566969;
+      }
+      small {
+        font-size: 13px;
+      }
+      .intro {
+        margin: 34px 0 25px;
+        flex-wrap: wrap;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #d2dcda;
+        border-radius: 8px;
+        background: white;
+        padding: 9px 12px;
+        font-size: 14px;
+        min-width: 0;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        font-weight: 570;
+        transition: background 0.15s;
+      }
+      button:hover {
+        background: #e9f1ef;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #51b6ae;
+        outline-offset: 1px;
+      }
+      .primary {
+        color: white;
+        background: #006d61;
+        border-color: #006d61;
+      }
+      .primary:hover {
+        background: #00574f;
+      }
+      .flat {
+        border: none;
+        background: transparent;
+        color: #006d61;
+        padding: 6px 3px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 362px;
+        gap: 24px;
+        align-items: start;
+      }
+      article,
+      .panel,
+      details.sources {
+        background: white;
+        border: 1px solid #dbe2de;
+        border-radius: 15px;
+        box-shadow: 0 2px 3px #1b392c05;
+      }
+      article {
+        padding: 19px 22px;
+        margin: 0 0 14px;
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        width: 37px;
+        height: 37px;
+        color: white;
+      }
+      .seg {
+        gap: 2px;
+        padding: 3px;
+        background: #edf1ef;
+        border-radius: 9px;
+      }
+      .seg button {
+        background: transparent;
+        border: 1px solid transparent;
+        padding: 5px 12px;
+        font-size: 13px;
+        color: #536565;
+        border-radius: 7px;
+      }
+      .seg button[aria-pressed="true"] {
+        background: white;
+        color: #065e56;
+        box-shadow: 0 1px 4px #1a40351a;
+        border-color: #dce5e0;
+      }
+      .seg button:hover {
+        color: black;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 14px;
+        margin-top: 15px;
+      }
+      input,
+      select {
+        width: 100%;
+        height: 39px;
+        margin-top: 5px;
+        font-weight: 500;
+        color: #1d3436;
+      }
+      label {
+        color: #536565;
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .info {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+        margin-top: 12px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .info button {
+        font-size: 13px;
+      }
+      aside {
+        position: sticky;
+        top: 18px;
+      }
+      .dark {
+        border-radius: 16px;
+        background: #103838;
+        color: #f5fffd;
+        padding: 24px;
+        overflow: hidden;
+      }
+      .dark p,
+      .dark small {
+        color: #c1d6d2;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 1.7px;
+        font-weight: 700;
+        color: #a0dfca;
+      }
+      .big {
+        font-size: 43px;
+        letter-spacing: -1.6px;
+        font-weight: 610;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      .big span {
+        font-size: 16px;
+        letter-spacing: 0;
+        color: #bed4ce;
+        font-weight: 400;
+      }
+      .bar {
+        height: 9px;
+        display: flex;
+        gap: 2px;
+        background: #305452;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 7px 0 14px;
+      }
+      .bar i {
+        display: block;
+        border-radius: 2px;
+        transition: width 0.2s;
+      }
+      .rule {
+        height: 1px;
+        background: #dce5df;
+        margin: 16px 0;
+      }
+      .dark .rule {
+        background: #365a56;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        display: inline-block;
+        margin-right: 8px;
+      }
+      .line {
+        font-size: 14px;
+        padding: 4px 0;
+      }
+      .panel {
+        padding: 20px;
+        margin-top: 14px;
+      }
+      .panel input {
+        width: 96px;
+        margin: 0;
+      }
+      .foot {
+        display: flex;
+        gap: 10px;
+        padding: 15px 0;
+        justify-content: flex-end;
+      }
+      .foot button {
+        flex: 1;
+      }
+      .pill {
+        border-radius: 30px;
+        padding: 5px 10px;
+        background: #e4f1ea;
+        font-weight: 550;
+        font-size: 12px;
+        color: #246550;
+      }
+      .hint {
+        font-size: 13px;
+        line-height: 1.55;
+        margin-top: 10px;
+      }
+      .edit {
+        background: #f4f7f5;
+        border-radius: 9px;
+        padding: 0 14px 14px;
+        margin-top: 8px;
+      }
+      details.sources {
+        padding: 16px 21px;
+        margin: 6px 0 40px;
+        font-size: 14px;
+      }
+      summary {
+        font-weight: 600;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      a {
+        color: #00695d;
+        text-underline-offset: 3px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+      }
+      td,
+      th {
+        padding: 9px 8px;
+        border-bottom: 1px solid #dfe7e3;
+      }
+      th {
+        color: #536565;
+      }
+      dialog {
+        border: none;
+        border-radius: 16px;
+        padding: 26px;
+        color: inherit;
+        width: 440px;
+        max-width: 92vw;
+      }
+      dialog::backdrop {
+        background: #0c272978;
+      }
+      dialog p {
+        margin: 14px 0;
+      }
+      #notice {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #163b38;
+        color: white;
+        border-radius: 12px;
+        padding: 14px;
+        z-index: 3;
+        max-width: 90%;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .warm {
+        color: #925615;
+      }
+      .adv {
+        width: 100%;
+        font-size: 13px;
+      }
+      .adv input {
+        max-width: 108px;
+        margin: 0;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      @media (max-width: 930px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          position: static;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .panel {
+          margin: 0;
+        }
+        .foot {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 640px) {
+        main,
+        nav {
+          padding: 0 14px;
+        }
+        nav {
+          height: auto;
+          min-height: 66px;
+          flex-wrap: wrap;
+          padding-block: 10px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        nav .row {
+          gap: 5px;
+        }
+        button {
+          padding: 8px;
+        }
+        nav button {
+          font-size: 12px;
+        }
+        .intro {
+          margin: 23px 0 17px;
+        }
+        article {
+          padding: 15px;
+        }
+        .top {
+          flex-wrap: wrap;
+        }
+        .fields {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .seg {
+          width: 100%;
+        }
+        .seg button {
+          flex: 1;
+          padding: 6px;
+        }
+        aside {
+          display: block;
+        }
+        .panel {
+          margin-top: 12px;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        .pill {
+          display: none;
+        }
+        .fields select {
+          padding: 6px;
+        }
+        .fields label {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="9" fill="#006d61" />
+            <path
+              d="M7 12L16 7L25 12ZM8 24H24M10 15V21M16 15V21M22 15V21"
+              stroke="white"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Review with Jury
+        </div>
+        <div class="row">
+          <span id="mode" class="pill"></span><button id="import">Import</button
+          ><input id="file" type="file" accept=".json" hidden /><button id="export">Export JSON</button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="intro split">
+        <div>
+          <h1>Compare billing setups</h1>
+          <p>Try different plans and API rates. Your saved setup stays put until you save.</p>
+        </div>
+        <div class="row"><button id="reset">↺ Reset</button><button id="api">Try all API</button></div>
+      </div>
+      <div class="layout">
+        <section id="cards" aria-label="Provider settings"></section>
+        <aside>
+          <div class="dark" aria-live="polite" id="summary"></div>
+          <div class="panel">
+            <div class="split">
+              <h3>Monthly workload</h3>
+              <input
+                id="runs"
+                type="number"
+                aria-label="Runs per month"
+                min="1"
+                max="1000000"
+                step="1"
+                value="100"
+              />
+            </div>
+            <p id="work" class="hint"></p>
+            <div class="rule"></div>
+            <div id="equiv"></div>
+          </div>
+          <div class="foot"><button id="save" class="primary"></button></div>
+        </aside>
+      </div>
+      <details class="sources" id="sources">
+        <summary>Plan estimates, public rates &amp; assumptions</summary>
+        <div id="refs"></div>
+      </details>
+    </main>
+    <dialog id="confirm">
+      <h2>Save this setup?</h2>
+      <p id="question"></p>
+      <div id="changes"></div>
+      <p>
+        Comparison volume and example usage stay in this page. Provider subscriptions and credentials are
+        unchanged.
+      </p>
+      <div class="split">
+        <button id="cancel">Cancel</button><button class="primary" id="yes">Save setup</button>
+      </div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script>
+      "use strict";
+      const D = __JURY_DATA__,
+        $ = (id) => document.getElementById(id),
+        copy = (x) => JSON.parse(JSON.stringify(x));
+      if (!D.token)
+        document.querySelector(".intro p").textContent =
+          "Compare against the saved snapshot. Download your draft to use it as a billing profile.";
+      const names = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity" },
+        ids = Object.keys(names);
+      const colors = { codex: "#65dabb", claude: "#ffb189", antigravity: "#9cb8ff" };
+      const icons = {
+        codex:
+          '<path d="m7 9 6 6-6 6m9 0h8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+        claude: Array.from(
+          { length: 12 },
+          (_, i) =>
+            '<path d="M15 15L15 4" stroke="white" stroke-width="2.4" stroke-linecap="round" transform="rotate(' +
+            i * 30 +
+            ' 15 15)"/>',
+        ).join(""),
+        antigravity:
+          '<path d="M4 23Q9 22 12 10Q15 1 18 10Q21 22 26 23" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round"/>',
+      };
+      const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+      const money = (x) =>
+        x == null
+          ? "—"
+          : x.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
+              maximumFractionDigits: x > 0 && x < 1 ? 6 : 2,
+              minimumFractionDigits: Number.isInteger(x) ? 0 : 2,
+            });
+      const types = { subscription: "Plan", api: "API", mixed: "Mixed" };
+      const defaults = () => ({ type: "api" }),
+        fill = (obj) => Object.fromEntries(ids.map((k) => [k, copy(obj[k] || defaults())]));
+      let saved = fill(D.saved),
+        draft = copy(saved),
+        opened = {},
+        manual = {},
+        volume = 100,
+        timer;
+      function note(t) {
+        $("notice").textContent = t;
+        $("notice").hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("notice").hidden = true), 4800);
+      }
+      const sample = (p) =>
+        D.samples[p.reference]?.status === "community estimate" ? D.samples[p.reference] : null;
+      const cap = (p) => p.weekly_usd ?? sample(p)?.weekly_equivalent_usd;
+      function group(k) {
+        return D.costs[k] || { priced: 0, total: 0, usd: null };
+      }
+      function base(k) {
+        const c = group(k);
+        return manual[k] ?? (c.total && c.total === c.priced ? c.usd : null);
+      }
+      function amount(k, p) {
+        const paid = p.type === "api" ? 1 : p.type === "mixed" ? (p.api_share_pct ?? 50) / 100 : 0;
+        const fixed = p.type === "api" ? 0 : p.monthly_usd;
+        const cost = base(k),
+          pct = p.api_rate_pct ?? 100;
+        return {
+          usd: fixed + ((cost ?? 0) * paid * volume * pct) / 100,
+          unknown: paid > 0 && cost == null && pct > 0,
+          over:
+            !!cap(p) && p.type !== "api" && cost != null && cost * volume * (1 - paid) > (cap(p) * 52) / 12,
+        };
+      }
+      function input(k, f, label, v, placeholder = "", max = 1e9, min = 0) {
+        return (
+          "<label>" +
+          label +
+          '<input type="number" step="any" min="' +
+          min +
+          '" max="' +
+          max +
+          '" data-key="' +
+          k +
+          '" data-field="' +
+          f +
+          '" value="' +
+          esc(v) +
+          '" placeholder="' +
+          esc(placeholder) +
+          '" ' +
+          (placeholder ? "" : "required") +
+          "></label>"
+        );
+      }
+      function chosen(k, p) {
+        return D.presets[k].find((a) => a[1] === p.plan || (a[3] && a[3] === p.reference));
+      }
+      function setPlan(k, id) {
+        const p = draft[k],
+          item = D.presets[k].find((a) => a[0] === id);
+        delete p.reference;
+        delete p.weekly_usd;
+        if (item) {
+          p.plan = item[1];
+          p.monthly_usd = item[2];
+          if (item[3]) p.reference = item[3];
+        } else {
+          p.plan = "Custom plan";
+          p.monthly_usd ??= 0;
+          opened[k] = true;
+        }
+      }
+      function card(k) {
+        const p = draft[k],
+          api = p.type === "api",
+          a = chosen(k, p),
+          cost = group(k);
+        const tab = Object.keys(types)
+          .map(
+            (t) =>
+              '<button data-kind="' +
+              t +
+              '" aria-pressed="' +
+              (t === p.type) +
+              '">' +
+              types[t] +
+              "</button>",
+          )
+          .join("");
+        const options = D.presets[k]
+          .map(
+            (x) =>
+              '<option value="' + x[0] + '" ' + (a === x ? "selected" : "") + ">" + esc(x[1]) + "</option>",
+          )
+          .join("");
+        const plan =
+          "<label>Plan tier<select data-plan>" +
+          options +
+          '<option value="custom" ' +
+          (!a ? "selected" : "") +
+          ">" +
+          esc(!a ? p.plan || "Custom plan" : "Custom plan") +
+          "</option></select></label>";
+        const usage = input(
+          k,
+          "manual",
+          "List API value per run ($)",
+          manual[k],
+          !cost.total || cost.priced !== cost.total ? "Unknown" : money(cost.usd),
+        );
+        const rate = input(k, "api_rate_pct", "% of list API price", p.api_rate_pct ?? 100, "", 10000);
+        const fields = api
+          ? usage + rate
+          : plan + input(k, "monthly_usd", "Monthly fee ($)", p.monthly_usd);
+        const advanced = api
+          ? ""
+          : input(
+              k,
+              "weekly_usd",
+              "Weekly API equivalent ($)",
+              p.weekly_usd,
+              sample(p) ? money(sample(p).weekly_equivalent_usd) : "Unknown",
+              1e9,
+              0.000001,
+            ) + usage;
+        const custom =
+          !api && !a
+            ? '<label>Custom plan name<input maxlength="100" data-field="plan" value="' +
+              esc(p.plan) +
+              '" required></label>'
+            : "";
+        return (
+          '<article id="' +
+          k +
+          '"><div class="split top"><div class="row"><div class="icon" style="background:' +
+          { codex: "#163c39", claude: "#d46b45", antigravity: "#456ed8" }[k] +
+          '"><svg width="29" height="29" viewBox="0 0 30 30">' +
+          icons[k] +
+          "</svg></div><h2>" +
+          names[k] +
+          '</h2></div><div class="seg" role="group" aria-label="' +
+          names[k] +
+          ' billing mode">' +
+          tab +
+          '</div></div><div class="fields">' +
+          fields +
+          (p.type === "mixed"
+            ? input(k, "api_share_pct", "% of usage billed via API", p.api_share_pct ?? 50, "", 100) + rate
+            : "") +
+          '</div><div class="info"><span id="detail-' +
+          k +
+          '"></span>' +
+          (!api
+            ? '<button class="flat" data-more aria-expanded="' +
+              !!opened[k] +
+              '">' +
+              (opened[k] ? "Close settings −" : "Adjust rates +") +
+              "</button>"
+            : "") +
+          "</div>" +
+          (!api && opened[k]
+            ? '<div class="edit"><div class="fields">' +
+              advanced +
+              custom +
+              '</div><p class="hint">Leave blank to use available samples and receipt values. Weekly capacity is an estimate. Per-run overrides apply to both sides and are never saved.</p>' +
+              (k === "codex" && p.reference === "pro-100" && sample({ reference: "plus" })
+                ? '<button class="flat" data-multiple>Model 10× Plus as an assumption</button>'
+                : "") +
+              "</div>"
+            : "") +
+          "</article>"
+        );
+      }
+      function display() {
+        $("cards").innerHTML = ids.map(card).join("");
+        update();
+      }
+      function line(a, b) {
+        return '<div class="line split"><span>' + a + "</span><strong>" + b + "</strong></div>";
+      }
+      function total(obj) {
+        const parts = ids.map((k) => amount(k, obj[k]));
+        return {
+          usd: parts.reduce((t, x) => t + x.usd, 0),
+          parts,
+          unknown: parts.some((x) => x.unknown),
+          over: parts.some((x) => x.over),
+        };
+      }
+      function update() {
+        const b = total(saved),
+          d = total(draft),
+          ceiling = Math.max(b.usd, d.usd, 1);
+        const bar = (x) =>
+          '<div class="bar">' +
+          x.parts
+            .map((v, i) =>
+              v.usd
+                ? '<i style="width:' + (100 * v.usd) / ceiling + "%;background:" + colors[ids[i]] + '"></i>'
+                : "",
+            )
+            .join("") +
+          "</div>";
+        const delta = d.usd - b.usd,
+          partial = d.unknown || b.unknown;
+        const label = (x) => (x.unknown && !x.usd ? "Unknown" : money(x.usd) + (x.unknown ? " + ?" : ""));
+        const missing = ids.filter((k, i) => d.parts[i].unknown || b.parts[i].unknown).map((k) => names[k]);
+        $("summary").innerHTML =
+          '<div class="kicker">SCENARIO · USD</div><div class="big">' +
+          label(d) +
+          "<span> / month</span></div><small>" +
+          (partial
+            ? "Incomplete comparison"
+            : delta === 0
+              ? "Same as saved setup"
+              : money(Math.abs(delta)) + (delta > 0 ? " more" : " less") + " than saved") +
+          '</small><div class="rule"></div>' +
+          line("Saved setup", label(b)) +
+          bar(b) +
+          line("Scenario", label(d)) +
+          bar(d) +
+          ids
+            .map((k, i) =>
+              line(
+                '<i class="dot" style="background:' + colors[k] + '"></i>' + names[k],
+                label(d.parts[i]),
+              ),
+            )
+            .join("") +
+          (partial
+            ? '<p class="hint">Missing API usage for ' +
+              missing.join(", ") +
+              ". Enter a per-run estimate to compare.</p>"
+            : "") +
+          (d.over || b.over
+            ? '<p class="hint">Workload exceeds an estimated allowance. Extra charges or throttling are excluded.</p>'
+            : "");
+        let count = 0,
+          all = 0,
+          known = 0,
+          n = 0;
+        ids.forEach((k) => {
+          const p = draft[k],
+            r = group(k),
+            c = cap(p),
+            s = sample(p),
+            v = base(k);
+          count += r.priced;
+          all += r.total;
+          if (v != null) {
+            known += v;
+            n++;
+          }
+          const src = p.weekly_usd
+            ? "Your assumption"
+            : s
+              ? "Wokey" + (s.rechecking ? " · provisional" : "")
+              : "No matched sample";
+          $("detail-" + k).innerHTML =
+            p.type === "api"
+              ? (manual[k] != null
+                  ? "Your estimate"
+                  : v == null
+                    ? "Enter a per-run estimate"
+                    : "From saved receipts") +
+                " · " +
+                (v == null ? "Unpriced" : money((v * (p.api_rate_pct ?? 100)) / 100) + " / run")
+              : c
+                ? "<b>" + money(c) + "</b> / week · " + money((c * 52) / 12) + " / mo API value · " + src
+                : '<span class="muted">Weekly API value unavailable</span>';
+        });
+        $("work").textContent =
+          "Runs per month at the same usage. " +
+          (all
+            ? count + " of " + all + " assignments priced from receipts."
+            : "No run attached. Enter API values using Adjust rates.");
+        $("equiv").innerHTML =
+          line("API value per run", n ? money(known) + (n < 3 ? " + ?" : "") : "Unknown") +
+          line("List value / month", n ? money(known * volume) + (n < 3 ? " + ?" : "") : "Unknown") +
+          '<p class="hint">Estimated at list rates before discounts. Plan fees exclude overages and taxes.</p><details class="hint"><summary>Per-run values</summary>' +
+          ids
+            .map((k) =>
+              line(
+                names[k],
+                base(k) == null ? "Unknown" : money(base(k)) + (manual[k] != null ? " *" : ""),
+              ),
+            )
+            .join("") +
+          (Object.keys(manual).length ? "* Temporary override for both setups." : "") +
+          "</details>";
+        $("save").disabled =
+          !!document.querySelector("input:invalid") ||
+          (JSON.stringify(draft) === JSON.stringify(saved) && Object.keys(D.saved).length === 3);
+      }
+
+      function validate(obj) {
+        if (!obj || !Object.keys(obj).length || Object.keys(obj).some((k) => !ids.includes(k)))
+          throw Error();
+        for (const p of Object.values(obj)) {
+          if (
+            !Object.hasOwn(types, p.type) ||
+            Object.keys(p).some(
+              (f) =>
+                ![
+                  "type",
+                  "plan",
+                  "reference",
+                  "monthly_usd",
+                  "weekly_usd",
+                  "api_rate_pct",
+                  "api_share_pct",
+                ].includes(f),
+            )
+          )
+            throw Error();
+          if (p.type !== "api" && p.monthly_usd == null) throw Error();
+          if ("plan" in p && (typeof p.plan !== "string" || p.plan.length > 100)) throw Error();
+          for (const f of ["monthly_usd", "weekly_usd", "api_rate_pct", "api_share_pct"]) {
+            if (
+              f in p &&
+              (!Number.isFinite(p[f]) ||
+                p[f] < 0 ||
+                p[f] > ({ api_share_pct: 100, api_rate_pct: 10000 }[f] ?? 1e9) ||
+                (f === "weekly_usd" && !p[f]))
+            )
+              throw Error();
+          }
+        }
+        for (const [k, p] of Object.entries(obj))
+          if ("reference" in p && (!p.reference || !D.presets[k].some((a) => a[3] === p.reference)))
+            throw Error();
+      }
+      function change(k, type) {
+        const p = draft[k];
+        p.type = type;
+        if (type !== "api" && p.monthly_usd == null) setPlan(k, D.presets[k][0][0]);
+        if (type === "mixed") p.api_share_pct ??= 50;
+      }
+      $("cards").onclick = (e) => {
+        const el = e.target,
+          k = el.closest("article")?.id;
+        if (!k) return;
+        if (el.dataset.kind) change(k, el.dataset.kind);
+        else if (el.hasAttribute("data-more")) opened[k] = !opened[k];
+        else if (el.hasAttribute("data-multiple"))
+          draft[k].weekly_usd = 10 * D.samples.plus.weekly_equivalent_usd;
+        else return;
+        display();
+      };
+      $("cards").onchange = (e) => {
+        if (e.target.hasAttribute("data-plan")) {
+          setPlan(e.target.closest("article").id, e.target.value);
+          display();
+        }
+      };
+      $("cards").oninput = (e) => {
+        const el = e.target,
+          f = el.dataset.field;
+        if (!f) return;
+        const k = el.closest("article").id;
+        if (!el.validity.valid) {
+          $("save").disabled = true;
+          return;
+        }
+        if (f === "manual") {
+          if (el.value === "") delete manual[k];
+          else manual[k] = +el.value;
+        } else if (el.value === "") delete draft[k][f];
+        else draft[k][f] = f === "plan" ? el.value : +el.value;
+        update();
+      };
+      $("runs").required = true;
+      $("runs").oninput = (e) => {
+        if (e.target.validity.valid) volume = +e.target.value;
+        update();
+      };
+      $("reset").onclick = () => {
+        draft = copy(saved);
+        manual = {};
+        opened = {};
+        volume = 100;
+        $("runs").value = 100;
+        display();
+      };
+      $("api").onclick = () => {
+        ids.forEach((k) => change(k, "api"));
+        display();
+      };
+      function download() {
+        if (document.querySelector("input:invalid")) return note("Correct the highlighted amounts first.");
+        validate(draft);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }),
+        );
+        a.download = "billing.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+      $("export").onclick = download;
+      $("mode").textContent = D.token ? "Local editor" : "Portable copy";
+      $("save").textContent = D.token ? "Save setup" : "Download billing.json";
+      $("save").onclick = () => {
+        if (!D.token) return download();
+        $("question").textContent = "Update the local billing file with these settings?";
+        $("changes").innerHTML = ids
+          .map((k) =>
+            line(
+              names[k],
+              esc(draft[k].type === "api" ? "API" : draft[k].plan || "Plan") + " · " + types[draft[k].type],
+            ),
+          )
+          .join("");
+        $("confirm").showModal();
+      };
+      $("cancel").onclick = () => $("confirm").close();
+      $("yes").onclick = async () => {
+        $("yes").disabled = true;
+        try {
+          validate(draft);
+          const res = await fetch("/save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            body: JSON.stringify({ before: D.saved, after: draft }),
+          });
+          if (!res.ok) throw Error();
+          saved = copy(draft);
+          D.saved = copy(saved);
+          note("Saved to your local billing profile.");
+          update();
+        } catch {
+          note("Could not save. Check the file and restart the editor. Your draft can still be exported.");
+        } finally {
+          $("yes").disabled = false;
+          $("confirm").close();
+        }
+      };
+      $("import").onclick = () => $("file").click();
+      $("file").onchange = async (e) => {
+        try {
+          const file = e.target.files[0];
+          if (!file || file.size > 1000000) throw Error();
+          let doc = JSON.parse(await file.text());
+          if (doc.plans || doc.plan) {
+            const mapped = {},
+              plans = doc.plans || { [doc.plan.provider]: doc.plan };
+            for (const k of ids) {
+              const p = plans[k];
+              if (!p || (p.provider && p.provider !== k)) continue;
+              const a = D.presets[k].find((x) => x[0] === p.id);
+              if (!a && p.id !== "custom") continue;
+              mapped[k] = {
+                type: "subscription",
+                plan: a?.[1] || "CodeBurn custom",
+                monthly_usd: p.monthlyUsd ?? a?.[2],
+              };
+              if (a?.[3]) mapped[k].reference = a[3];
+            }
+            doc = mapped;
+          }
+          validate(doc);
+          draft = { ...draft, ...doc };
+          opened = {};
+          display();
+          note("Imported " + Object.keys(doc).length + " provider settings into the draft.");
+        } catch {
+          note("Choose a valid billing.json or a CodeBurn configuration with supported plans.");
+        }
+        e.target.value = "";
+      };
+      const link = (url, name) =>
+        '<a target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(name) + " ↗</a>";
+      $("refs").innerHTML =
+        "<p>US price presets are editable snapshots from December 2026. Refresh updates API rates and weekly samples only. Check current fees and region with " +
+        ids.map((k) => link(D.links[k], names[k])).join(", ") +
+        ". " +
+        link("https://github.com/getagentseal/codeburn/blob/main/src/plans.ts", "CodeBurn") +
+        " supplies the Claude and Google preset mappings. Import accepts billing.json and supported per-provider CodeBurn plans.</p>" +
+        '<div class="scroll"><table><thead><tr><th>Plan</th><th>Monthly fee</th><th>Weekly API equivalent</th><th>Middle 50%</th><th>Sample</th></tr></thead><tbody>' +
+        ids
+          .flatMap((k) =>
+            D.presets[k].map(([id, name, fee, ref]) => {
+              const r = sample({ reference: ref });
+              return (
+                "<tr><td>" +
+                esc(name) +
+                "</td><td>" +
+                money(fee) +
+                "</td><td>" +
+                (r ? money(r.weekly_equivalent_usd) + (r.rechecking ? " *" : "") : "Unknown") +
+                "</td><td>" +
+                (r ? r.middle_half.map(money).join(" – ") : "—") +
+                "</td><td>" +
+                (r
+                  ? link(D.links[ref], r.accounts + " accounts · " + r.week_ending) +
+                    (r.refresh_failed ? " (cached)" : "")
+                  : "—") +
+                "</td></tr>"
+              );
+            }),
+          )
+          .join("") +
+        "</tbody></table></div>" +
+        "<p>Wokey estimates weekly usage at API rates from small samples. It sells a competing service. * Provisional sample. A multiplier such as 10× Plus is a personal scenario, never a guaranteed quota. Weekly capacity is converted at 52 weeks / 12 months for the allowance check only.</p>" +
+        "<p>API list prices use " +
+        link(D.links.rates, "Models.dev") +
+        " " +
+        esc(D.samples.rates?.as_of || "") +
+        ". Mixed mode adds the API share of the workload to the monthly fee. The rate percentage scales API spending only. For example, 80% models a 20% discount. No invoice, taxes or extra usage fees are inferred.</p>" +
+        "<p>Use the local editor to save changes directly. A portable copy downloads billing.json for use with the skill. Reopen with --refresh for updated data.</p>";
+      display();
+    </script>
+  </body>
+</html>
+<!-- Preset mappings adapted from CodeBurn src/plans.ts, 0609682cb9bf25e893a1bd54d09bce682b8af29e
+MIT License
+
+Copyright (c) 2026 AgentSeal
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

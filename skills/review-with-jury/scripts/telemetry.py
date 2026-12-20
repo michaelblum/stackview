@@ -301,7 +301,9 @@ def benchmark(status, keys, args):
             source, model = hints[0]
         if any(value != model for _, value in hints):
             flags.append("conflicting model evidence")
-        if model and spec["model"] and spec["model"] != model:
+        alias = (provider == "claude" and spec["model"] in ("sonnet","opus","haiku","fable")
+                 and model and model.startswith("claude-"+spec["model"]+"-"))
+        if model and spec["model"] and spec["model"] != model and not alias:
             flags.append("requested ID differs from observed label")
         if effort and spec["effort"] and effort != spec["effort"]:
             flags.append("effort differs")

@@ -4,6 +4,16 @@ Give each reviewer the same decision and let them choose how to investigate it. 
 
 [Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
 
+## New in v0.4.0 · Billing editor
+
+[Install the skill](#install) and launch the editor in a browser. Compare a saved setup with a draft for Claude Code, Antigravity and Codex. Choose a subscription, API pricing or a mix for each provider. Adjust monthly fees, discounts and workload, or import a [CodeBurn](https://github.com/getagentseal/codeburn) plan. The editor runs locally with Python 3.10+ and JavaScript enabled. No provider login, model call or separate UI package is needed.
+
+- **Save setup** asks before writing a private billing profile. It never changes your provider subscriptions.
+- **Reset** restores the saved setup. **Export JSON** downloads the draft.
+- **Refresh** with the optional `--refresh` flag to fetch public API prices and community samples. Plan fees are editable snapshots. Missing usage stays unknown unless you supply an assumption.
+
+[Editor guide, examples and pricing sources](docs/benchmark.md#billing-editor) · [Download v0.4.0](https://github.com/michaelblum/review-with-jury/releases/download/v0.4.0/review-with-jury.zip)
+
 ## What changed in v0.3.2
 
 [Codex accounting](docs/benchmark.md#resumed-codex-sessions) now handles cumulative CLI receipts and checks optional local session logs. Recalculate earlier reports from saved runs without dispatching a jury. Keep original receipts intact.
@@ -65,16 +75,15 @@ The identical totals in the middle hide a trade-off. Cross-checking found a time
 
 ## Install
 
-With Python 3.10 or newer, clone [michaelblum/review-with-jury](https://github.com/michaelblum/review-with-jury) and enter the project directory.
+Use Python 3.10 or newer. Choose **one** installation method. If you already have a copy, see [Upgrade](#upgrade-from-a-previous-version) first.
+
+**Standalone ZIP.** Download [review-with-jury.zip for v0.4.0](https://github.com/michaelblum/review-with-jury/releases/download/v0.4.0/review-with-jury.zip). Extract it into the directory for your host below. Check that `review-with-jury/SKILL.md` sits directly under that directory. The archive includes the editor and MIT license. It does not include the repository installer.
+
+**Source checkout.** Clone the release tag and run the installer from the repository root. Replace `codex` with the host you use. The installer copies only the listed skill files and refuses to overwrite a different version.
 
 ```sh
-git clone https://github.com/michaelblum/review-with-jury.git
+git clone --branch v0.4.0 --depth 1 https://github.com/michaelblum/review-with-jury.git
 cd review-with-jury
-```
-
-Choose the host where you want to invoke the skill. The installer copies a fixed set of files, needs no network connection and refuses to overwrite a different version.
-
-```sh
 python3 tools/install.py --host codex --dry-run
 python3 tools/install.py --host codex
 ```
@@ -85,11 +94,31 @@ python3 tools/install.py --host codex
 | Antigravity | `--host antigravity` | `~/.agents/skills/` |
 | Claude Code | `--host claude` | `~/.claude/skills/` |
 
-For a manual install, extract the [standalone skill ZIP](https://github.com/michaelblum/review-with-jury/releases/latest/download/review-with-jury.zip) into the personal skills directory above, or copy the complete [skill folder](skills/review-with-jury/) into the appropriate directory. Reload skill discovery if necessary. [Try without installing](PROMPT.md).
+Codex and Antigravity share the same installation directory. Reload skill discovery or start a fresh conversation. [Try without installing](PROMPT.md).
+
+### Verify and open the editor
+
+For Codex or Antigravity on macOS or Linux, run these commands from any directory. For Claude Code, replace `.agents` with `.claude`.
+
+```sh
+J="$HOME/.agents/skills/review-with-jury/scripts/jury.py"
+python3 "$J" demo
+python3 "$J" rates
+```
+
+For Windows PowerShell, use the equivalent commands.
+
+```powershell
+$J = Join-Path $HOME ".agents/skills/review-with-jury/scripts/jury.py"
+py -3 $J demo
+py -3 $J rates
+```
+
+The demo uses synthetic data. The editor opens a private local URL in the default browser. Keep the terminal open and press Ctrl+C to stop. Use `rates --no-browser` to print the URL without opening it. From a source checkout, use `python3 skills/review-with-jury/scripts/jury.py rates`. Open the editor through this command because Python supplies data to the HTML template.
 
 ### Upgrade from a previous version
 
-Move the previous skill folder outside all skills directories before installing. Retain it for rollback. Verify the new installation with a fresh conversation and a preflight. Keep existing run directories separate. Old runs can be benchmarked with fewer metadata fields.
+Stop any running editor. Move the old `review-with-jury` folder outside all skills directories for rollback, then install the new version and repeat the checks above. Keep your existing `~/.config/review-with-jury/` directory in place. The upgrade leaves profiles, playbook notes and private runs alone. Save to a separate `--billing FILE` if you need a profile compatible with an older reader that lacks the new rate fields.
 
 ## Choose a panel without writing a prompt
 

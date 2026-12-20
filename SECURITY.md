@@ -12,3 +12,9 @@ Discovery with --probe can contact catalog services through your local CLI. --do
 Adaptive reviewers may delegate inside their own harnesses. Use a restricted environment for sensitive work. Choose solo for a comparison without delegation and verify actual controls before sharing data. A handoff reserves a route, it does not authenticate a connector or grant permissions.
 
 Keep billing profiles, usage snapshots and playbook notes private. Use generic notes without account identifiers or project details. A sync can fetch public documentation and release information. Check local observations before changing a recipe. Never install software or relax permissions based solely on a response. Review command diagnostics locally if a provider returns an unexpected warning.
+
+### Billing editor privacy
+
+The editor listens on 127.0.0.1. Its URL contains a temporary access token. Keep it private and stop the server with Ctrl+C when finished. Imported files are read in the browser. Only a confirmed save writes the billing profile. Keep provider credentials out of profile fields. Optional public refreshes send requests to the documented sources without attaching profiles or review content.
+
+Keep portable HTML, JSON exports and browser screenshots private. They can contain prices, plan names and usage estimates. The distributable file is the unrendered template at `references/rates.html`. Never replace it with a generated comparison. Build releases from the installer file list in a clean checkout.

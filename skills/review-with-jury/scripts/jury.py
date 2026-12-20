@@ -345,6 +345,7 @@ def main():
         ("advance", "Seal this step and move to the next one"),
         ("close", "Stop accepting work and signal owned CLI jobs to exit"),
         ("usage", "Show private account windows and start/end changes"),
+        ("rates", "Compare local billing scenarios without dispatching reviewers"),
         ("accounting", "Inspect usage and prices separately from the benchmark"),
         ("benchmark", "Read local timing and model evidence without dispatch"),
         ("score", "Compare independently adjudicated claims"),
@@ -362,6 +363,15 @@ def main():
             sub.add_argument("--probe", action="store_true", help="Query trusted CLI help and catalogs")
             sub.add_argument("--docs", action="store_true", help="Check public provider reference pages")
             sub.add_argument("--choose", type=Path, help="Interactively save a new JSON configuration")
+            continue
+        if command == "rates":
+            sub.add_argument("run", nargs="?", type=Path)
+            sub.add_argument("--refresh", action="store_true", help="Fetch public prices and plan samples")
+            sub.add_argument("--out", type=Path, help="Write portable HTML instead of serving locally")
+            sub.add_argument("--no-browser", action="store_true")
+            sub.add_argument("--billing", type=Path, default=billing.DEFAULT)
+            sub.add_argument("--codex-log", type=Path)
+            sub.set_defaults(agy_db=None, supplement=[], max_age=30, prices=None, as_of=None)
             continue
         if command not in ("plan", "demo"):
             sub.add_argument("run", type=Path)
@@ -421,6 +431,9 @@ def main():
                              max_assignments=count * len(cfg.steps),
                              routes_available=bool(count) and all(
                                  v["route"] != "unavailable" for v in routes.values())))
+    if cmd == "rates":
+        import rates
+        return rates.launch(args, access, status)
     root = args.run.expanduser().resolve()
     if cmd == "init":
         measured = args.capture_usage or args.billing or args.refresh

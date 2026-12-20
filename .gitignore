@@ -41,3 +41,8 @@ usage-start.json
 usage-end.json
 prices.json
 judgments.csv
+# Local editor exports
+comparison.html
+Billing-comparison*.html
+billing (*).json
+*.jsonl

@@ -23,6 +23,8 @@ python3 "$J" plan --host codex --probe
 
 For live work, confirm the authorized purpose, participants, data and actions from the request. Start one clock before setup. Freeze the artifact, brief and evidence needed to judge the result. Keep any answer key private. Choose the simplest approach that can settle the question.
 
+For plan comparisons or personal billing configuration, use the [billing editor](references/benchmark.md#billing-editor) with `python3 "$J" rates`. It accepts a saved run and requires no jury dispatch. Add --refresh for public source updates.
+
 ## Build a working plan
 
 Use [the routing playbook](references/routing.md) as a starting point. Inspect the current host's tools, native lifecycle controls, MCP services and local helpers. For trusted paths and permitted online checks, run `playbook --sync`. It reuses recent observations. Look at changes, stale entries and previous failures. Consult current help, official guides and public sources when they could affect a decision. Check the active environment before relying on any cached advice. For required connectors, verify the actual server in the current session. Plugin access can differ from provider sign-in.
