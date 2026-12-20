@@ -130,7 +130,7 @@ def play(args, history=None, directory=HOME):
     now = int(time.time())
     actions = {}
     if args.sync:
-        paths = {s:clients.discover(cmd) for s,cmd in settings.BINARIES.items()}
+        paths = {s:clients.discover(cmd) for s,cmd in settings.BINARIES.items() if s in settings.enabled()}
         with ThreadPoolExecutor(max_workers=3) as pool:
             jobs = {s:pool.submit(update,s,rows.get(s,{}),path,now,args.days,args.force)
                     for s,path in paths.items()}

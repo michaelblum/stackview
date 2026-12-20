@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import billing
+import activity
 import clients
 import playbook
 import capabilities
@@ -66,7 +67,8 @@ def init(root, args, cfg, seats):
     require(0 <= now - t < cfg.offsets[cfg.steps[0]] - 30,
             "Check start time. The first assignment needs a valid, unexpired original clock.")
     prompts = load_prompts(cfg.profile, args.rubric)
-    limits = json.dumps(dict(mode=cfg.mode, minutes=cfg.minutes, steps=cfg.steps, offsets=cfg.offsets))
+    limits = json.dumps(dict(project=activity.project(args.project), title=args.title,
+                             no_history=args.no_history,mode=cfg.mode, minutes=cfg.minutes, steps=cfg.steps, offsets=cfg.offsets))
     root.mkdir(mode=0o700, parents=True, exist_ok=False)
     private = root / "private"
     private.mkdir(mode=0o700)
@@ -327,9 +329,12 @@ def change(root, args):
 
 
 def main():
+    if sys.argv[1:2] == ["dashboard"]:
+        sys.argv[1] = "rates"
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for command, help_text in [
+        ("setup", "Inspect providers, save the active set and check account meters"),
         ("playbook", "View or refresh local provider recipes and capabilities"),
         ("discover", "List local paths, optional CLI choices and official reference coverage"),
         ("demo", "See a synthetic example without contacting providers"),
@@ -345,12 +350,16 @@ def main():
         ("advance", "Seal this step and move to the next one"),
         ("close", "Stop accepting work and signal owned CLI jobs to exit"),
         ("usage", "Show private account windows and start/end changes"),
-        ("rates", "Compare local billing scenarios without dispatching reviewers"),
+        ("rates", "Open Stackview for both skills (alias dashboard)"),
         ("accounting", "Inspect usage and prices separately from the benchmark"),
         ("benchmark", "Read local timing and model evidence without dispatch"),
         ("score", "Compare independently adjudicated claims"),
     ]:
         sub = commands.add_parser(command, help=help_text, allow_abbrev=False)
+        if command == "setup":
+            import onboarding
+            onboarding.arguments(sub)
+            continue
         if command == "playbook":
             sub.add_argument("--sync", action="store_true",help="Refresh stale catalogs and public docs")
             sub.add_argument("--days",type=int,default=7)
@@ -364,14 +373,22 @@ def main():
             sub.add_argument("--docs", action="store_true", help="Check public provider reference pages")
             sub.add_argument("--choose", type=Path, help="Interactively save a new JSON configuration")
             continue
+        if command == "init":
+            activity.flags(sub)
         if command == "rates":
+            sub.add_argument("--index",type=Path,help="Import one closed review into private history")
+            sub.add_argument("--project",type=activity.title)
+            sub.add_argument("--title",type=activity.title)
+            sub.add_argument("--include-history",action="store_true",help="Include private history in portable HTML")
             sub.add_argument("run", nargs="?", type=Path)
             sub.add_argument("--refresh", action="store_true", help="Fetch public prices and plan samples")
             sub.add_argument("--out", type=Path, help="Write portable HTML instead of serving locally")
             sub.add_argument("--no-browser", action="store_true")
             sub.add_argument("--billing", type=Path, default=billing.DEFAULT)
             sub.add_argument("--codex-log", type=Path)
-            sub.set_defaults(agy_db=None, supplement=[], max_age=30, prices=None, as_of=None)
+            sub.add_argument("--agy-db", type=Path, help="Matching checkpointed Antigravity conversation")
+            sub.add_argument("--usage", action="store_true", help="Read provider quota windows on opening")
+            sub.set_defaults(supplement=[], max_age=30, prices=None, as_of=None)
             continue
         if command not in ("plan", "demo"):
             sub.add_argument("run", type=Path)
@@ -415,6 +432,8 @@ def main():
             sub.add_argument("--partial",action="store_true")
     args = parser.parse_args()
     cmd = args.command
+    if cmd == "setup":
+        return emit(onboarding.setup(args))
     if cmd == "playbook":
         return emit(playbook.play(args, status(args.learn.resolve()) if args.learn else None))
     if cmd == "discover":
@@ -433,6 +452,10 @@ def main():
                                  v["route"] != "unavailable" for v in routes.values())))
     if cmd == "rates":
         import rates
+        if args.index:
+            require(args.project,"Supply a project label for import")
+            return emit(dict(indexed=activity.index(args.index.resolve(),access,status,args.project,
+                                                     args.title,args.codex_log,args.agy_db)))
         return rates.launch(args, access, status)
     root = args.run.expanduser().resolve()
     if cmd == "init":
@@ -468,6 +491,9 @@ def main():
         if cmd == "accounting" and (plans or sources):
             emit_data.update(plans=billing.summarize(emit_data["tasks"], plans, sources),
                              sources=sources, allocation_note="Full-utilization scenarios only. No inferred overage or invoice.")
+            if (folder/"usage-start.json").exists() and (folder/"usage-end.json").exists():
+                usage = billing.usage(root)
+                billing.check_intervals(emit_data["plans"],usage)
         return report.output(emit_data, args)
     if cmd == "prepare":
         return emit(prepare(root,args))
@@ -481,6 +507,8 @@ def main():
         return emit(manual(root,args))
     if cmd in ("advance","close","exclude"):
         result = change(root,args)
+        if cmd == "close":
+            activity.best_effort(activity.index,root,access,status)
         if cmd == "close" and (root/"private"/"usage-start.json").is_file():
             billing.finish(root,status(root))
             result["usage"] = billing.usage(root)

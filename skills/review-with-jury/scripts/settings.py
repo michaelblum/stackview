@@ -53,12 +53,75 @@ def mapped(cfg, key, overrides):
     return base
 
 
+HOME = Path.home()/".config/review-with-jury"
+
+
+def selected(names):
+    require(isinstance(names, list) and 1 <= len(names) <= 3 and
+            all(isinstance(n, str) for n in names), "Select one to three providers.")
+    seats = [seat(n.strip()) for n in names]
+    require(len(set(seats)) == len(seats), "Select each provider once.")
+    return seats
+
+
+def roster():
+    path = HOME/"providers.json"
+    if not path.exists():
+        return None
+    require(not path.is_symlink() and path.stat().st_size <= 4096, "Invalid provider file")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def detected():
+    import clients
+    found = {}
+    for s,cmd in BINARIES.items():
+        try:
+            path = clients.discover(cmd)
+        except (ValueError,OSError):
+            continue
+        if path:
+            found[s] = path
+    return found
+
+
+def automatic():
+    return not isinstance(roster(),list)
+
+
+def native_tools():
+    config = roster()
+    if not isinstance(config,dict):
+        return []
+    require(config.get("auto") is True and isinstance(config.get("host_tools"),list),
+            "Invalid detection settings")
+    return selected(config["host_tools"]) if config["host_tools"] else []
+
+
+def candidates(tools=None):
+    tools = native_tools() if tools is None else tools
+    paths = detected()
+    return [s for s in PROVIDERS if s in paths or s in tools]
+
+
+def enabled():
+    config = roster()
+    if isinstance(config,list):
+        return selected(config)
+    found = candidates()
+    # Older offline planning workflows can still describe unavailable routes.
+    if config is None and not found:
+        return list(PROVIDERS)
+    require(found,"No providers found. Check PATH or register a verified host route with setup --auto --host-tool.")
+    return found
+
+
 def add_flags(parser):
     parser.add_argument("--host", choices=HOSTS, required=True, help="Active foreman application")
     parser.add_argument("--config", type=Path, help="Explicit JSON file. CLI overrides its fields.")
     parser.add_argument("--seats", help="Comma-separated providers, e.g. claude,codex")
     parser.add_argument("--profile", choices=PROFILES)
-    parser.add_argument("--mode", choices=MODES, help="Default verify. quick uses one assignment per seat.")
+    parser.add_argument("--mode", choices=MODES, help="Default verify, or quick for a saved single-provider setup.")
     parser.add_argument("--minutes", type=int, help="Total time including report, 5 to 90 minutes")
     parser.add_argument("--harness", choices=("adaptive", "solo"), help="Seat autonomy (default adaptive)")
     parser.add_argument("--handoff", action="append", default=[], metavar="SEAT=TRANSPORT",
@@ -76,12 +139,14 @@ def resolve(args):
         cfg = json.loads(args.config.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
         require(isinstance(cfg, dict) and set(cfg) <= ALLOWED,
                 "Invalid config. Allowed keys are " + ", ".join(sorted(ALLOWED)))
-    names = args.seats.split(",") if args.seats is not None else cfg.get("seats", list(HOSTS))
+    names = args.seats.split(",") if args.seats is not None else cfg.get("seats")
+    if names is None and "seats" not in cfg:
+        names = enabled()
     require(isinstance(names, list) and names and all(isinstance(n, str) for n in names),
             "seats must be a non-empty list of providers.")
     seats = [seat(n.strip()) for n in names]
     require(len(set(seats)) == len(seats), "A provider may hold only one seat.")
-    mode = args.mode or cfg.get("mode", "verify")
+    mode = args.mode or cfg.get("mode", "quick" if len(seats)==1 and args.seats is None and "seats" not in cfg else "verify")
     profile = args.profile or cfg.get("profile", "general")
     require(isinstance(mode, str) and mode in MODES and profile in PROFILES,
             "Unknown mode or profile. See --help.")
@@ -106,6 +171,7 @@ def resolve(args):
         s = seat(args.host)
         require(s in seats and s not in desktop and s not in omitted and s not in handoff,
                 "Native routing requires the active host seat and cannot be combined with another route.")
+    require(set(seats) - set(omitted), "Select at least one active provider.")
     for s in SEATS:
         if s not in seats:
             omitted[s] = "Outside selected panel"

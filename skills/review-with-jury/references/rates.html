@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>Billing comparison · Review with Jury</title>
+    <link rel="icon" href="__STACKVIEW_ICON__" />
+    <title>Stackview · Usage & activity</title>
     <style>
       * {
         box-sizing: border-box;
@@ -21,8 +22,8 @@
         font-variant-numeric: tabular-nums;
       }
       header {
-        background: white;
-        border-bottom: 1px solid #dde3df;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
       }
       main,
       nav {
@@ -73,7 +74,7 @@
       p,
       small,
       .muted {
-        color: #566969;
+        color: var(--quiet);
       }
       small {
         font-size: 13px;
@@ -87,9 +88,9 @@
       select {
         font: inherit;
         color: inherit;
-        border: 1px solid #d2dcda;
+        border: 1px solid var(--line);
         border-radius: 8px;
-        background: white;
+        background: var(--paper);
         padding: 9px 12px;
         font-size: 14px;
         min-width: 0;
@@ -104,7 +105,7 @@
         transition: background 0.15s;
       }
       button:hover {
-        background: #e9f1ef;
+        background: var(--layer);
       }
       button:disabled {
         opacity: 0.48;
@@ -140,8 +141,8 @@
       article,
       .panel,
       details.sources {
-        background: white;
-        border: 1px solid #dbe2de;
+        background: var(--paper);
+        border: 1px solid var(--line);
         border-radius: 15px;
         box-shadow: 0 2px 3px #1b392c05;
       }
@@ -160,7 +161,7 @@
       .seg {
         gap: 2px;
         padding: 3px;
-        background: #edf1ef;
+        background: var(--layer);
         border-radius: 9px;
       }
       .seg button {
@@ -168,14 +169,14 @@
         border: 1px solid transparent;
         padding: 5px 12px;
         font-size: 13px;
-        color: #536565;
+        color: var(--quiet);
         border-radius: 7px;
       }
       .seg button[aria-pressed="true"] {
-        background: white;
+        background: var(--paper);
         color: #065e56;
         box-shadow: 0 1px 4px #1a40351a;
-        border-color: #dce5e0;
+        border-color: var(--line);
       }
       .seg button:hover {
         color: black;
@@ -195,7 +196,7 @@
         color: #1d3436;
       }
       label {
-        color: #536565;
+        color: var(--quiet);
         font-size: 13px;
         font-weight: 550;
       }
@@ -249,7 +250,7 @@
         height: 9px;
         display: flex;
         gap: 2px;
-        background: #305452;
+        background: var(--quiet);
         border-radius: 4px;
         overflow: hidden;
         margin: 7px 0 14px;
@@ -261,11 +262,11 @@
       }
       .rule {
         height: 1px;
-        background: #dce5df;
+        background: var(--line);
         margin: 16px 0;
       }
       .dark .rule {
-        background: #365a56;
+        background: var(--quiet);
       }
       .dot {
         width: 9px;
@@ -298,7 +299,7 @@
       .pill {
         border-radius: 30px;
         padding: 5px 10px;
-        background: #e4f1ea;
+        background: var(--layer);
         font-weight: 550;
         font-size: 12px;
         color: #246550;
@@ -309,7 +310,7 @@
         margin-top: 10px;
       }
       .edit {
-        background: #f4f7f5;
+        background: var(--layer);
         border-radius: 9px;
         padding: 0 14px 14px;
         margin-top: 8px;
@@ -338,10 +339,10 @@
       td,
       th {
         padding: 9px 8px;
-        border-bottom: 1px solid #dfe7e3;
+        border-bottom: 1px solid var(--line);
       }
       th {
-        color: #536565;
+        color: var(--quiet);
       }
       dialog {
         border: none;
@@ -470,66 +471,1958 @@
           justify-content: space-between;
         }
       }
+      body {
+        background: #f4f6fa;
+        color: #17233d;
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      header {
+        border-color: var(--line);
+      }
+      main,
+      nav {
+        max-width: 1210px;
+      }
+      main {
+        padding-bottom: 38px;
+      }
+      .tabs {
+        display: flex;
+        gap: 32px;
+        border-bottom: 1px solid var(--line);
+        overflow: auto;
+      }
+      .tabs button {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--quiet);
+        border: 0;
+        background: none;
+        border-radius: 0;
+        padding: 17px 0 14px;
+        white-space: nowrap;
+        border-bottom: 3px solid transparent;
+      }
+      .tabs [aria-selected="true"] {
+        border-color: #4254cb;
+        color: var(--accent);
+      }
+      .tabs button:focus-visible {
+        outline-offset: -3px;
+      }
+      .topline {
+        margin: 28px 0 22px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 32px;
+        letter-spacing: -1.1px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p,
+      small,
+      .muted {
+        color: var(--quiet);
+      }
+      button,
+      select,
+      input {
+        border-color: var(--line);
+      }
+      button:hover {
+        background: var(--focus);
+      }
+      .primary {
+        background: #4254cb;
+        border-color: #4254cb;
+      }
+      .primary:hover {
+        background: #3140af;
+      }
+      .flat,
+      a,
+      .seg button[aria-pressed="true"] {
+        color: var(--accent);
+      }
+      .dark {
+        background: #172646;
+      }
+      .dark .rule {
+        background: #394660;
+      }
+      .dark small,
+      .dark p,
+      .big span {
+        color: #c3cee9;
+      }
+      .kicker {
+        color: #a5b9ff;
+      }
+      .meters,
+      .twocol {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      article,
+      .panel,
+      details.sources,
+      .sheet {
+        border: 1px solid var(--line);
+        box-shadow: 0 2px 4px #14244903;
+        border-radius: 16px;
+        background: var(--paper);
+      }
+      .sheet {
+        padding: 22px;
+        min-width: 0;
+      }
+      .twocol {
+        grid-template-columns: 1.45fr 1fr;
+        margin-top: 18px;
+      }
+      .meters .sheet {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .dial {
+        display: flex;
+        gap: 17px;
+        align-items: center;
+      }
+      .dial > div:last-child {
+        min-width: 0;
+      }
+      .ring {
+        width: 105px;
+        height: 105px;
+        position: relative;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+      }
+      .ring svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+        width: 100%;
+        height: 100%;
+      }
+      .ring strong {
+        font-size: 25px;
+        letter-spacing: -1px;
+      }
+      .dial b {
+        font-size: 14px;
+      }
+      .dial small {
+        display: block;
+        margin-top: 4px;
+      }
+      .track {
+        height: 7px;
+        background: var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 6px 0;
+      }
+      .fill {
+        height: 100%;
+        border-radius: 8px;
+      }
+      .mini {
+        font-size: 13px;
+      }
+      .mini .split {
+        align-items: baseline;
+      }
+      .mini small {
+        font-size: 12px;
+      }
+      .mini strong {
+        white-space: nowrap;
+      }
+      .mini + .mini {
+        margin-top: 10px;
+      }
+      .meterfoot {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        color: var(--quiet);
+        font-size: 12px;
+      }
+      details.families {
+        margin: 0;
+      }
+      details.families summary {
+        font-size: 13px;
+        color: var(--accent);
+      }
+      details.families .mini {
+        margin: 10px 0;
+      }
+      .fine,
+      .sheet p {
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 14px;
+      }
+      .bars {
+        height: 175px;
+        display: flex;
+        gap: 4%;
+        justify-content: space-evenly;
+        align-items: flex-end;
+        margin: 14px 0 8px;
+        background: repeating-linear-gradient(to top, #e7ebf4 0px 1px, transparent 1px 40px);
+      }
+      .bars button {
+        padding: 0;
+        height: 100%;
+        width: 20%;
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        align-items: center;
+        background: none;
+        font-size: 12px;
+        border: none;
+      }
+      .bars button:hover {
+        background: #4356d00b;
+      }
+      .bars b {
+        font-weight: 550;
+        background: var(--paper);
+        padding: 3px;
+        border-radius: 4px;
+      }
+      .stack {
+        width: 72%;
+        max-width: 78px;
+        display: flex;
+        flex-direction: column-reverse;
+        overflow: hidden;
+        border-radius: 6px 6px 0 0;
+      }
+      .stack i {
+        display: block;
+      }
+      .axis {
+        display: flex;
+        justify-content: space-evenly;
+        gap: 4%;
+        font-size: 13px;
+        color: var(--quiet);
+      }
+      .axis span {
+        width: 20%;
+        text-align: center;
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        font-size: 12px;
+      }
+      .donut {
+        width: 142px;
+        height: 142px;
+        border-radius: 50%;
+        padding: 15px;
+        margin: 15px auto;
+      }
+      .donut div {
+        background: var(--paper);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        font-size: 21px;
+        font-weight: 620;
+        letter-spacing: -0.6px;
+      }
+      .donut small {
+        font-size: 11px;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      .slice {
+        font-size: 13px;
+        margin-top: 7px;
+      }
+      #run > .sheet {
+        margin-bottom: 16px;
+      }
+      #stagefilter {
+        width: 160px;
+      }
+      #providerchart .track {
+        height: 14px;
+        margin-top: 8px;
+      }
+      #providerchart .mini {
+        margin-top: 16px;
+      }
+      #receipts td:not(:first-child),
+      #receipts th:not(:first-child) {
+        text-align: right;
+        white-space: nowrap;
+      }
+      #receipts td:first-child {
+        min-width: 140px;
+      }
+      #receipts table {
+        margin-top: 12px;
+      }
+      #receipts small {
+        display: block;
+        font-size: 12px;
+      }
+      #receipts td {
+        padding-block: 14px;
+      }
+      #research .sheet {
+        margin-bottom: 16px;
+      }
+      #refs p {
+        margin: 15px 0;
+      }
+      @media (max-width: 970px) {
+        .meters {
+          gap: 10px;
+        }
+        .sheet {
+          padding: 16px;
+        }
+        .dial {
+          gap: 10px;
+        }
+        .ring {
+          height: 82px;
+          width: 82px;
+        }
+        .ring strong {
+          font-size: 20px;
+        }
+        .twocol {
+          grid-template-columns: 1.2fr 1fr;
+        }
+      }
+      @media (max-width: 790px) {
+        .meters,
+        .twocol {
+          grid-template-columns: 1fr;
+        }
+        .meters .sheet {
+          gap: 12px;
+        }
+        .dial {
+          gap: 22px;
+        }
+        .ring {
+          width: 90px;
+          height: 90px;
+        }
+        .tabs {
+          gap: 17px;
+        }
+        .tabs button {
+          font-size: 13px;
+        }
+        .charthead {
+          flex-wrap: wrap;
+        }
+        .topline h1 {
+          font-size: 27px;
+        }
+        .topline p {
+          font-size: 14px;
+        }
+        #refresh {
+          font-size: 13px;
+        }
+        .legend {
+          gap: 8px;
+        }
+        .sheet .seg button {
+          white-space: nowrap;
+        }
+      }
+      main,
+      nav {
+        max-width: 1110px;
+      }
+      nav {
+        height: 58px;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      .brand svg {
+        width: 29px;
+      }
+      .tabs {
+        gap: 25px;
+      }
+      .tabs button {
+        padding: 13px 0 11px;
+        font-size: 13px;
+      }
+      .topline,
+      .intro {
+        margin: 24px 0 18px;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -0.85px;
+        margin-bottom: 4px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      p,
+      .topline p {
+        font-size: 13px;
+      }
+      .meters {
+        grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+        align-items: start;
+        gap: 14px;
+      }
+      .meters .sheet {
+        padding: 18px;
+        gap: 10px;
+        margin: 0;
+      }
+      .meters .icon {
+        width: 33px;
+        height: 33px;
+      }
+      .meters small {
+        font-size: 12px;
+      }
+      .meters .row {
+        line-height: 1.3;
+      }
+      .dial {
+        border: 0;
+        text-align: left;
+        padding: 7px 0;
+        width: 100%;
+        gap: 14px;
+        position: relative;
+        white-space: normal;
+      }
+      .dial small {
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .dial span + span {
+        min-width: 0;
+      }
+      .dial:hover {
+        background: var(--layer);
+      }
+      .ring {
+        width: 76px;
+        height: 76px;
+      }
+      .ring strong {
+        font-size: 19px;
+      }
+      .dial ~ .dial .ring,
+      .families .ring {
+        width: 55px;
+        height: 55px;
+      }
+      .dial ~ .dial .ring strong,
+      .families .ring strong {
+        font-size: 14px;
+        letter-spacing: -0.5px;
+      }
+      .dial ~ .dial,
+      .families .dial {
+        padding-left: 10px;
+        gap: 25px;
+      }
+      .families summary {
+        font-size: 12px !important;
+      }
+      .tip {
+        position: absolute;
+        left: 0;
+        bottom: 96%;
+        display: none;
+        color: white;
+        background: #172646;
+        padding: 8px 11px;
+        border-radius: 7px;
+        z-index: 2;
+        pointer-events: none;
+        font-size: 12px;
+        max-width: 100%;
+      }
+      .dial:is(:hover, :focus-visible) .tip {
+        display: block;
+      }
+      .pop {
+        position: relative;
+      }
+      .pop > summary {
+        list-style: none;
+        letter-spacing: 1px;
+        color: var(--quiet);
+        padding: 6px 8px;
+        border-radius: 8px;
+      }
+      .pop > summary::-webkit-details-marker {
+        display: none;
+      }
+      .pop > summary:hover,
+      .pop[open] summary {
+        background: var(--layer);
+      }
+      .pop > div {
+        position: absolute;
+        right: 0;
+        top: 105%;
+        z-index: 4;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        box-shadow: 0 7px 25px #10203a1c;
+        border-radius: 12px;
+        padding: 6px;
+        width: 175px;
+      }
+      .pop button,
+      .pop a {
+        display: block;
+        text-align: left;
+        border: none;
+        padding: 9px;
+        width: 100%;
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .detail {
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      #choices label {
+        padding: 10px 0;
+        font-size: 15px;
+      }
+      #choices input {
+        margin: 0 0 0 auto;
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+      }
+      .clear {
+        background: none;
+        color: #4254cb;
+        border: none;
+        font-size: 13px;
+      }
+      #refresh {
+        font-size: 14px;
+        padding: 9px 12px;
+      }
+      .twocol {
+        margin: 12px 0;
+      }
+      .sheet {
+        padding: 18px;
+      }
+      .costlink {
+        margin: 15px 0;
+        border-radius: 12px;
+        width: 100%;
+        padding: 16px;
+      }
+      .costlink span {
+        font-weight: 450;
+      }
+      .costlink strong {
+        font-size: 16px;
+      }
+      #mode {
+        font-size: 11px;
+      }
+      #usage .fine {
+        margin: 4px 0;
+      }
+      @media (max-width: 840px) {
+        .meters {
+          grid-template-columns: 1fr;
+        }
+        .tabs {
+          gap: 16px;
+        }
+        .topline {
+          margin: 18px 0;
+        }
+        .costlink span {
+          font-size: 12px;
+        }
+        .costlink strong {
+          font-size: 14px;
+        }
+        #mode {
+          display: none;
+        }
+        .meters .sheet {
+          gap: 6px;
+          padding: 15px;
+        }
+      }
+      .stat {
+        display: grid;
+        width: 100%;
+        text-align: left;
+        grid-template-columns: 1fr auto;
+        gap: 7px;
+        font-size: 13px;
+        background: transparent;
+        border: 0;
+        padding: 11px 0;
+      }
+      .stat .track {
+        grid-column: 1/-1;
+        margin: 0;
+      }
+      .stat:hover {
+        background: #f4f6fa;
+      }
+      #intervals summary {
+        cursor: pointer;
+        padding: 12px 0;
+        font-size: 14px;
+      }
+      #intervals svg {
+        background: linear-gradient(#f2f5fa, white);
+        overflow: visible;
+      }
+      #trends select {
+        width: auto;
+      }
+      #trends .topline,
+      #trends .row {
+        flex-wrap: wrap;
+      }
+      #inspect-body h2 {
+        margin-top: 14px;
+      }
+      #inspect-body .families {
+        margin: 16px 0;
+      }
+      #inspect-body select,
+      #bankform input {
+        display: block;
+        width: 100%;
+        margin: 6px 0 12px;
+      }
+      #inspect-body .row h2 {
+        margin: 0;
+      }
+      :root {
+        --ink: #18213b;
+        --soft: #64718a;
+        --accent: #5147d9;
+        --edge: #e0e5ee;
+        --surface: var(--layer);
+      }
+      body {
+        background: var(--surface);
+        color: var(--ink);
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      header {
+        background: var(--paper);
+        border: 0;
+      }
+      nav {
+        height: 60px;
+      }
+      main,
+      nav {
+        max-width: 1220px;
+      }
+      .brand {
+        font-size: 20px;
+        letter-spacing: -0.9px;
+      }
+      .brand svg {
+        display: block;
+      }
+      .tabs {
+        display: flex;
+        gap: 24px;
+        overflow: auto;
+        scrollbar-width: none;
+        border-bottom: 1px solid var(--edge);
+        background: var(--paper);
+        box-shadow: 0 0 0 100vmax var(--paper);
+        clip-path: inset(0 -100vmax);
+        margin: 0 0 24px;
+      }
+      .tabs button {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 13px;
+        padding: 10px 1px 13px;
+        color: var(--quiet);
+        border-bottom: 3px solid transparent;
+      }
+      .tabs [aria-selected="true"] {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      #mode {
+        background: #eaf7f1;
+        color: #186e55;
+        font-size: 11px;
+      }
+      #mode:before {
+        content: "";
+        display: inline-block;
+        background: #23a97b;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      .icon,
+      .meters .icon {
+        background: transparent !important;
+        padding: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 0;
+      }
+      .icon img {
+        width: 100%;
+        height: 100%;
+      }
+      #hub .split {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #hub h1 {
+        font-size: 30px;
+        letter-spacing: -1.25px;
+        margin: 0;
+        line-height: 1.22;
+      }
+      #hub h2,
+      #hbdetail h2 {
+        font-size: 16px;
+        letter-spacing: -0.4px;
+        margin: 0;
+      }
+      #hub small,
+      #hbdetail small {
+        color: var(--soft);
+        font-size: 12px;
+        font-weight: 450;
+      }
+      #hub button,
+      #hbdetail button {
+        cursor: pointer;
+        box-shadow: none;
+      }
+      #hub select,
+      .hbicon,
+      #hbpager button,
+      #hbdetail button {
+        color: var(--quiet);
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        font-size: 13px;
+        font-weight: 530;
+        padding: 7px 10px;
+        width: auto;
+        min-height: 34px;
+        max-width: 100%;
+      }
+      .hbicon {
+        display: grid;
+        place-items: center;
+      }
+      .hbicon:disabled svg {
+        animation: hbspin 1s linear infinite;
+      }
+      @keyframes hbspin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .hbpanel,
+      .hbaccount {
+        background: var(--paper);
+        border: 1px solid var(--edge);
+        border-radius: 17px;
+        box-shadow: 0 2px 5px #152b5404;
+        padding: 19px 22px;
+        min-width: 0;
+      }
+      #hbaccounts,
+      .hbduo {
+        display: grid;
+        gap: 15px;
+        margin: 16px 0;
+        grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+      }
+      .hbduo {
+        grid-template-columns: 1.85fr 1fr;
+      }
+      #hub .hbaccount {
+        display: flex;
+        text-align: left;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--ink);
+        font-size: 15px;
+        position: relative;
+        overflow: hidden;
+        padding: 19px;
+        background: linear-gradient(112deg, #fff 40%, var(--wash));
+        transition:
+          box-shadow 0.15s,
+          border-color 0.15s;
+      }
+      #hub .hbaccount:hover {
+        border-color: var(--tone);
+        box-shadow: 0 3px 12px var(--wash);
+      }
+      .hbaccount .row {
+        margin-bottom: 6px;
+        letter-spacing: -0.3px;
+      }
+      .hbaccount small {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .hbaccount .hbquota {
+        margin-top: 7px;
+        font-size: 11.5px;
+      }
+      .hbgauge {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 72px;
+        height: 72px;
+        position: relative;
+        margin-left: 6px;
+      }
+      .hbgauge svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .hbgauge b {
+        font-size: 18px;
+        letter-spacing: -0.7px;
+      }
+      .hbfilters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 25px 0 12px;
+      }
+      .hbfilters select {
+        flex-shrink: 1;
+        min-width: 0;
+      }
+      #hub .flat {
+        font-size: 12px;
+        color: var(--accent);
+      }
+      #hbmetrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 6px;
+        gap: 4px;
+      }
+      #hbmetrics button,
+      .hbshare {
+        display: block;
+        background: transparent;
+        text-align: left;
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 16px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 520;
+        min-width: 0;
+      }
+      #hbmetrics button[aria-pressed="true"] {
+        background: var(--focus);
+        color: #463cca;
+      }
+      #hbmetrics b {
+        display: block;
+        font-size: 26px;
+        font-weight: 630;
+        letter-spacing: -0.9px;
+        margin: 3px 0;
+      }
+      #hub button:hover,
+      #hbdetail button:hover {
+        background-color: var(--layer);
+      }
+      #hblegend {
+        display: flex;
+        justify-content: center;
+        gap: 13px;
+        margin: 34px 0 0;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--quiet);
+      }
+      .hbshare {
+        width: 100%;
+        padding: 13px 0;
+        margin-top: 7px;
+      }
+      .hbshare .track {
+        height: 7px;
+        margin: 10px 0 5px;
+      }
+      .hbshare .split b {
+        font-size: 15px;
+      }
+      #hbtable {
+        overflow: auto;
+        margin-top: 14px;
+      }
+      #hbtable table {
+        width: 100%;
+        text-align: left;
+        min-width: 625px;
+        border-collapse: collapse;
+      }
+      #hbtable td,
+      #hbtable th {
+        background: none;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 8px;
+        color: var(--ink);
+        text-align: right;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #hbtable th {
+        font-size: 11px;
+        color: var(--soft);
+        font-weight: 550;
+        background: var(--layer);
+      }
+      #hbtable td:first-child,
+      #hbtable th:first-child {
+        text-align: left;
+      }
+      #hbtable button {
+        background: transparent;
+        color: inherit;
+        border: 0;
+        padding: 0;
+        font-size: inherit;
+        text-align: left;
+        font-weight: 570;
+      }
+      #hbtable tr:hover {
+        background: var(--layer);
+      }
+      #hbtable td small {
+        display: block;
+      }
+      #hbtable .icon {
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        margin: 0 2px;
+        vertical-align: middle;
+      }
+      #hbpager {
+        margin-top: 12px;
+      }
+      #hbdetail {
+        width: min(620px, 94vw);
+      }
+      #hbbody details {
+        border-top: 1px solid var(--edge);
+        padding: 12px 0;
+      }
+      #hbbody summary {
+        cursor: pointer;
+        font-size: 14px;
+      }
+      #hbbody p {
+        overflow-wrap: anywhere;
+        font-size: 13px;
+      }
+      @media (max-width: 900px) {
+        #hbaccounts {
+          grid-template-columns: 1fr;
+        }
+        .hbduo {
+          grid-template-columns: 1fr;
+        }
+        #hub .hbaccount {
+          padding: 12px 16px;
+        }
+        .hbaccount .hbquota {
+          margin-top: 1px;
+        }
+        .hbaccount .row {
+          margin-bottom: 2px;
+        }
+        .hbgauge {
+          width: 62px;
+          height: 62px;
+        }
+        #hbmetrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        #hbmetrics b {
+          font-size: 22px;
+        }
+        .tabs {
+          gap: 16px;
+        }
+        .hbpanel {
+          padding: 15px;
+        }
+        #hbmetrics button {
+          padding: 12px 10px;
+        }
+        #hub h1 {
+          font-size: 24px;
+        }
+        .hbfilters {
+          margin-top: 16px;
+        }
+        #hub select {
+          font-size: 12px;
+          padding: 6px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+      }
+      @media (max-width: 580px) {
+        .tabs {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2px;
+          margin-bottom: 15px;
+        }
+        .tabs button {
+          font-size: 12px;
+          padding: 5px 0;
+        }
+        .tabs button[aria-selected="true"] {
+          border-color: transparent;
+          background: var(--focus);
+          border-radius: 8px;
+        }
+        #hub .hbfilters {
+          gap: 6px;
+        }
+        #hub .hbfilters select {
+          flex: 1;
+          padding: 6px 2px;
+          font-size: 11px;
+        }
+        #hub .hbfilters .flat {
+          padding: 0;
+        }
+        #hbaccounts {
+          gap: 8px;
+        }
+        #hbmetrics b {
+          font-size: 20px;
+        }
+        .hbaccount .hbquota {
+          font-size: 11px;
+        }
+      }
+      :root {
+        color-scheme: light;
+        --paper: #fff;
+        --layer: #f6f8fc;
+        --line: #dce3ef;
+        --focus: #eeefff;
+        --quiet: #526078;
+        --track: #e9edf3;
+      }
+      :root[data-scheme="dark"] {
+        color-scheme: dark;
+        --paper: #191e2b;
+        --surface: #10141e;
+        --layer: #232b3c;
+        --ink: #f0f3fa;
+        --soft: #a8b6cd;
+        --accent: #aaa3ff;
+        --edge: #30394b;
+        --line: #364157;
+        --focus: #302f57;
+        --quiet: #bec9df;
+        --track: #344058;
+      }
+      [data-scheme="dark"]
+        :is(
+          h1,
+          h2,
+          h3,
+          strong,
+          summary,
+          .big,
+          .line,
+          .stat,
+          .dial,
+          .ring,
+          .edit,
+          .brand,
+          td,
+          th,
+          button,
+          input,
+          select,
+          dialog
+        ) {
+        color: var(--ink);
+      }
+      [data-scheme="dark"] :is(p, small, .fine, .hint, .muted, .axis, .legend, label, .tabs button) {
+        color: var(--soft);
+      }
+      [data-scheme="dark"] :is(.primary, .dark, .tip, #notice) {
+        color: white;
+      }
+      [data-scheme="dark"]
+        :is(
+          .flat,
+          .pop a,
+          a,
+          .families summary,
+          .tabs [aria-selected="true"],
+          .seg button[aria-pressed="true"]
+        ) {
+        color: var(--accent);
+      }
+      [data-scheme="dark"] :is(.bar, .track, .rule) {
+        background: var(--track);
+      }
+      [data-scheme="dark"] #mode {
+        color: #7bdec4;
+        background: #133933;
+      }
+      [data-scheme="dark"] .hbaccount {
+        background: linear-gradient(112deg, var(--paper) 35%, var(--wash)), var(--paper) !important;
+      }
+      [data-scheme="dark"] #hbmetrics button[aria-pressed="true"] {
+        color: #d4d0ff;
+        background: var(--focus);
+      }
+      [data-scheme="dark"] .donut:before,
+      [data-scheme="dark"] .donut:after {
+        background: var(--paper);
+      }
+      [data-scheme="dark"] :is(.ring, .hbgauge) circle:first-child {
+        stroke: var(--track);
+      }
+      [data-scheme="dark"] .tabs [aria-selected="true"] {
+        border-color: var(--accent);
+      }
+      [data-scheme="dark"] .dark {
+        background: #222d49;
+      }
+      [data-scheme="dark"] .tip {
+        background: #344362;
+      }
+      [data-scheme="dark"] :focus-visible {
+        outline-color: #adbaff;
+      }
+      #providers {
+        background: transparent;
+        border: 0;
+        display: grid;
+        place-items: center;
+        padding: 8px;
+        color: var(--quiet);
+      }
+      #providers:hover {
+        background: var(--layer);
+      }
+      #selection {
+        margin: 0 0 0 auto;
+        inset: 0;
+        width: min(398px, 100vw);
+        height: 100dvh;
+        max-width: 100vw;
+        max-height: 100dvh;
+        border-radius: 18px 0 0 18px;
+        padding: 24px;
+        overflow: auto;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--edge);
+        font-size: 14px;
+      }
+      #selection::backdrop {
+        background: #060a1859;
+        backdrop-filter: blur(3px);
+      }
+      #selection h1 {
+        font-size: 22px;
+        margin: 0;
+      }
+      #selection h2 {
+        font-size: 15px;
+        margin: 0 0 12px;
+      }
+      #selection .split h2 {
+        margin: 0;
+      }
+      #selection section {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--edge);
+      }
+      #selection label {
+        margin: 12px 0;
+        color: var(--ink);
+        font-weight: 510;
+        font-size: 13px;
+      }
+      #selection .row {
+        gap: 8px;
+      }
+      #selection button {
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+      #selection .flat {
+        padding: 5px;
+      }
+      #selection #themes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: var(--layer);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      #themes button {
+        background: transparent;
+        border: 0;
+        color: var(--quiet);
+      }
+      #themes button span {
+        display: block;
+        font-size: 22px;
+      }
+      #themes button[aria-pressed="true"] {
+        background: var(--paper);
+        color: var(--accent);
+        box-shadow: 0 1px 5px #0002;
+      }
+      #selection input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        accent-color: #6658e8;
+      }
+      #selection input[role="switch"] {
+        appearance: none;
+        width: 34px;
+        height: 20px;
+        border: 0;
+        border-radius: 15px;
+        padding: 3px;
+        background: #8894aa;
+        cursor: pointer;
+      }
+      #selection input[role="switch"]:before {
+        display: block;
+        content: "";
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: white;
+      }
+      #selection input[role="switch"]:checked {
+        background: #6658e8;
+      }
+      #selection input[role="switch"]:checked:before {
+        transform: translateX(14px);
+      }
+      #selection #choices label {
+        padding: 8px 0;
+        margin: 0;
+      }
+      #selection #choices small {
+        display: block;
+        color: var(--soft);
+        font-size: 11px;
+      }
+      #selection #choices img {
+        width: 24px;
+        height: 24px;
+      }
+      #selection details {
+        margin-top: 16px;
+        font-size: 13px;
+      }
+      #selection p {
+        font-size: 12px;
+        margin: 10px 0;
+      }
+      #selection #enable {
+        width: 100%;
+      }
+      #selection-msg {
+        color: var(--accent);
+      }
+      .route-state {
+        color: var(--accent);
+        font-size: 12px;
+      }
+      #selection input[hidden] {
+        display: none;
+      }
+      #selection section[hidden],
+      #selection label[hidden],
+      #hub #hbrefresh[hidden] {
+        display: none;
+      }
+      .chart-choice {
+        width: auto;
+        max-width: 100%;
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+      .chart-controls {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .series-scroll {
+        overflow: auto;
+        max-height: 250px;
+        scrollbar-width: thin;
+      }
+      .series {
+        height: 205px;
+        display: flex;
+        gap: 10px;
+        padding: 24px 0 36px;
+      }
+      .ticks {
+        flex: 0 0 58px;
+        position: relative;
+        font-size: 10px;
+        color: var(--soft);
+      }
+      .ticks span {
+        position: absolute;
+        right: 0;
+        transform: translateY(50%);
+        white-space: nowrap;
+      }
+      .drawing {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        background: repeating-linear-gradient(to bottom, var(--edge) 0 1px, transparent 1px 25%);
+        border-bottom: 1px solid var(--line);
+      }
+      .drawing svg {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .drawing .point {
+        position: absolute;
+        transform: translate(-50%, 50%);
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px var(--paper);
+        pointer-events: none;
+      }
+      .drawing > button,
+      .drawing > div {
+        flex: 1;
+        position: relative;
+        min-width: 0;
+        display: block;
+        border: 0;
+        padding: 0;
+        background: none;
+        border-radius: 5px;
+      }
+      #hub .drawing > button:hover,
+      .drawing > button:hover {
+        background: #8889db19;
+      }
+      .series-bars {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 4px;
+      }
+      .series-bars.line {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .series-bars i {
+        width: 23%;
+        max-width: 23px;
+        border-radius: 4px 4px 0 0;
+      }
+      .series-bars.stacked {
+        flex-direction: column-reverse;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0;
+      }
+      .series-bars.stacked i {
+        width: 52%;
+        max-width: 38px;
+        border-radius: 0;
+      }
+      .series-bars.stacked i:last-child {
+        border-radius: 4px 4px 0 0;
+      }
+      .series-label {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: 490;
+        white-space: nowrap;
+        color: var(--soft);
+        font-size: 11px;
+      }
+      .series-key {
+        display: flex;
+        justify-content: center;
+        gap: 6px 14px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: var(--quiet);
+        margin: 6px 0;
+      }
+      .exact {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        white-space: nowrap;
+      }
+      .exact td,
+      .exact th {
+        text-align: right;
+        font-size: 12px;
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .exact td:first-child,
+      .exact th:first-child {
+        text-align: left;
+      }
+      .exact button {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: var(--accent);
+        font-size: 12px;
+      }
+      #summaryPlot {
+        --edge: #465274;
+        --line: #64718a;
+        --soft: #ced8f4;
+        --quiet: #ced8f4;
+        --accent: #d0ceff;
+      }
+      #summaryPlot .series {
+        height: 150px;
+      }
+      #summaryPlot .series-key {
+        display: none;
+      }
+      #summaryPlot :is(td, th) {
+        color: white;
+        background: none;
+      }
+      #insights {
+        margin-bottom: 16px;
+      }
+      #insights h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #insights h2 svg {
+        color: var(--accent);
+      }
+      #insight-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 13px;
+      }
+      #insight-list details {
+        background: var(--layer);
+        border-radius: 10px;
+        padding: 11px 14px;
+        overflow-wrap: anywhere;
+      }
+      #insight-list summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 540;
+      }
+      #insight-list summary::marker {
+        color: var(--accent);
+      }
+      #insight-list p {
+        margin: 8px 0 4px;
+        font-size: 13px;
+      }
+      #insight-list button {
+        padding: 3px 0;
+      }
+      @media (max-width: 680px) {
+        #insight-list {
+          grid-template-columns: 1fr;
+        }
+        .series {
+          height: 182px;
+        }
+        .ticks {
+          flex-basis: 48px;
+        }
+        #hub .chart-controls select {
+          font-size: 12px;
+        }
+      }
+      .layout > *,
+      .layout aside > * {
+        min-width: 0;
+      }
+      #summaryPlot .series-scroll {
+        max-width: 100%;
+      }
+      #summaryPlot .exact td,
+      #summaryPlot .exact th {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+      #summaryPlot .series-bars.line {
+        background: none;
+      }
+      #insight-list details[open] {
+        background: var(--focus);
+      }
+      #insight-list {
+        align-items: start;
+      }
+      #stages .series-key {
+        margin-top: 6px;
+      }
+      #run .twocol > .sheet .split {
+        flex-wrap: wrap;
+      }
     </style>
   </head>
   <body>
     <header>
       <nav>
         <div class="brand">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="9" fill="#006d61" />
-            <path
-              d="M7 12L16 7L25 12ZM8 24H24M10 15V21M16 15V21M22 15V21"
-              stroke="white"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /></svg
-          >Review with Jury
+          <img width="32" height="32" src="__STACKVIEW_ICON__" alt="" />Stackview
         </div>
         <div class="row">
-          <span id="mode" class="pill"></span><button id="import">Import</button
-          ><input id="file" type="file" accept=".json" hidden /><button id="export">Export JSON</button>
+          <span id="mode" class="pill"></span>
+          <button id="providers" title="Settings" aria-label="Settings">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            >
+              <path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10" />
+              <circle cx="9" cy="6" r="2" />
+              <circle cx="15" cy="12" r="2" />
+              <circle cx="9" cy="18" r="2" />
+            </svg>
+          </button>
+          <input id="file" type="file" accept=".json" hidden />
         </div>
       </nav>
     </header>
     <main>
-      <div class="intro split">
-        <div>
-          <h1>Compare billing setups</h1>
-          <p>Try different plans and API rates. Your saved setup stays put until you save.</p>
-        </div>
-        <div class="row"><button id="reset">↺ Reset</button><button id="api">Try all API</button></div>
+      <div class="tabs" role="tablist" aria-label="Workspace dashboard">
+        <button role="tab" aria-controls="hub">Overview</button>
+        <button role="tab" aria-controls="usage">Usage</button>
+        <button role="tab" aria-controls="trends">Trends</button
+        ><button role="tab" aria-controls="run">Run costs</button>
+        <button role="tab" aria-controls="compare">Compare plans</button>
+        <button role="tab" aria-controls="research">Sources</button>
       </div>
-      <div class="layout">
-        <section id="cards" aria-label="Provider settings"></section>
-        <aside>
-          <div class="dark" aria-live="polite" id="summary"></div>
-          <div class="panel">
-            <div class="split">
-              <h3>Monthly workload</h3>
-              <input
-                id="runs"
-                type="number"
-                aria-label="Runs per month"
-                min="1"
-                max="1000000"
-                step="1"
-                value="100"
-              />
-            </div>
-            <p id="work" class="hint"></p>
-            <div class="rule"></div>
-            <div id="equiv"></div>
+      <section id="hub" role="tabpanel" hidden>
+        <div class="split hbtitle">
+          <div>
+            <h1>Workspace</h1>
+            <small id="hbstamp"></small>
           </div>
-          <div class="foot"><button id="save" class="primary"></button></div>
-        </aside>
-      </div>
-      <details class="sources" id="sources">
-        <summary>Plan estimates, public rates &amp; assumptions</summary>
-        <div id="refs"></div>
-      </details>
+          <div class="row">
+            <select id="hbrange" aria-label="Date range">
+              <option value="today">Today</option>
+              <option value="week">Last 7 days</option>
+              <option value="month">This month</option>
+              <option value="all">All time</option>
+            </select>
+            <button
+              class="hbicon"
+              id="hbrefresh"
+              title="Refresh provider readings and activity"
+              aria-label="Refresh dashboard"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M21 10a9 9 0 1 0-1 7M21 3v7h-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="hbaccounts"></div>
+        <div class="hbfilters">
+          <select id="hbskill" aria-label="Skill">
+            <option value="">Both skills</option>
+            <option>Review with Jury</option>
+            <option>Route Work</option>
+          </select>
+          <select id="hbproject" aria-label="Project">
+            <option value="">All projects</option>
+          </select>
+          <select id="hbprovider" aria-label="Provider">
+            <option value="">All providers</option>
+          </select>
+          <button class="flat" id="hbclear">Clear</button>
+        </div>
+        <div class="hbpanel" id="hbmetrics"></div>
+        <div class="hbduo">
+          <div class="hbpanel">
+            <div class="split">
+              <h2 id="hbcaption">Activity</h2>
+              <div class="chart-controls">
+                <select class="chart-choice" aria-label="Chart style"></select
+                ><select id="hbperiod" aria-label="Chart interval">
+                  <option value="hour">Hourly</option>
+                  <option value="day">Daily</option>
+                  <option value="month">Monthly</option>
+                </select>
+              </div>
+            </div>
+            <div id="hbplot"></div>
+          </div>
+          <div class="hbpanel">
+            <div class="split">
+              <h2>By skill</h2>
+              <small id="hbunit"></small>
+            </div>
+            <div id="hbshares"></div>
+          </div>
+        </div>
+        <section id="insights" class="hbpanel" aria-label="Insights">
+          <div class="split">
+            <h2>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="M9 18h6m-5 4h4M8 15C1 8 8 2 12 2s11 6 4 13" /></svg
+              >Insights
+            </h2>
+            <small>Based on selected tasks</small>
+          </div>
+          <div id="insight-list"></div>
+        </section>
+        <div class="hbpanel">
+          <div class="split">
+            <h2>Breakdown</h2>
+            <select id="hbgroup" aria-label="Group by">
+              <option value="run">By run</option>
+              <option value="task">By task</option>
+              <option value="project">By project</option>
+              <option value="skill">By skill</option>
+              <option value="provider">By provider</option>
+              <option value="model">By model</option>
+              <option value="day">By day</option>
+              <option value="month">By month</option>
+            </select>
+          </div>
+          <div id="hbtable"></div>
+          <div class="split" id="hbpager">
+            <small id="hbcount"></small>
+            <div class="row">
+              <button id="hbprev" aria-label="Previous page">←</button
+              ><button id="hbnext" aria-label="Next page">→</button>
+            </div>
+          </div>
+        </div>
+        <p class="fine">
+          Local task history · Dates use dispatch time in your time zone. Worker time adds parallel
+          durations. Token and API totals include measured tasks only. Plan allowances are account-wide.
+        </p>
+      </section>
+      <dialog id="hbdetail">
+        <form method="dialog" class="split">
+          <h2>Activity details</h2>
+          <button aria-label="Close details">×</button>
+        </form>
+        <div id="hbbody"></div>
+      </dialog>
+      <section id="usage" role="tabpanel" hidden>
+        <div class="topline split">
+          <div>
+            <h1>Remaining usage</h1>
+            <p id="timestamp"></p>
+          </div>
+          <button id="refresh" class="primary">↻ &nbsp;Refresh usage</button>
+        </div>
+        <div class="meters" id="meters"></div>
+        <button class="split costlink" id="costlink" hidden></button>
+        <p class="fine">
+          Usage applies to the signed-in account, including other work. Run costs use saved receipts and
+          list prices. They do not measure subscription charges.
+        </p>
+      </section>
+      <section id="trends" role="tabpanel" hidden>
+        <div class="topline split">
+          <h1>Balance &amp; burn</h1>
+          <div class="row">
+            <select id="period" aria-label="Quota windows">
+              <option value="">All windows</option>
+              <option value="weekly">Weekly</option>
+              <option value="5-hour">5-hour</option>
+            </select>
+            <select id="range" aria-label="Lookback">
+              <option value="1">Past hour</option>
+              <option value="24" selected>Past day</option>
+              <option value="168">Past week</option>
+            </select>
+          </div>
+        </div>
+        <div class="twocol">
+          <div class="sheet">
+            <h2>Remaining</h2>
+            <div id="balances"></div>
+          </div>
+          <div class="sheet">
+            <h2>Average burn</h2>
+            <div id="speed"></div>
+          </div>
+        </div>
+        <p class="fine">
+          Percentage points of each allowance used per hour. Includes other account activity. A dash
+          means fewer than five minutes of comparable readings. Rounded balances can mask small changes.
+        </p>
+        <div class="sheet">
+          <h2>Balance history</h2>
+          <div id="intervals"></div>
+        </div>
+      </section>
+      <section id="run" role="tabpanel" hidden>
+        <div class="topline split">
+          <div>
+            <h1>Run costs</h1>
+            <p>Estimated API pricing for the saved jury run, in USD.</p>
+          </div>
+          <select id="stagefilter" aria-label="Stage">
+            <option value="all">All stages</option>
+          </select>
+        </div>
+        <div class="twocol">
+          <div class="sheet">
+            <div class="split">
+              <h2>Cost by stage</h2>
+              <select class="chart-choice" aria-label="Chart style"></select>
+              <button class="flat" id="drill">Run details →</button>
+            </div>
+            <div id="stages"></div>
+          </div>
+          <div class="sheet">
+            <h2>API equivalent</h2>
+            <div id="share"></div>
+          </div>
+        </div>
+        <div class="sheet">
+          <div class="split charthead">
+            <h2 id="charttitle">Provider breakdown</h2>
+            <div class="seg" id="metric">
+              <button aria-pressed="true">API cost</button><button aria-pressed="false">Tokens</button>
+            </div>
+          </div>
+          <div id="providerchart"></div>
+        </div>
+        <div class="sheet" id="receipts"></div>
+        <div class="sheet" id="basis"></div>
+      </section>
+      <section id="compare" role="tabpanel" hidden>
+        <div class="intro split">
+          <div>
+            <h1>Compare billing setups</h1>
+            <p>Try different plans and API rates. Your saved setup stays put until you save.</p>
+          </div>
+          <div class="row"><button id="reset">↺ Reset</button><button id="api">Try all API</button></div>
+        </div>
+        <div class="layout">
+          <section id="cards" aria-label="Provider settings"></section>
+          <aside>
+            <div class="dark" aria-live="polite" id="summary"></div>
+            <div class="panel">
+              <div class="split">
+                <h3>Monthly workload</h3>
+                <input
+                  id="runs"
+                  type="number"
+                  aria-label="Runs per month"
+                  min="1"
+                  max="1000000"
+                  step="1"
+                  value="100"
+                />
+              </div>
+              <p id="work" class="hint"></p>
+              <div class="rule"></div>
+              <div id="equiv"></div>
+            </div>
+            <div class="foot"><button id="save" class="primary"></button></div>
+          </aside>
+        </div>
+      </section>
+      <section id="research" role="tabpanel" hidden>
+        <div class="sheet">
+          Brand artwork by
+          <a href="https://github.com/lobehub/lobe-icons" rel="noreferrer" target="_blank">Lobe Icons</a
+          >. Reporting inspired by
+          <a href="https://github.com/ccusage/ccusage" rel="noreferrer" target="_blank">ccusage</a> and
+          <a href="https://github.com/steipete/CodexBar" rel="noreferrer" target="_blank">CodexBar</a>.
+        </div>
+        <div class="topline">
+          <h1>Sources &amp; assumptions</h1>
+          <p>Use external benchmarks to compare plans. Your account data stays local.</p>
+        </div>
+        <div class="sheet">
+          <h2>
+            <a href="https://mypriors.com/subsidies" target="_blank" rel="noreferrer"
+              >Priors · Subscription subsidies ↗</a
+            >
+          </h2>
+          <p>
+            Adam Holter’s charts compare model economics across subscriptions. These comparisons provide
+            context for plan choices. Account readings come from local tools.
+          </p>
+        </div>
+        <details class="sources" id="sources" open>
+          <summary>Plan estimates, public rates &amp; assumptions</summary>
+          <div id="refs"></div>
+        </details>
+      </section>
     </main>
+    <dialog id="inspect">
+      <div id="inspect-body"></div>
+      <form method="dialog" class="foot"><button>Close</button></form>
+    </dialog>
+    <dialog id="selection" aria-labelledby="prefs-title">
+      <div class="split">
+        <h1 id="prefs-title">Settings</h1>
+        <form method="dialog"><button class="mini" aria-label="Close settings">✕</button></form>
+      </div>
+      <section>
+        <h2>Appearance</h2>
+        <div id="themes" aria-label="Theme" role="group">
+          <button data-theme="system"><span>◐</span>System</button>
+          <button data-theme="light"><span>☼</span>Light</button>
+          <button data-theme="dark"><span>☾</span>Dark</button>
+        </div>
+        <label class="split"
+          >Chart style<select class="chart-choice" aria-label="Chart style"></select></label
+        ><label class="split" id="pollrow"
+          >Refresh local activity every 30s<input type="checkbox" role="switch" id="poll"
+        /></label>
+      </section>
+      <section id="discovery">
+        <div class="split">
+          <h2>Providers</h2>
+          <button id="scan" class="flat">↻ Rescan</button>
+        </div>
+        <label class="split"
+          >Detect automatically<input id="auto" type="checkbox" role="switch"
+        /></label>
+        <div id="choices"></div>
+        <p id="auto-note"></p>
+        <button class="primary" id="enable">Apply providers</button>
+      </section>
+      <section>
+        <h2>Billing profile</h2>
+        <div class="row">
+          <button id="plans">Plans &amp; rates</button><button id="import">Import</button
+          ><button id="export">Export</button>
+        </div>
+        <details>
+          <summary>How account readings work</summary>
+          <p>
+            Refresh reads provider tools. When a reading is missing, your agent can check the official
+            account page with your approval. Sign in yourself. This dashboard never redeems resets or
+            changes a subscription.
+          </p>
+        </details>
+      </section>
+      <p id="selection-msg" role="status"></p>
+    </dialog>
     <dialog id="confirm">
       <h2>Save this setup?</h2>
       <p id="question"></p>
@@ -549,24 +2442,28 @@
         $ = (id) => document.getElementById(id),
         copy = (x) => JSON.parse(JSON.stringify(x));
       if (!D.token)
-        document.querySelector(".intro p").textContent =
+        document.querySelector("#compare .intro p").textContent =
           "Compare against the saved snapshot. Download your draft to use it as a billing profile.";
       const names = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity" },
-        ids = Object.keys(names);
-      const colors = { codex: "#65dabb", claude: "#ffb189", antigravity: "#9cb8ff" };
-      const icons = {
+        ids = Object.keys(names).filter((k) => D.enabled.includes(k));
+      const colors = { codex: "#0c947e", claude: "#d46b45", antigravity: "#4477df" };
+      const logos = {
         codex:
-          '<path d="m7 9 6 6-6 6m9 0h8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
-        claude: Array.from(
-          { length: 12 },
-          (_, i) =>
-            '<path d="M15 15L15 4" stroke="white" stroke-width="2.4" stroke-linecap="round" transform="rotate(' +
-            i * 30 +
-            ' 15 15)"/>',
-        ).join(""),
+          "data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNvZGV4PC90aXRsZT48cGF0aCBkPSJNMTkuNTAzIDBINC40OTZBNC40OTYgNC40OTYgMCAwMDAgNC40OTZ2MTUuMDA3QTQuNDk2IDQuNDk2IDAgMDA0LjQ5NiAyNGgxNS4wMDdBNC40OTYgNC40OTYgMCAwMDI0IDE5LjUwM1Y0LjQ5NkE0LjQ5NiA0LjQ5NiAwIDAwMTkuNTAzIDB6IiBmaWxsPSIjZmZmIj48L3BhdGg+PHBhdGggZD0iTTkuMDY0IDMuMzQ0YTQuNTc4IDQuNTc4IDAgMDEyLjI4NS0uMzEyYzEgLjExNSAxLjg5MS41NCAyLjY3MyAxLjI3NS4wMS4wMS4wMjQuMDE3LjAzNy4wMjFhLjA5LjA5IDAgMDAuMDQzIDAgNC41NSA0LjU1IDAgMDEzLjA0Ni4yNzVsLjA0Ny4wMjIuMTE2LjA1N2E0LjU4MSA0LjU4MSAwIDAxMi4xODggMi4zOTljLjIwOS41MS4zMTMgMS4wNDEuMzE1IDEuNTk1YTQuMjQgNC4yNCAwIDAxLS4xMzQgMS4yMjMuMTIzLjEyMyAwIDAwLjAzLjExNWMuNTk0LjYwNy45ODggMS4zMyAxLjE4MyAyLjE3LjI4OSAxLjQyNS0uMDA3IDIuNzEtLjg4NyAzLjg1NGwtLjEzNi4xNjZhNC41NDggNC41NDggMCAwMS0yLjIwMSAxLjM4OC4xMjMuMTIzIDAgMDAtLjA4MS4wNzZjLS4xOTEuNTUxLS4zODMgMS4wMjMtLjc0IDEuNDk0LS45IDEuMTg3LTIuMjIyIDEuODQ2LTMuNzExIDEuODM4LTEuMTg3LS4wMDYtMi4yMzktLjQ0LTMuMTU3LTEuMzAyYS4xMDcuMTA3IDAgMDAtLjEwNS0uMDI0Yy0uMzg4LjEyNS0uNzguMTQzLTEuMjA0LjEzOGE0LjQ0MSA0LjQ0MSAwIDAxLTEuOTQ1LS40NjYgNC41NDQgNC41NDQgMCAwMS0xLjYxLTEuMzM1Yy0uMTUyLS4yMDItLjMwMy0uMzkyLS40MTQtLjYxN2E1LjgxIDUuODEgMCAwMS0uMzctLjk2MSA0LjU4MiA0LjU4MiAwIDAxLS4wMTQtMi4yOTguMTI0LjEyNCAwIDAwLjAwNi0uMDU2LjA4NS4wODUgMCAwMC0uMDI3LS4wNDggNC40NjcgNC40NjcgMCAwMS0xLjAzNC0xLjY1MSAzLjg5NiAzLjg5NiAwIDAxLS4yNTEtMS4xOTIgNS4xODkgNS4xODkgMCAwMS4xNDEtMS42Yy4zMzctMS4xMTIuOTgyLTEuOTg1IDEuOTMzLTIuNjE4LjIxMi0uMTQxLjQxMy0uMjUxLjYwMS0uMzMuMjE1LS4wODkuNDMtLjE2NC42NDYtLjIyN2EuMDk4LjA5OCAwIDAwLjA2NS0uMDY2IDQuNTEgNC41MSAwIDAxLjgyOS0xLjYxNSA0LjUzNSA0LjUzNSAwIDAxMS44MzctMS4zODh6bTMuNDgyIDEwLjU2NWEuNjM3LjYzNyAwIDAwMCAxLjI3MmgzLjYzNmEuNjM3LjYzNyAwIDEwMC0xLjI3MmgtMy42MzZ6TTguNDYyIDkuMjNhLjYzNy42MzcgMCAwMC0xLjEwNi42MzFsMS4yNzIgMi4yMjQtMS4yNjYgMi4xMzZhLjYzNi42MzYgMCAxMDEuMDk1LjY0OWwxLjQ1NC0yLjQ1NWEuNjM2LjYzNiAwIDAwLjAwNS0uNjRMOC40NjIgOS4yM3oiIGZpbGw9InVybCgjbG9iZS1pY29ucy1jb2RleC1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWNvZGV4LV9SXzBfIiB4MT0iMTIiIHgyPSIxMiIgeTE9IjMiIHkyPSIyMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0IxQTdGRiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM3QTlERkYiPjwvc3RvcD48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOTQxRkYiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48L3N2Zz4=",
+        claude:
+          "data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNsYXVkZTwvdGl0bGU+PHBhdGggZD0iTTQuNzA5IDE1Ljk1NWw0LjcyLTIuNjQ3LjA4LS4yMy0uMDgtLjEyOEg5LjJsLS43OS0uMDQ4LTIuNjk4LS4wNzMtMi4zMzktLjA5Ny0yLjI2Ni0uMTIyLS41NzEtLjEyMUwwIDExLjc4NGwuMDU1LS4zNTIuNDgtLjMyMS42ODYuMDYgMS41Mi4xMDMgMi4yNzguMTU4IDEuNjUyLjA5NyAyLjQ0OS4yNTVoLjM4OWwuMDU1LS4xNTctLjEzNC0uMDk4LS4xMDMtLjA5Ny0yLjM1OC0xLjU5Ni0yLjU1Mi0xLjY4OC0xLjMzNi0uOTcyLS43MjQtLjQ5MS0uMzY0LS40NjItLjE1OC0xLjAwOC42NTYtLjcyMi44ODEuMDYuMjI1LjA2MS44OTMuNjg2IDEuOTA4IDEuNDc2IDIuNDkxIDEuODMzLjM2NS4zMDQuMTQ1LS4xMDMuMDE5LS4wNzMtLjE2NC0uMjc0LTEuMzU1LTIuNDQ2LTEuNDQ2LTIuNDktLjY0NC0xLjAzMi0uMTctLjYxOWEyLjk3IDIuOTcgMCAwMS0uMTA0LS43MjlMNi4yODMuMTM0IDYuNjk2IDBsLjk5Ni4xMzQuNDIuMzY0LjYyIDEuNDE0IDEuMDAyIDIuMjI5IDEuNTU1IDMuMDMuNDU2Ljg5OC4yNDMuODMyLjA5MS4yNTVoLjE1OFY5LjAxbC4xMjgtMS43MDYuMjM3LTIuMDk1LjIzLTIuNjk1LjA4LS43Ni4zNzYtLjkxLjc0Ny0uNDkyLjU4NC4yOC40OC42ODUtLjA2Ny40NDQtLjI4NiAxLjg1MS0uNTU5IDIuOTAzLS4zNjQgMS45NDJoLjIxMmwuMjQzLS4yNDIuOTg1LTEuMzA2IDEuNjUyLTIuMDY0LjczLS44Mi44NS0uOTA0LjU0Ny0uNDMxaDEuMDMzbC43NiAxLjEyOS0uMzQgMS4xNjYtMS4wNjQgMS4zNDctLjg4MSAxLjE0Mi0xLjI2NCAxLjctLjc5IDEuMzYuMDczLjExLjE4OC0uMDIgMi44NTYtLjYwNiAxLjU0My0uMjggMS44NDEtLjMxNS44MzMuMzg4LjA5MS4zOTUtLjMyOC44MDctMS45NjkuNDg2LTIuMzA5LjQ2Mi0zLjQzOS44MTMtLjA0Mi4wMy4wNDkuMDYxIDEuNTQ5LjE0Ni42NjIuMDM2aDEuNjIybDMuMDIuMjI1Ljc5LjUyMi40NzQuNjM4LS4wNzkuNDg1LTEuMjE1LjYyLTEuNjQtLjM4OS0zLjgyOS0uOTEtMS4zMTItLjMyOWgtLjE4MnYuMTFsMS4wOTMgMS4wNjggMi4wMDYgMS44MSAyLjUwOSAyLjMzLjEyNy41NzgtLjMyMi40NTUtLjM0LS4wNDktMi4yMDUtMS42NTctLjg1MS0uNzQ3LTEuOTI2LTEuNjJoLS4xMjh2LjE3bC40NDQuNjQ5IDIuMzQ1IDMuNTIxLjEyMiAxLjA4LS4xNy4zNTMtLjYwOC4yMTMtLjY2OC0uMTIyLTEuMzc0LTEuOTI1LTEuNDE1LTIuMTY3LTEuMTQzLTEuOTQzLS4xNC4wOC0uNjc0IDcuMjU0LS4zMTYuMzctLjcyOS4yOC0uNjA3LS40NjEtLjMyMi0uNzQ3LjMyMi0xLjQ3Ni4zODktMS45MjQuMzE1LTEuNTMuMjg2LTEuOS4xNy0uNjMyLS4wMTItLjA0Mi0uMTQuMDE4LTEuNDM0IDEuOTY3LTIuMTggMi45NDUtMS43MjYgMS44NDUtLjQxNC4xNjQtLjcxNy0uMzcuMDY3LS42NjIuNDAxLS41ODkgMi4zODgtMy4wMzYgMS40NC0xLjg4Mi45My0xLjA4Ni0uMDA2LS4xNThoLS4wNTVMNC4xMzIgMTguNTZsLTEuMTMuMTQ2LS40ODctLjQ1Ni4wNjEtLjc0Ni4yMzEtLjI0MyAxLjkwOC0xLjMxMi0uMDA2LjAwNnoiIGZpbGw9IiNEOTc3NTciIGZpbGwtcnVsZT0ibm9uemVybyI+PC9wYXRoPjwvc3ZnPg==",
         antigravity:
-          '<path d="M4 23Q9 22 12 10Q15 1 18 10Q21 22 26 23" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round"/>',
+          "data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkFudGlncmF2aXR5PC90aXRsZT48bWFzayBoZWlnaHQ9IjIzIiBpZD0ibG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0wLV9SXzBfIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB3aWR0aD0iMjQiIHg9IjAiIHk9IjEiPjxwYXRoIGQ9Ik0yMS43NTEgMjIuNjA3YzEuMzQgMS4wMDUgMy4zNS4zMzUgMS41MDgtMS41MDhDMTcuNzMgMTUuNzQgMTguOTA0IDEgMTIuMDM3IDEgNS4xNyAxIDYuMzQyIDE1Ljc0LjgxNSAyMS4xYy0yLjAxIDIuMDA5LjE2NyAyLjUxMSAxLjUwNyAxLjUwNiA1LjE5Mi0zLjUxNyA0Ljg1Ny05LjcxNCA5LjcxNS05LjcxNCA0Ljg1NyAwIDQuNTIyIDYuMTk3IDkuNzE0IDkuNzE1eiIgZmlsbD0iI2ZmZiI+PC9wYXRoPjwvbWFzaz48ZyBtYXNrPSJ1cmwoI2xvYmUtaWNvbnMtYW50aWdyYXZpdHktMC1fUl8wXykiPjxnIGZpbHRlcj0idXJsKCNsb2JlLWljb25zLWFudGlncmF2aXR5LTEtX1JfMF8pIj48cGF0aCBkPSJNLTEuMDE4LTMuOTkyYy0uNDA4IDMuNTkxIDIuNjg2IDYuODkgNi45MSA3LjM3IDQuMjI1LjQ4IDcuOTgtMi4wNDMgOC4zODctNS42MzMuNDA4LTMuNTktMi42ODYtNi44OS02LjkxLTcuMzctNC4yMjUtLjQ3OS03Ljk4IDIuMDQzLTguMzg3IDUuNjMzeiIgZmlsbD0iI0ZGRTQzMiI+PC9wYXRoPjwvZz48ZyBmaWx0ZXI9InVybCgjbG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0yLV9SXzBfKSI+PHBhdGggZD0iTTE1LjI2OSA3Ljc0N2MxLjA1OCA0LjU1NyA1LjY5MSA3LjM3NCAxMC4zNDggNi4yOTMgNC42NTctMS4wODIgNy41NzUtNS42NTMgNi41MTYtMTAuMjEtMS4wNTgtNC41NTYtNS42OTEtNy4zNzQtMTAuMzQ4LTYuMjkyLTQuNjU3IDEuMDgyLTcuNTc1IDUuNjUzLTYuNTE2IDEwLjIxeiIgZmlsbD0iI0ZDNDEzRCI+PC9wYXRoPjwvZz48ZyBmaWx0ZXI9InVybCgjbG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0zLV9SXzBfKSI+PHBhdGggZD0iTS0xMi40NDMgMTAuODA0YzEuMzM4IDQuNzAzIDcuMzYgNy4xMSAxMy40NTMgNS4zNzggNi4wOTItMS43MzMgOS45NDctNi45NSA4LjYxLTExLjY1MkM4LjI4Mi0uMTczIDIuMjYtMi41OC0zLjgzMy0uODQ4LTkuOTI1Ljg4NC0xMy43OCA2LjEtMTIuNDQzIDEwLjgwNHoiIGZpbGw9IiMwMEI5NUMiPjwvcGF0aD48L2c+PGcgZmlsdGVyPSJ1cmwoI2xvYmUtaWNvbnMtYW50aWdyYXZpdHktNC1fUl8wXykiPjxwYXRoIGQ9Ik0tMTIuNDQzIDEwLjgwNGMxLjMzOCA0LjcwMyA3LjM2IDcuMTEgMTMuNDUzIDUuMzc4IDYuMDkyLTEuNzMzIDkuOTQ3LTYuOTUgOC42MS0xMS42NTJDOC4yODItLjE3MyAyLjI2LTIuNTgtMy44MzMtLjg0OC05LjkyNS44ODQtMTMuNzggNi4xLTEyLjQ0MyAxMC44MDR6IiBmaWxsPSIjMDBCOTVDIj48L3BhdGg+PC9nPjxnIGZpbHRlcj0idXJsKCNsb2JlLWljb25zLWFudGlncmF2aXR5LTUtX1JfMF8pIj48cGF0aCBkPSJNLTcuNjA4IDE0LjcwM2MzLjM1MiAzLjQyNCA5LjEyNiAzLjIwOCAxMi44OTYtLjQ4MyAzLjc3LTMuNjkgNC4xMDgtOS40NTkuNzU2LTEyLjg4M0MyLjY5LTIuMDg3LTMuMDgzLTEuODcxLTYuODUzIDEuODJjLTMuNzcgMy42OS00LjEwOCA5LjQ1OC0uNzU1IDEyLjg4M3oiIGZpbGw9IiMwMEI5NUMiPjwvcGF0aD48L2c+PGcgZmlsdGVyPSJ1cmwoI2xvYmUtaWNvbnMtYW50aWdyYXZpdHktNi1fUl8wXykiPjxwYXRoIGQ9Ik05LjkzMiAyNy42MTdjMS4wNCA0LjQ4MiA1LjM4NCA3LjMwMyA5LjcgNi4zIDQuMzE2LTEuMDAyIDYuOTcxLTUuNDQ4IDUuOTMtOS45My0xLjA0LTQuNDgzLTUuMzg0LTcuMzA0LTkuNy02LjMwMS00LjMxNiAxLjAwMi02Ljk3MSA1LjQ0OC01LjkzIDkuOTN6IiBmaWxsPSIjMzE4NkZGIj48L3BhdGg+PC9nPjxnIGZpbHRlcj0idXJsKCNsb2JlLWljb25zLWFudGlncmF2aXR5LTctX1JfMF8pIj48cGF0aCBkPSJNMi41NzItOC4xODVDLjM5Mi0zLjMyOSAyLjc3OCAyLjQ3MiA3LjkgNC43NzFjNS4xMjIgMi4zIDExLjA0Mi4yMjcgMTMuMjIyLTQuNjMgMi4xOC00Ljg1NS0uMjA1LTEwLjY1Ni01LjMyNy0xMi45NTUtNS4xMjItMi4zLTExLjA0Mi0uMjI3LTEzLjIyMiA0LjYzeiIgZmlsbD0iI0ZCQkMwNCI+PC9wYXRoPjwvZz48ZyBmaWx0ZXI9InVybCgjbG9iZS1pY29ucy1hbnRpZ3Jhdml0eS04LV9SXzBfKSI+PHBhdGggZD0iTS0zLjI2NyAzOC42ODZjLTUuMjc3LTIuMDcyIDMuNzQyLTE5LjExNyA1Ljk4NC0yNC44MyAyLjI0My01LjcxMiA4LjM0LTguNjY0IDEzLjYxNi02LjU5MiA1LjI3OCAyLjA3MSAxMS41MzMgMTMuNDgyIDkuMjkgMTkuMTk1LTIuMjQyIDUuNzEzLTIzLjYxMyAxNC4yOTgtMjguODkgMTIuMjI3eiIgZmlsbD0iIzMxODZGRiI+PC9wYXRoPjwvZz48ZyBmaWx0ZXI9InVybCgjbG9iZS1pY29ucy1hbnRpZ3Jhdml0eS05LV9SXzBfKSI+PHBhdGggZD0iTTI4LjcxIDE3LjQ3MWMtMS40MTMgMS42NDktNS4xLjgwOC04LjIzNi0xLjg3OC0zLjEzNS0yLjY4Ny00LjUzMS02LjIwMS0zLjExOC03Ljg1IDEuNDEyLTEuNjQ5IDUuMS0uODA4IDguMjM1IDEuODc4czQuNTMyIDYuMiAzLjExOSA3Ljg1eiIgZmlsbD0iIzc0OUJGRiI+PC9wYXRoPjwvZz48ZyBmaWx0ZXI9InVybCgjbG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0xMC1fUl8wXykiPjxwYXRoIGQ9Ik0xOC4xNjMgOS4wNzdjNS44MSAzLjkzIDEyLjUwMiA0LjE5IDE0Ljk0Ni41NzcgMi40NDMtMy42MTItLjI4Ny05LjcyNy02LjA5OC0xMy42NTgtNS44MS0zLjkzMS0xMi41MDItNC4xOS0xNC45NDYtLjU3Ny0yLjQ0MyAzLjYxMi4yODcgOS43MjcgNi4wOTggMTMuNjU4eiIgZmlsbD0iI0ZDNDEzRCI+PC9wYXRoPjwvZz48ZyBmaWx0ZXI9InVybCgjbG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0xMS1fUl8wXykiPjxwYXRoIGQ9Ik0tLjkxNSAyLjY4NGMtMS40NCAzLjQ3My0uOTcgNi45NjcgMS4wNSA3LjgwNCAyLjAyLjgzNyA0LjgyNC0xLjMgNi4yNjQtNC43NzIgMS40NC0zLjQ3My45Ny02Ljk2Ny0xLjA1LTcuODA0LTIuMDItLjgzNy00LjgyNCAxLjMtNi4yNjQgNC43NzJ6IiBmaWxsPSIjRkZFRTQ4Ij48L3BhdGg+PC9nPjwvZz48ZGVmcz48ZmlsdGVyIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBoZWlnaHQ9IjE3LjU4NyIgaWQ9ImxvYmUtaWNvbnMtYW50aWdyYXZpdHktMS1fUl8wXyIgd2lkdGg9IjE5LjgzOCIgeD0iLTMuMjg4IiB5PSItMTEuOTE3Ij48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCI+PC9mZUZsb29kPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSI+PC9mZUJsZW5kPjxmZUdhdXNzaWFuQmx1ciByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfOTc3XzExNSIgc3RkRGV2aWF0aW9uPSIxLjExNyI+PC9mZUdhdXNzaWFuQmx1cj48L2ZpbHRlcj48ZmlsdGVyIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBoZWlnaHQ9IjM4LjU2NSIgaWQ9ImxvYmUtaWNvbnMtYW50aWdyYXZpdHktMi1fUl8wXyIgd2lkdGg9IjM4LjkiIHg9IjQuMjUxIiB5PSItMTMuNDkzIj48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCI+PC9mZUZsb29kPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSI+PC9mZUJsZW5kPjxmZUdhdXNzaWFuQmx1ciByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfOTc3XzExNSIgc3RkRGV2aWF0aW9uPSI1LjQiPjwvZmVHYXVzc2lhbkJsdXI+PC9maWx0ZXI+PGZpbHRlciBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaGVpZ2h0PSIzNi41MTciIGlkPSJsb2JlLWljb25zLWFudGlncmF2aXR5LTMtX1JfMF8iIHdpZHRoPSI0MC45NTUiIHg9Ii0yMS44ODkiIHk9Ii0xMC41OTIiPjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ij48L2ZlRmxvb2Q+PGZlQmxlbmQgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIj48L2ZlQmxlbmQ+PGZlR2F1c3NpYW5CbHVyIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl85NzdfMTE1IiBzdGREZXZpYXRpb249IjQuNTkxIj48L2ZlR2F1c3NpYW5CbHVyPjwvZmlsdGVyPjxmaWx0ZXIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGhlaWdodD0iMzYuNTE3IiBpZD0ibG9iZS1pY29ucy1hbnRpZ3Jhdml0eS00LV9SXzBfIiB3aWR0aD0iNDAuOTU1IiB4PSItMjEuODg5IiB5PSItMTAuNTkyIj48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCI+PC9mZUZsb29kPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSI+PC9mZUJsZW5kPjxmZUdhdXNzaWFuQmx1ciByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfOTc3XzExNSIgc3RkRGV2aWF0aW9uPSI0LjU5MSI+PC9mZUdhdXNzaWFuQmx1cj48L2ZpbHRlcj48ZmlsdGVyIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBoZWlnaHQ9IjM2LjU5NSIgaWQ9ImxvYmUtaWNvbnMtYW50aWdyYXZpdHktNS1fUl8wXyIgd2lkdGg9IjM2LjYzMiIgeD0iLTE5LjA5OSIgeT0iLTEwLjI3OCI+PGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiPjwvZmVGbG9vZD48ZmVCbGVuZCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiPjwvZmVCbGVuZD48ZmVHYXVzc2lhbkJsdXIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzk3N18xMTUiIHN0ZERldmlhdGlvbj0iNC41OTEiPjwvZmVHYXVzc2lhbkJsdXI+PC9maWx0ZXI+PGZpbHRlciBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaGVpZ2h0PSIzNC4wODciIGlkPSJsb2JlLWljb25zLWFudGlncmF2aXR5LTYtX1JfMF8iIHdpZHRoPSIzMy41MzMiIHg9Ii45ODEiIHk9IjguNzU4Ij48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCI+PC9mZUZsb29kPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSI+PC9mZUJsZW5kPjxmZUdhdXNzaWFuQmx1ciByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfOTc3XzExNSIgc3RkRGV2aWF0aW9uPSI0LjM2MyI+PC9mZUdhdXNzaWFuQmx1cj48L2ZpbHRlcj48ZmlsdGVyIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBoZWlnaHQ9IjM1LjI3NiIgaWQ9ImxvYmUtaWNvbnMtYW50aWdyYXZpdHktNy1fUl8wXyIgd2lkdGg9IjM1Ljk3OCIgeD0iLTYuMTQzIiB5PSItMjEuNjU5Ij48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCI+PC9mZUZsb29kPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSI+PC9mZUJsZW5kPjxmZUdhdXNzaWFuQmx1ciByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfOTc3XzExNSIgc3RkRGV2aWF0aW9uPSIzLjk1NCI+PC9mZUdhdXNzaWFuQmx1cj48L2ZpbHRlcj48ZmlsdGVyIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBoZWlnaHQ9IjQ2LjUyMyIgaWQ9ImxvYmUtaWNvbnMtYW50aWdyYXZpdHktOC1fUl8wXyIgd2lkdGg9IjQ1LjExNCIgeD0iLTExLjk2IiB5PSItLjQ2Ij48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCI+PC9mZUZsb29kPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSI+PC9mZUJsZW5kPjxmZUdhdXNzaWFuQmx1ciByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfOTc3XzExNSIgc3RkRGV2aWF0aW9uPSIzLjUzMSI+PC9mZUdhdXNzaWFuQmx1cj48L2ZpbHRlcj48ZmlsdGVyIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBoZWlnaHQ9IjI0LjA1NCIgaWQ9ImxvYmUtaWNvbnMtYW50aWdyYXZpdHktOS1fUl8wXyIgd2lkdGg9IjI1LjA5NCIgeD0iMTAuNDg1IiB5PSIuNTgiPjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ij48L2ZlRmxvb2Q+PGZlQmxlbmQgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIj48L2ZlQmxlbmQ+PGZlR2F1c3NpYW5CbHVyIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl85NzdfMTE1IiBzdGREZXZpYXRpb249IjMuMTU5Ij48L2ZlR2F1c3NpYW5CbHVyPjwvZmlsdGVyPjxmaWx0ZXIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGhlaWdodD0iMzAuMDA3IiBpZD0ibG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0xMC1fUl8wXyIgd2lkdGg9IjMzLjUwOCIgeD0iNS44MzMiIHk9Ii0xMi40NjciPjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ij48L2ZlRmxvb2Q+PGZlQmxlbmQgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIj48L2ZlQmxlbmQ+PGZlR2F1c3NpYW5CbHVyIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl85NzdfMTE1IiBzdGREZXZpYXRpb249IjIuNjY5Ij48L2ZlR2F1c3NpYW5CbHVyPjwvZmlsdGVyPjxmaWx0ZXIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGhlaWdodD0iMjYuMTUxIiBpZD0ibG9iZS1pY29ucy1hbnRpZ3Jhdml0eS0xMS1fUl8wXyIgd2lkdGg9IjIyLjE5NCIgeD0iLTguMzU1IiB5PSItOC44NzYiPjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ij48L2ZlRmxvb2Q+PGZlQmxlbmQgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIj48L2ZlQmxlbmQ+PGZlR2F1c3NpYW5CbHVyIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl85NzdfMTE1IiBzdGREZXZpYXRpb249IjMuMzAzIj48L2ZlR2F1c3NpYW5CbHVyPjwvZmlsdGVyPjwvZGVmcz48L3N2Zz4=",
       };
+      function icon(k) {
+        return (
+          '<span class="icon"><img src="' +
+          logos[k] +
+          '" width="27" height="27" alt="' +
+          names[k] +
+          '"></span>'
+        );
+      }
       const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
       const money = (x) =>
         x == null
@@ -611,7 +2508,10 @@
           usd: fixed + ((cost ?? 0) * paid * volume * pct) / 100,
           unknown: paid > 0 && cost == null && pct > 0,
           over:
-            !!cap(p) && p.type !== "api" && cost != null && cost * volume * (1 - paid) > (cap(p) * 52) / 12,
+            !!cap(p) &&
+            p.type !== "api" &&
+            cost != null &&
+            cost * volume * (1 - paid) > (cap(p) * 52) / 12,
         };
       }
       function input(k, f, label, v, placeholder = "", max = 1e9, min = 0) {
@@ -673,7 +2573,13 @@
         const options = D.presets[k]
           .map(
             (x) =>
-              '<option value="' + x[0] + '" ' + (a === x ? "selected" : "") + ">" + esc(x[1]) + "</option>",
+              '<option value="' +
+              x[0] +
+              '" ' +
+              (a === x ? "selected" : "") +
+              ">" +
+              esc(x[1]) +
+              "</option>",
           )
           .join("");
         const plan =
@@ -715,11 +2621,9 @@
         return (
           '<article id="' +
           k +
-          '"><div class="split top"><div class="row"><div class="icon" style="background:' +
-          { codex: "#163c39", claude: "#d46b45", antigravity: "#456ed8" }[k] +
-          '"><svg width="29" height="29" viewBox="0 0 30 30">' +
-          icons[k] +
-          "</svg></div><h2>" +
+          '"><div class="split top"><div class="row">' +
+          icon(k) +
+          "<h2>" +
           names[k] +
           '</h2></div><div class="seg" role="group" aria-label="' +
           names[k] +
@@ -728,7 +2632,8 @@
           '</div></div><div class="fields">' +
           fields +
           (p.type === "mixed"
-            ? input(k, "api_share_pct", "% of usage billed via API", p.api_share_pct ?? 50, "", 100) + rate
+            ? input(k, "api_share_pct", "% of usage billed via API", p.api_share_pct ?? 50, "", 100) +
+              rate
             : "") +
           '</div><div class="info"><span id="detail-' +
           k +
@@ -770,24 +2675,373 @@
           over: parts.some((x) => x.over),
         };
       }
-      function update() {
-        const b = total(saved),
-          d = total(draft),
-          ceiling = Math.max(b.usd, d.usd, 1);
-        const bar = (x) =>
-          '<div class="bar">' +
-          x.parts
-            .map((v, i) =>
-              v.usd
-                ? '<i style="width:' + (100 * v.usd) / ceiling + "%;background:" + colors[ids[i]] + '"></i>'
-                : "",
+      const prefs = { chart: "grouped", ...D.preferences };
+      const chartChoices = {
+        grouped: "Grouped bars",
+        line: "Line chart",
+        stacked: "Stacked bars",
+        table: "Table",
+      };
+      const chartText = (key, v) =>
+        v == null
+          ? "—"
+          : key === "usd"
+            ? "$" + Number(v.toPrecision(4)).toLocaleString("en-US", { maximumFractionDigits: 8 })
+            : key === "seconds"
+              ? Number(v.toFixed(1)) + "s"
+              : v.toLocaleString("en-US");
+      function drawSeries(host, points, providers, key, action) {
+        const type = prefs.chart;
+        const target = $(host);
+        const fmt = (v) => chartText(key, v);
+        const total = (p) =>
+          p.values.some(Number.isFinite) ? p.values.reduce((a, b) => a + (b || 0), 0) : null;
+        const tip = (p) =>
+          [
+            p.full || p.label,
+            ...providers.map((k, i) => names[k] + " · " + fmt(p.values[i])),
+            "Total · " + fmt(total(p)) + (p.partial ? " (partial)" : ""),
+          ].join("\n");
+        const control = (p, i, body) =>
+          '<button type="button" data-point="' +
+          i +
+          '" ' +
+          (host === "stages" ? 'data-stage="' + esc(p.stage) + '" ' : "") +
+          'aria-label="' +
+          esc(tip(p)) +
+          '" title="' +
+          esc(tip(p)) +
+          '">' +
+          body +
+          "</button>";
+        target.onclick = action
+          ? (e) => {
+              const b = e.target.closest("[data-point]");
+              if (b) action(+b.dataset.point);
+            }
+          : null;
+        if (!points.length) {
+          target.innerHTML = "<p>No activity for this selection.</p>";
+          return;
+        }
+        const partial = points.some((p) => p.partial);
+        const footer =
+          '<div class="series-key">' +
+          providers
+            .map(
+              (k) =>
+                '<span><i class="dot" style="background:' + colors[k] + '"></i>' + names[k] + "</span>",
             )
             .join("") +
+          (partial ? "<span>* Partial coverage</span>" : "") +
           "</div>";
+        if (type === "table") {
+          target.innerHTML =
+            '<div class="series-scroll"><table class="exact"><thead><tr><th>' +
+            (host === "stages" ? "Stage" : host === "summaryPlot" ? "Plan" : "Period") +
+            "</th>" +
+            providers.map((k) => "<th>" + names[k] + "</th>").join("") +
+            "<th>Total</th></tr></thead><tbody>" +
+            points
+              .map(
+                (p, i) =>
+                  "<tr><td>" +
+                  (action ? control(p, i, esc(p.full || p.label)) : esc(p.label)) +
+                  "</td>" +
+                  p.values.map((v) => "<td>" + fmt(v) + "</td>").join("") +
+                  "<td>" +
+                  fmt(total(p)) +
+                  (p.partial ? " *" : "") +
+                  "</td></tr>",
+              )
+              .join("") +
+            "</tbody></table></div>" +
+            (partial ? "<small>* Partial coverage</small>" : "");
+          return;
+        }
+        const stacked = type === "stacked",
+          lines = type === "line";
+        const peak = points.reduce((a, p) => Math.max(a, ...(stacked ? [total(p)] : p.values)), 0);
+        if (!points.some((p) => p.values.some(Number.isFinite))) {
+          target.innerHTML = "<p>No measured values in this selection.</p>";
+          return;
+        }
+        const scale = peak || 1;
+        const n = points.length,
+          x = (i) => (100 * (i + 0.5)) / n,
+          y = (v) => (100 * v) / scale;
+        let marks = "";
+        if (lines) {
+          providers.forEach((k, j) => {
+            let path = "",
+              prev = -2;
+            points.forEach((p, i) => {
+              const v = p.values[j];
+              if (v == null) return;
+              const same = p.values.slice(j + 1).filter((t) => t === v).length;
+              const size = 7 + same * 5;
+              if (prev === i - 1 && !p.gap) {
+                const prior = points[prev].values;
+                const ties = prior
+                  .slice(0, j)
+                  .filter((u, l) => u === prior[j] && p.values[l] === v).length;
+                path +=
+                  '<path d="M' +
+                  x(prev) +
+                  " " +
+                  (100 - y(prior[j])) +
+                  " L" +
+                  x(i) +
+                  " " +
+                  (100 - y(v)) +
+                  '" stroke="' +
+                  colors[k] +
+                  '" stroke-width="' +
+                  (2.4 + ties * 4) +
+                  '" vector-effect="non-scaling-stroke" fill="none"/>';
+              }
+              prev = i;
+              marks +=
+                '<i class="point" style="bottom:' +
+                y(v) +
+                "%;left:" +
+                x(i) +
+                "%;width:" +
+                size +
+                "px;height:" +
+                size +
+                "px;background:" +
+                colors[k] +
+                '"></i>';
+            });
+            marks =
+              '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+              path +
+              "</svg>" +
+              marks;
+          });
+        }
+        const minWidth =
+          n * (host === "summaryPlot" ? 75 : points.some((p) => p.label.length > 7) ? 91 : 60);
+        const cols = points
+          .map((p, i) => {
+            const bars = lines
+              ? ""
+              : p.values
+                  .map((v, j) =>
+                    v == null
+                      ? stacked
+                        ? ""
+                        : '<i class="missing"></i>'
+                      : '<i style="height:' +
+                        y(v) +
+                        "%;background:" +
+                        colors[providers[j]] +
+                        ";min-height:" +
+                        (v > 0 ? 1 : 0) +
+                        'px"></i>',
+                  )
+                  .join("");
+            const body =
+              '<span class="series-bars ' +
+              type +
+              '">' +
+              bars +
+              '</span><span class="series-label">' +
+              esc(p.label) +
+              (p.partial ? " *" : "") +
+              "</span>";
+            return action ? control(p, i, body) : '<div title="' + esc(tip(p)) + '">' + body + "</div>";
+          })
+          .join("");
+        const ticks = [0, 0.5, 1]
+          .filter((v) => !(key === "tasks" && v === 0.5 && scale % 2))
+          .map(
+            (v) =>
+              '<span style="bottom:' +
+              100 * v +
+              '%">' +
+              (key === "tokens"
+                ? Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(
+                    v * scale,
+                  )
+                : fmt(v * scale)) +
+              "</span>",
+          )
+          .join("");
+        target.innerHTML =
+          '<div class="series-scroll"><div class="series" style="min-width:' +
+          minWidth +
+          'px"><div class="ticks">' +
+          ticks +
+          '</div><div class="drawing">' +
+          marks +
+          cols +
+          "</div></div></div>" +
+          footer;
+      }
+      function chartMenus() {
+        for (const menu of document.querySelectorAll(".chart-choice")) {
+          menu.innerHTML = Object.entries(chartChoices)
+            .map(([key, name]) => '<option value="' + key + '">' + name + "</option>")
+            .join("");
+          menu.value = prefs.chart;
+          menu.onchange = () => {
+            changePref("chart", menu.value);
+            document.querySelectorAll(".chart-choice").forEach((m) => (m.value = prefs.chart));
+            hbRender();
+            overview();
+            update();
+          };
+        }
+      }
+
+      function insights(rows, metric) {
+        const list = [];
+        const add = (headline, body, evidence) => list.push({ headline, body, evidence });
+        const success = (r) => ["received", "returned"].includes(r.state);
+        const failed = rows.filter((r) => !success(r));
+        if (failed.length) {
+          const namesList = [...new Set(failed.map((r) => r.project))].slice(0, 3).join(", ");
+          add(
+            failed.length + " task" + (failed.length === 1 ? " needs" : "s need") + " attention",
+            namesList + " · Check the recorded status and any partial output before retrying.",
+            failed,
+          );
+        }
+        const unpriced = rows.filter((r) => r.usd == null);
+        if (unpriced.length) {
+          const priced = rows.length - unpriced.length;
+          const missing = unpriced.filter((r) => r.tokens == null).length;
+          add(
+            priced
+              ? "Pricing covers " + Math.round((100 * priced) / rows.length) + "% of tasks"
+              : "No priced tasks",
+            priced +
+              " of " +
+              rows.length +
+              " tasks have API estimates. " +
+              (missing ? missing + " lack token counts. " : "") +
+              "Check the missing receipts before comparing costs.",
+            unpriced,
+          );
+        }
+        const eligible = rows.filter((r) => metric === "tasks" || Number.isFinite(r[metric]));
+        const projects = new Map();
+        for (const r of eligible) {
+          if (!projects.has(r.project)) projects.set(r.project, []);
+          projects.get(r.project).push(r);
+        }
+        const ranked = [...projects].sort((a, b) => hbValue(b[1], metric) - hbValue(a[1], metric));
+        const value = hbValue(eligible, metric);
+        if (ranked.length > 1 && value > 0) {
+          const [project, g] = ranked[0],
+            amount = hbValue(g, metric);
+          if (amount > hbValue(ranked[1][1], metric))
+            add(
+              project +
+                " has the most " +
+                (metric === "tasks"
+                  ? "tasks"
+                  : metric === "usd"
+                    ? "estimated API spend"
+                    : "measured " + hbLabels[metric].toLowerCase()),
+              hbFormat(metric, amount) +
+                " · " +
+                Math.round((amount / value) * 100) +
+                "% of " +
+                (metric === "tasks" ? "tasks" : "measured " + hbLabels[metric].toLowerCase()) +
+                ". Inspect its stages to see where the work went.",
+              g,
+            );
+        }
+        const comparable = rows.filter((r) => success(r) && r.seconds > 0 && r.stage !== "work");
+        const stagesByTime = [...new Set(comparable.map((r) => r.stage))]
+          .map((s) => comparable.filter((r) => r.stage === s))
+          .sort((a, b) => hbValue(b, "seconds") - hbValue(a, "seconds"));
+        if (stagesByTime.length > 1 && comparable.length >= 6) {
+          const g = stagesByTime[0],
+            share = hbValue(g, "seconds") / hbValue(comparable, "seconds");
+          if (share >= 0.4)
+            add(
+              title(g[0].stage) + " used " + Math.round(share * 100) + "% of jury worker time",
+              hbTotal(g, "seconds") +
+                " across " +
+                g.length +
+                " returned tasks. Check for repeated setup or overlapping assignments before shortening this stage.",
+              g,
+            );
+        }
+        const timed = rows
+          .filter((r) => success(r) && r.seconds > 0)
+          .sort((a, b) => a.seconds - b.seconds);
+        if (timed.length >= 4) {
+          const last = timed.at(-1),
+            middle =
+              (timed[Math.floor((timed.length - 1) / 2)].seconds +
+                timed[Math.floor(timed.length / 2)].seconds) /
+              2;
+          if (last.seconds >= 2 * middle)
+            add(
+              "Longest task took " + (last.seconds / middle).toFixed(1) + "× the median",
+              last.project +
+                " · " +
+                names[last.provider] +
+                " · " +
+                last.stage +
+                " took " +
+                hbFormat("seconds", last.seconds) +
+                " versus " +
+                hbFormat("seconds", middle) +
+                " across returned tasks. Check task scope before judging speed.",
+              [last],
+            );
+        }
+        if (!list.length)
+          add(
+            rows.length ? "No clear outliers" : "No tasks in view",
+            rows.length
+              ? "Try a wider date range to compare more projects or stages."
+              : "Clear filters or include a longer time period.",
+            [],
+          );
+        const root = $("insight-list");
+        root.innerHTML = list
+          .map(
+            ({ headline, body, evidence }, i) =>
+              "<details><summary>" +
+              esc(headline) +
+              "</summary><p>" +
+              esc(body) +
+              "</p>" +
+              (evidence.length
+                ? '<button class="flat" data-evidence="' +
+                  i +
+                  '">Inspect ' +
+                  evidence.length +
+                  " task" +
+                  (evidence.length === 1 ? "" : "s") +
+                  " ↗</button>"
+                : "") +
+              "</details>",
+          )
+          .join("");
+        root.onclick = (e) => {
+          const b = e.target.closest("[data-evidence]");
+          if (b) hbOpen(list[b.dataset.evidence].evidence);
+        };
+      }
+
+      function update() {
+        const b = total(saved),
+          d = total(draft);
         const delta = d.usd - b.usd,
           partial = d.unknown || b.unknown;
-        const label = (x) => (x.unknown && !x.usd ? "Unknown" : money(x.usd) + (x.unknown ? " + ?" : ""));
-        const missing = ids.filter((k, i) => d.parts[i].unknown || b.parts[i].unknown).map((k) => names[k]);
+        const label = (x) =>
+          x.unknown && !x.usd ? "Unknown" : money(x.usd) + (x.unknown ? " + ?" : "");
+        const missing = ids
+          .filter((k, i) => d.parts[i].unknown || b.parts[i].unknown)
+          .map((k) => names[k]);
         $("summary").innerHTML =
           '<div class="kicker">SCENARIO · USD</div><div class="big">' +
           label(d) +
@@ -799,9 +3053,8 @@
               : money(Math.abs(delta)) + (delta > 0 ? " more" : " less") + " than saved") +
           '</small><div class="rule"></div>' +
           line("Saved setup", label(b)) +
-          bar(b) +
           line("Scenario", label(d)) +
-          bar(d) +
+          '<div id="summaryPlot"></div>' +
           ids
             .map((k, i) =>
               line(
@@ -818,6 +3071,16 @@
           (d.over || b.over
             ? '<p class="hint">Workload exceeds an estimated allowance. Extra charges or throttling are excluded.</p>'
             : "");
+        drawSeries(
+          "summaryPlot",
+          [b, d].map((x, i) => ({
+            label: i ? "Scenario" : "Saved",
+            values: x.parts.map((v) => (v.unknown ? null : v.usd)),
+            partial: x.unknown,
+          })),
+          ids,
+          "usd",
+        );
         let count = 0,
           all = 0,
           known = 0,
@@ -858,8 +3121,11 @@
             ? count + " of " + all + " assignments priced from receipts."
             : "No run attached. Enter API values using Adjust rates.");
         $("equiv").innerHTML =
-          line("API value per run", n ? money(known) + (n < 3 ? " + ?" : "") : "Unknown") +
-          line("List value / month", n ? money(known * volume) + (n < 3 ? " + ?" : "") : "Unknown") +
+          line("API value per run", n ? money(known) + (n < ids.length ? " + ?" : "") : "Unknown") +
+          line(
+            "List value / month",
+            n ? money(known * volume) + (n < ids.length ? " + ?" : "") : "Unknown",
+          ) +
           '<p class="hint">Estimated at list rates before discounts. Plan fees exclude overages and taxes.</p><details class="hint"><summary>Per-run values</summary>' +
           ids
             .map((k) =>
@@ -873,7 +3139,8 @@
           "</details>";
         $("save").disabled =
           !!document.querySelector("input:invalid") ||
-          (JSON.stringify(draft) === JSON.stringify(saved) && Object.keys(D.saved).length === 3);
+          (JSON.stringify(draft) === JSON.stringify(saved) &&
+            Object.keys(D.saved).length === ids.length);
       }
 
       function validate(obj) {
@@ -970,7 +3237,8 @@
         display();
       };
       function download() {
-        if (document.querySelector("input:invalid")) return note("Correct the highlighted amounts first.");
+        if (document.querySelector("input:invalid"))
+          return note("Correct the highlighted amounts first.");
         validate(draft);
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
@@ -981,7 +3249,7 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       }
       $("export").onclick = download;
-      $("mode").textContent = D.token ? "Local editor" : "Portable copy";
+      $("mode").textContent = D.token ? "Local workspace" : "Snapshot";
       $("save").textContent = D.token ? "Save setup" : "Download billing.json";
       $("save").onclick = () => {
         if (!D.token) return download();
@@ -990,7 +3258,9 @@
           .map((k) =>
             line(
               names[k],
-              esc(draft[k].type === "api" ? "API" : draft[k].plan || "Plan") + " · " + types[draft[k].type],
+              esc(draft[k].type === "api" ? "API" : draft[k].plan || "Plan") +
+                " · " +
+                types[draft[k].type],
             ),
           )
           .join("");
@@ -1007,18 +3277,31 @@
             body: JSON.stringify({ before: D.saved, after: draft }),
           });
           if (!res.ok) throw Error();
+          for (const k of ids) {
+            if (JSON.stringify(D.saved[k]) !== JSON.stringify(draft[k])) {
+              D.windows = Object.fromEntries(
+                Object.entries(D.windows || {}).filter(([s, r]) => r.source !== k),
+              );
+            }
+          }
           saved = copy(draft);
           D.saved = copy(saved);
-          note("Saved to your local billing profile.");
+          note("Saved. Refresh usage for updated plan readings.");
           update();
         } catch {
-          note("Could not save. Check the file and restart the editor. Your draft can still be exported.");
+          note(
+            "Could not save. Check the file and restart the editor. Your draft can still be exported.",
+          );
         } finally {
           $("yes").disabled = false;
           $("confirm").close();
         }
       };
-      $("import").onclick = () => $("file").click();
+      $("import").onclick = () => {
+        $("selection").close();
+        show("compare");
+        $("file").click();
+      };
       $("file").onchange = async (e) => {
         try {
           const file = e.target.files[0];
@@ -1092,6 +3375,1265 @@
         ". Mixed mode adds the API share of the workload to the monthly fee. The rate percentage scales API spending only. For example, 80% models a 20% discount. No invoice, taxes or extra usage fees are inferred.</p>" +
         "<p>Use the local editor to save changes directly. A portable copy downloads billing.json for use with the skill. Reopen with --refresh for updated data.</p>";
       display();
+      const tint = colors;
+      const turns = (D.turns || []).filter((r) => ids.includes(r.provider)),
+        stages = [...new Set(turns.map((r) => r.stage))];
+      const title = (s) => s[0].toUpperCase() + s.slice(1),
+        num = (n) => n.toLocaleString("en-US");
+      const tabs = [...document.querySelectorAll("[role=tab]")];
+      function show(id) {
+        tabs.forEach((t) => {
+          let key = t.getAttribute("aria-controls"),
+            active = key === id;
+          t.setAttribute("aria-selected", active);
+          t.tabIndex = active ? 0 : -1;
+          $(key).hidden = !active;
+        });
+        if (id === "hub") hbRender();
+        if (id === "trends") trends();
+        if (id === "usage") quotas();
+        if (id === "run") reportRun();
+      }
+      tabs.forEach((t, i) => {
+        t.onclick = () => show(t.getAttribute("aria-controls"));
+        t.onkeydown = (e) => {
+          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            let next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+            next.click();
+            next.focus();
+          }
+        };
+      });
+      const docs = {
+        codex: "https://chatgpt.com/codex/settings/usage",
+        claude: "https://claude.ai/settings/usage",
+        antigravity: "https://antigravity.google/docs/cli/commands/usage/",
+      };
+      const readers = {
+        codex: "Codex · account/rateLimits/read",
+        claude: "Claude Code · /usage",
+        antigravity: "Antigravity · agy usage --json",
+      };
+      const time = (v) =>
+        new Date(v).toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        });
+      function trends() {
+        const horizon = +$("range").value;
+        const rows = ids
+          .flatMap((k) => {
+            const row = getRow(k);
+            return Object.entries(row?.windows || {}).map(([n, w]) => {
+              const samples = (row.history?.[n] || []).filter(
+                (p) => Date.parse(row.at) - Date.parse(p[0]) <= horizon * 3600000,
+              );
+              const hours = samples.length
+                ? (Date.parse(row.at) - Date.parse(samples[0][0])) / 3600000
+                : 0;
+              const drop = hours ? w.used_pct - samples[0][1] : null;
+              const rate = hours >= 1 / 12 ? drop / hours : null;
+              return { k, n, w, samples, hours, drop, rate };
+            });
+          })
+          .filter((r) => !$("period").value || pretty(r.n).toLowerCase().includes($("period").value));
+        const max = Math.max(0.001, ...rows.map((r) => r.rate || 0));
+        const fmt = (v) => (v > 0 && v < 0.01 ? "<0.01" : String(+v.toFixed(2)));
+        const chart = (burn) =>
+          rows
+            .map(({ k, n, w, rate, hours, drop, samples }) => {
+              const v = burn ? rate : percent(w);
+              const hint = burn
+                ? rate == null
+                  ? "Needs two comparable readings at least five minutes apart"
+                  : fmt(drop) +
+                    " points used over " +
+                    Math.round(hours * 60) +
+                    " min · " +
+                    samples.length +
+                    " readings"
+                : resetTime(w.reset);
+              return (
+                '<button class="stat" data-k="' +
+                k +
+                '" title="' +
+                esc(hint) +
+                '"><span>' +
+                dot(k) +
+                " · " +
+                esc(pretty(n)) +
+                "</span><b>" +
+                (v == null ? "—" : esc(fmt(v)) + (burn ? " pt/h" : "%")) +
+                "</b>" +
+                track(v == null ? 0 : burn ? (100 * v) / max : v, colors[k]) +
+                "</button>"
+              );
+            })
+            .join("") || "<p>No matching readings.</p>";
+        $("balances").innerHTML = chart(false);
+        $("speed").innerHTML = chart(true);
+        $("intervals").innerHTML =
+          rows
+            .map(({ k, n, samples, hours, drop }) => {
+              if (!hours) return "";
+              const points = samples.map(([at, used]) => [
+                (Date.parse(at) - Date.parse(samples[0][0])) / 36000 / hours,
+                used,
+              ]);
+              return (
+                "<details><summary>" +
+                dot(k) +
+                " · " +
+                esc(pretty(n)) +
+                " · " +
+                esc(fmt(drop)) +
+                " pt used in " +
+                Math.round(hours * 60) +
+                ' min</summary><svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="84" aria-label="Remaining balance from 100% to 0%"><polyline vector-effect="non-scaling-stroke" fill="none" stroke="' +
+                colors[k] +
+                '" stroke-width="2" points="' +
+                esc(points.join(" ")) +
+                '"/></svg>' +
+                samples
+                  .map(
+                    ([at, used]) =>
+                      '<div class="split"><small>' +
+                      esc(time(at)) +
+                      "</small><b>" +
+                      percent({ used_pct: used }) +
+                      "%</b></div>",
+                  )
+                  .join("") +
+                "</details>"
+              );
+            })
+            .join("") || "<p>Refresh usage to build a history.</p>";
+      }
+      $("period").onchange = $("range").onchange = trends;
+      $("trends").onclick = (e) => {
+        const b = e.target.closest("[data-k]");
+        if (b) inspectMeter(b.dataset.k);
+      };
+      function resetTime(v) {
+        if (!v) return "Reset not published";
+        if (typeof v === "string" && !/^\d{4}-\d\d-\d\dT/.test(v)) return "Resets " + esc(v);
+        return "Resets " + esc(time(typeof v === "number" ? v * 1000 : v));
+      }
+      const percent = (w) => Math.round((100 - w.used_pct) * 100) / 100;
+      const pretty = (s) =>
+        ({
+          weekly: "Weekly",
+          five_hour: "5-hour",
+          "Current session": "5-hour session",
+          "Current week (all models)": "Weekly · all models",
+          "Current week (Fable)": "Weekly · Fable",
+          "Gemini Models Five Hour": "Gemini · 5-hour",
+          "Gemini Models Weekly": "Gemini · weekly",
+          "Claude and GPT models Weekly": "Claude & GPT · weekly",
+          "Claude and GPT models Five Hour": "Claude & GPT · 5-hour",
+        })[s] || s;
+      function track(value, color) {
+        return (
+          '<div class="track"><div class="fill" style="width:' +
+          value +
+          "%;background:" +
+          color +
+          '"></div></div>'
+        );
+      }
+      const getRow = (k) => Object.values(D.windows || {}).find((r) => r.source === k);
+      const source = (k, w) => w.source || (getRow(k)?.reader === "codexbar" ? "CodexBar" : readers[k]);
+      const label = (k) =>
+        D.saved[k]?.type === "api"
+          ? "API profile"
+          : D.saved[k]?.plan || getRow(k)?.tier?.replaceAll("_", " ") || "Plan unconfirmed";
+      function reading(k, name, w) {
+        const pct = percent(w),
+          reset = resetTime(w.reset),
+          src = source(k, w);
+        const hint =
+          esc(src) +
+          " · " +
+          (100 - pct).toFixed(2).replace(/\.00$/, "") +
+          "% used · " +
+          esc(time(w.at || getRow(k).at));
+        return (
+          '<button class="dial" data-inspect="' +
+          k +
+          '" aria-label="' +
+          esc(pretty(name)) +
+          " " +
+          pct +
+          "% remaining. " +
+          reset +
+          '"><span class="ring"><svg aria-hidden="true" viewBox="0 0 112 112"><circle cx="56" cy="56" r="48" stroke-width="10" fill="none" stroke="#e9edf3"/><circle cx="56" cy="56" r="48" stroke-width="10" fill="none" stroke="' +
+          colors[k] +
+          '" pathLength="100" stroke-dasharray="' +
+          pct +
+          ' 100" stroke-linecap="' +
+          (pct ? "round" : "butt") +
+          '"/></svg><strong>' +
+          pct +
+          "%</strong></span><span><b>" +
+          esc(pretty(name)) +
+          "</b><small>" +
+          reset +
+          '</small></span><span class="tip" role="tooltip">' +
+          hint +
+          "</span></button>"
+        );
+      }
+
+      function inventory(k) {
+        const r = getRow(k);
+        if (r?.bank) return r.bank;
+        const b = r?.bank_observation;
+        if (b && (!b.expires || b.expires * 1000 > Date.now())) return b;
+      }
+      function resetPanel(k) {
+        const r = getRow(k),
+          bank = inventory(k),
+          events = r?.events || [];
+        const known = k === "codex" || k === "claude" || bank;
+        const options = Object.keys(r?.history || {})
+          .map((n) => '<option value="' + esc(n) + '">' + esc(pretty(n)) + "</option>")
+          .join("");
+        const history = events.length
+          ? '<details class="families"><summary>Recent changes · ' +
+            events.length +
+            "</summary>" +
+            events
+              .map(
+                (e) =>
+                  "<p>" +
+                  esc(e.reason) +
+                  (e.window ? " · " + esc(pretty(e.window)) : "") +
+                  "<br><small>" +
+                  esc(time(e.at)) +
+                  "</small></p>",
+              )
+              .join("") +
+            "</details>"
+          : "";
+        const details =
+          bank?.details
+            ?.map(
+              (d, i) =>
+                "<small>Reset " +
+                (i + 1) +
+                " · " +
+                (d.expires ? "Expires " + esc(time(d.expires * 1000)) : "No expiry reported") +
+                "</small><br>",
+            )
+            .join("") || "";
+        const manual =
+          r && !r.bank && D.token
+            ? '<details class="families"><summary>Record a dashboard reading</summary><form id="bankform"><label>Available resets<input required type="number" id="bankcount" min="0" max="9999" step="1"></label><label>Coverage<select id="scope"><option>Unspecified</option><option>Full</option><option>Weekly</option><option>5-hour</option><option>Fable</option></select></label><label>Earliest expiry · local time (optional)<input type="datetime-local" id="expiry"></label><p>Saved locally as a dated observation. Check the account before using a reset.</p><button>Record count</button></form></details>'
+            : "";
+        return (
+          "<h2>Resets &amp; plan</h2><p>" +
+          esc(label(k)) +
+          (r?.tier ? " · Provider tier " + esc(r.tier) : "") +
+          "</p>" +
+          (known
+            ? "<b>Banked resets · " +
+              (bank ? esc(bank.count) + (bank.scope ? " · " + esc(bank.scope) : "") : "Unknown") +
+              "</b><p>" +
+              (bank
+                ? esc(bank.source) + " · " + esc(time(bank.at || r.at))
+                : "Check your provider’s usage settings.") +
+              "</p>" +
+              (bank?.expires
+                ? "<p>Earliest expiry · " +
+                  esc(
+                    new Date(bank.expires * 1000).toLocaleString(undefined, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  ) +
+                  "</p>"
+                : "") +
+              (bank?.scope === "Fable" && k === "claude"
+                ? "<p>Restores the five-hour and Fable limits, plus Fable’s share of weekly usage.</p>"
+                : "") +
+              details
+            : "") +
+          (k === "antigravity" ? "<p>Overage credits are tracked separately by Google.</p>" : "") +
+          manual +
+          history +
+          (D.token
+            ? '<details class="families"><summary>Mark a change</summary><p>Start a new local trend after a change you verified. This never redeems a reset. Save new rates in Compare plans.</p><select aria-label="Affected window" id="boundary"><option value="">Plan change · all windows</option>' +
+              options +
+              '</select><button class="flat" id="mark">Start new trend</button></details>'
+            : "")
+        );
+      }
+      function showResets(k) {
+        $("inspect-body").innerHTML =
+          '<div class="row">' +
+          icon(k) +
+          "<h2>" +
+          names[k] +
+          "</h2></div>" +
+          resetPanel(k) +
+          "<p>" +
+          link(docs[k], k === "antigravity" ? "Quota guide" : "Account usage") +
+          "</p>";
+        if (!$("inspect").open) $("inspect").showModal();
+        if ($("bankform"))
+          $("bankform").onsubmit = async (e) => {
+            e.preventDefault();
+            const count = +$("bankcount").value,
+              expires = $("expiry").value ? new Date($("expiry").value).getTime() : null;
+            if (expires && expires <= Date.now()) {
+              alert("Choose a future expiry.");
+              return;
+            }
+            try {
+              const res = await fetch("/bank", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Editor": D.token },
+                body: JSON.stringify({
+                  provider: k,
+                  count,
+                  scope: $("scope").value,
+                  expiry: expires ? new Date(expires).toISOString() : null,
+                }),
+              });
+              if (!res.ok) throw Error();
+              getRow(k).bank_observation = await res.json();
+              quotas();
+            } catch {
+              alert("Check the count and expiry, then refresh usage.");
+              return;
+            }
+            showResets(k);
+          };
+        if ($("mark"))
+          $("mark").onclick = async () => {
+            const window = $("boundary").value || null;
+            if (
+              !confirm(
+                "Start a new local trend for " +
+                  names[k] +
+                  " · " +
+                  (window ? pretty(window) : "all windows") +
+                  "?",
+              )
+            )
+              return;
+            try {
+              const res = await fetch("/boundary", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Editor": D.token },
+                body: JSON.stringify({ provider: k, window }),
+              });
+              if (!res.ok) throw Error();
+
+              $("inspect").close();
+              D.windows = Object.fromEntries(
+                Object.entries(D.windows).filter(([s, r]) => r.source !== k),
+              );
+              quotas();
+              $("refresh").click();
+            } catch {
+              alert("Refresh usage and try again.");
+            }
+          };
+      }
+      function inspectMeter(k) {
+        const r = getRow(k);
+        $("inspect-body").innerHTML =
+          '<div class="row">' +
+          icon(k) +
+          "<h2>" +
+          names[k] +
+          "</h2></div><p>" +
+          esc(label(k)) +
+          " · Account usage</p>" +
+          (Object.entries(r?.windows || {})
+            .map(
+              ([n, w]) =>
+                '<div class="detail">' +
+                line(esc(n), percent(w) + "% left") +
+                track(percent(w), colors[k]) +
+                "<small>" +
+                resetTime(w.reset) +
+                (w.reset_source ? " · " + esc(w.reset_source) + " " + esc(time(w.reset_at)) : "") +
+                "<br>" +
+                esc(source(k, w)) +
+                " · " +
+                esc(time(w.at || r.at)) +
+                "</small></div>",
+            )
+            .join("") || "<p>No reading. Check sign-in and permissions in your provider account.</p>") +
+          '<p class="hint">Each window has its own reset. Times without a date are shown as supplied. A missing window does not imply unlimited usage.</p>' +
+          link(docs[k], k === "antigravity" ? "Open /usage guide" : "Open provider usage");
+        $("inspect").showModal();
+      }
+      function quotas() {
+        const last = Object.values(D.windows || {})
+          .map((r) => r.at)
+          .sort()
+          .at(-1);
+        $("timestamp").textContent = last
+          ? "Checked " + time(last) + " · Account-wide"
+          : "Refresh to check your accounts";
+        $("refresh").hidden = !D.token;
+        $("meters").innerHTML = ids
+          .map((k) => {
+            const row = getRow(k),
+              entries = Object.entries(row?.windows || {}).sort(
+                ([a], [b]) => Number(/week|10080min/i.test(b)) - Number(/week|10080min/i.test(a)),
+              );
+            const main = entries.find(([s]) => /weekly|week \(all|10080min/i.test(s)) || entries[0];
+            const ordered = main
+              ? [
+                  main,
+                  ...entries
+                    .filter((x) => x !== main)
+                    .sort(([a], [b]) => Number(/week/i.test(a)) - Number(/week/i.test(b))),
+                ]
+              : [];
+            if (k === "antigravity")
+              ordered.sort(
+                ([a], [b]) => Number(b.startsWith("Gemini")) - Number(a.startsWith("Gemini")),
+              );
+            return (
+              '<article class="sheet"><div class="split"><div class="row">' +
+              icon(k) +
+              "<div><h2>" +
+              names[k] +
+              "</h2><small>" +
+              esc(label(k)) +
+              '</small></div></div><details class="pop"><summary title="Provider options" aria-label="' +
+              names[k] +
+              ' options">•••</summary><div><button data-inspect="' +
+              k +
+              '">Inspect readings</button><button data-resets="' +
+              k +
+              '">Resets &amp; plan</button><button data-planfor="' +
+              k +
+              '">Compare rates</button>' +
+              link(docs[k], k === "antigravity" ? "Quota guide" : "Account usage") +
+              "</div></details></div>" +
+              (ordered
+                .slice(0, 2)
+                .map(([n, w]) => reading(k, n, w))
+                .join("") ||
+                '<button class="flat" data-inspect="' + k + '">No reading · Check access →</button>') +
+              (ordered.length > 2
+                ? '<details class="families"><summary>+' +
+                  (ordered.length - 2) +
+                  " more " +
+                  (ordered.length === 3 ? "window" : "windows") +
+                  "</summary>" +
+                  ordered
+                    .slice(2)
+                    .map(([n, w]) => reading(k, n, w))
+                    .join("") +
+                  "</details>"
+                : "") +
+              (inventory(k)?.count > 0
+                ? '<button class="flat" title="Banked resets at last check" data-resets="' +
+                  k +
+                  '">↻ ' +
+                  inventory(k).count +
+                  (inventory(k).scope
+                    ? " " + esc(inventory(k).scope) + " · " + esc(time(inventory(k).at))
+                    : " banked") +
+                  "</button>"
+                : "") +
+              (row?.events?.length
+                ? '<button class="flat" data-resets="' +
+                  k +
+                  '" title="' +
+                  esc(time(row.events[0].at)) +
+                  '">' +
+                  esc(row.events[0].reason) +
+                  " →</button>"
+                : "") +
+              "</article>"
+            );
+          })
+          .join("");
+        $("meters").style.setProperty("--n", ids.length);
+      }
+      $("meters").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.resets) showResets(b.dataset.resets);
+        if (b.dataset.inspect) inspectMeter(b.dataset.inspect);
+        if (b.dataset.planfor) {
+          show("compare");
+          $(b.dataset.planfor).scrollIntoView({ block: "center" });
+        }
+      };
+      document.addEventListener("click", (e) =>
+        document.querySelectorAll(".pop[open]").forEach((x) => {
+          if (!x.contains(e.target) || !e.target.closest("summary")) x.open = false;
+        }),
+      );
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") document.querySelectorAll(".pop[open]").forEach((x) => (x.open = false));
+      });
+
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+      function paintTheme() {
+        document.documentElement.dataset.scheme =
+          prefs.theme === "system" ? (systemTheme.matches ? "dark" : "light") : prefs.theme;
+        for (const b of $("themes").children)
+          b.setAttribute("aria-pressed", b.dataset.theme === prefs.theme);
+        $("poll").checked = prefs.poll;
+      }
+      systemTheme.addEventListener("change", paintTheme);
+      paintTheme();
+      async function postSetting(path, body = {}) {
+        const response = await fetch("/" + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Editor": D.token },
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) throw Error();
+        return response;
+      }
+      async function changePref(key, value) {
+        prefs[key] = value;
+        paintTheme();
+        if (!D.token) return;
+        try {
+          await postSetting("preferences", prefs);
+          $("selection-msg").textContent = "Saved on this device.";
+        } catch {
+          note("Chart or theme applied to this tab only. Reopen the local editor to save.");
+        }
+      }
+      $("themes").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (b) changePref("theme", b.dataset.theme);
+      };
+      $("poll").onchange = (e) => changePref("poll", e.target.checked);
+      $("discovery").hidden = $("pollrow").hidden = !D.token;
+      function refreshChoices() {
+        const scan = D.discovery || { cli: [], host: [] },
+          auto = $("auto").checked;
+        $("choices").innerHTML = Object.keys(names)
+          .map((k) => {
+            const cli = scan.cli.includes(k),
+              host = scan.host.includes(k),
+              detected = cli || host,
+              checked = auto ? detected : ids.includes(k);
+            const state =
+              [
+                cli ? "CLI found" : "",
+                host ? "Host route" : "",
+                getRow(k)?.reader ? "Usage available" : "",
+              ]
+                .filter(Boolean)
+                .join(" · ") || "No local route found";
+            return (
+              '<label class="split"><span class="row">' +
+              icon(k) +
+              "<span>" +
+              names[k] +
+              "<small>" +
+              esc(state) +
+              '</small></span></span><input type="checkbox" value="' +
+              k +
+              '" ' +
+              (checked ? "checked " : "") +
+              (auto ? "disabled hidden" : "") +
+              ">" +
+              (auto ? '<span class="route-state">' + (checked ? "Detected" : "—") + "</span>" : "") +
+              "</label>"
+            );
+          })
+          .join("");
+        $("auto-note").textContent = auto
+          ? "Checks local commands and registered host tools. Sign-in and permissions are verified separately."
+          : "Choose a fixed set for both skills. Inactive billing profiles stay on disk.";
+        $("enable").disabled = !$("choices").querySelector("input:checked");
+      }
+      $("choices").onchange = () =>
+        ($("enable").disabled = !$("choices").querySelector("input:checked"));
+      $("auto").onchange = refreshChoices;
+      $("providers").onclick = () => {
+        $("selection-msg").textContent = "";
+        $("auto").checked = D.discovery?.auto ?? true;
+        refreshChoices();
+        $("selection").showModal();
+      };
+      $("plans").onclick = () => {
+        $("selection").close();
+        show("compare");
+      };
+      $("scan").onclick = async () => {
+        try {
+          D.discovery = await (await postSetting("scan")).json();
+          refreshChoices();
+          $("selection-msg").textContent = "Local routes checked. No model sessions started.";
+        } catch {
+          $("selection-msg").textContent = "Scan unavailable. Reopen the local editor.";
+        }
+      };
+      $("enable").onclick = async () => {
+        const providers = Array.from($("choices").querySelectorAll("input:checked"), (e) => e.value);
+        if (!providers.length) {
+          $("selection-msg").textContent = "Select at least one provider.";
+          return;
+        }
+        if (
+          !confirm(
+            "Apply provider settings and reload? Unsaved drafts will be lost. Billing profiles stay on disk.",
+          )
+        )
+          return;
+        try {
+          const response = await fetch("/providers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            body: JSON.stringify({ providers, auto: $("auto").checked }),
+          });
+          if (!response.ok) throw Error();
+          location.reload();
+        } catch {
+          $("selection-msg").textContent = "Cannot update. Reopen the local editor.";
+        }
+      };
+      $("refresh").onclick = async () => {
+        const b = $("refresh");
+        b.disabled = true;
+        b.textContent = "Reading limits…";
+        try {
+          const res = await fetch("/usage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            body: "{}",
+          });
+          if (!res.ok) throw Error();
+          D.windows = await res.json();
+
+          quotas();
+        } catch {
+          note("Could not update. Previous readings are still shown.");
+        } finally {
+          b.disabled = false;
+          b.textContent = "↻  Refresh usage";
+        }
+      };
+      const sum = (rows) => rows.reduce((a, r) => a + (r.usd ?? 0), 0);
+      const price = (n) => "$" + n.toFixed(5);
+      const dot = (k) => '<i class="dot" style="background:' + tint[k] + '"></i>' + names[k];
+      const empty = "<p>Open the editor with a saved run to inspect its receipts.</p>";
+      function overview() {
+        if (!turns.length) {
+          $("share").innerHTML = $("stages").innerHTML = empty;
+          return;
+        }
+        const total = sum(turns),
+          priced = turns.filter((r) => r.usd != null).length;
+        drawSeries(
+          "stages",
+          stages.map((stage) => {
+            const g = turns.filter((r) => r.stage === stage);
+            return {
+              stage,
+              label: title(stage),
+              values: ids.map((k) =>
+                hbValue(
+                  g.filter((r) => r.provider === k),
+                  "usd",
+                ),
+              ),
+              partial: g.some((r) => r.usd == null),
+            };
+          }),
+          ids,
+          "usd",
+          (i) => drill(stages[i]),
+        );
+        let pos = 0;
+        const stops = ids
+          .map((k) => {
+            const start = pos;
+            pos += (100 * sum(turns.filter((r) => r.provider === k))) / (total || 1);
+            return tint[k] + " " + start + "% " + pos + "%";
+          })
+          .join(",");
+        $("share").innerHTML =
+          '<div class="donut" style="background:' +
+          (total ? "conic-gradient(" + stops + ")" : "#edf0f6") +
+          '"><div>' +
+          (priced ? price(total) : "—") +
+          "<small>" +
+          priced +
+          " / " +
+          turns.length +
+          " priced</small></div></div>" +
+          ids
+            .map(
+              (k) =>
+                '<div class="split slice"><span>' +
+                dot(k) +
+                "</span><b>" +
+                (group(k).usd == null ? "Unknown" : price(group(k).usd)) +
+                "</b></div>",
+            )
+            .join("");
+      }
+      let byToken = false;
+      function reportRun() {
+        const filter = $("stagefilter").value;
+        if (!turns.length) {
+          $("providerchart").innerHTML = empty;
+          return;
+        }
+        const data = turns.filter((r) => filter === "all" || r.stage === filter);
+        const counts = ids.map((k) => {
+          let rows = data.filter((r) => r.provider === k),
+            c = {};
+          for (let f of ["input_tokens", "output_tokens", "cache_write_tokens", "cached_input_tokens"]) {
+            c[f] =
+              rows.length && rows.every((r) => Number.isFinite(r.counts[f]))
+                ? rows.reduce((a, r) => a + r.counts[f], 0)
+                : null;
+          }
+          const input =
+            c.input_tokens == null || (k === "codex" && c.cached_input_tokens == null)
+              ? null
+              : c.input_tokens - (k === "codex" ? c.cached_input_tokens : 0);
+          const cols = [input, c.cached_input_tokens, c.cache_write_tokens, c.output_tokens];
+          return {
+            k,
+            model: [...new Set(rows.map((r) => r.model || "Unverified"))].join(", "),
+            cols,
+            tokens: cols.includes(null) ? null : cols.reduce((a, b) => a + b, 0),
+            usd: rows.length && rows.every((r) => r.usd != null) ? sum(rows) : null,
+          };
+        });
+        const key = byToken ? "tokens" : "usd",
+          max = Math.max(...counts.map((r) => r[key] || 0)) || 1;
+        $("providerchart").innerHTML = counts
+          .map(
+            (r) =>
+              '<div class="mini"><div class="split"><b>' +
+              dot(r.k) +
+              "</b><strong>" +
+              (r[key] == null ? "Unknown" : byToken ? num(r.tokens) : price(r.usd)) +
+              "</strong></div>" +
+              track((100 * (r[key] || 0)) / max, tint[r.k]) +
+              "</div>",
+          )
+          .join("");
+        $("receipts").innerHTML =
+          '<h2>Token breakdown</h2><div class="scroll"><table><tr><th>Provider</th><th>New input</th><th>Cache read</th><th>Cache write</th><th>Output</th><th>API cost</th></tr>' +
+          counts
+            .map(
+              (r) =>
+                "<tr><td>" +
+                names[r.k] +
+                "<small>" +
+                esc(r.model) +
+                "</small></td>" +
+                r.cols.map((v) => "<td>" + (v == null ? "—" : num(v)) + "</td>").join("") +
+                "<td>" +
+                (r.usd == null ? "—" : price(r.usd)) +
+                "</td></tr>",
+            )
+            .join("") +
+          "</table></div><p>Output includes reasoning. Codex cache hits are removed from input before adding the cache column. Unknown token scopes stay blank.</p>";
+        const rates = data.find((r) => r.rates)?.rates,
+          agy = counts.find((r) => r.k === "antigravity");
+        const math =
+          rates && agy.usd != null && agy.tokens != null
+            ? "<p><strong>Helium estimate</strong> · " +
+              [0, 1, 3]
+                .map(
+                  (n, i) =>
+                    num(agy.cols[n]) + " × " + money(rates[["input", "cache_read", "output"][i]]),
+                )
+                .join(" + ") +
+              " per million tokens = <b>" +
+              price(agy.usd) +
+              "</b></p>"
+            : "";
+        $("basis").innerHTML =
+          "<h2>How the estimate works</h2><p>Usage is valued at API list prices. The plan comparison uses these amounts as its baseline. This view excludes hypothetical overrides.</p>" +
+          (data.some((r) => r.basis === "agy-generations")
+            ? "<p>Antigravity generation counters reconcile with every saved receipt. Gemini 4 Helium is mapped to " +
+              link("https://ai.google.dev/gemini-api/docs/pricing#gemini-helium", "Gemini Helium") +
+              " for pricing. Cache reads are additional to new input. The model alias is an assumption, and the result is an estimate.</p>"
+            : "") +
+          math +
+          "<p>Price snapshot · " +
+          esc(D.samples.rates?.as_of || "Unavailable") +
+          "</p>";
+      }
+      stages.forEach((s) => $("stagefilter").add(new Option(title(s), s)));
+      $("stagefilter").onchange = reportRun;
+      $("metric").onclick = (e) => {
+        if (e.target.tagName !== "BUTTON") return;
+        byToken = e.target.textContent === "Tokens";
+        for (const b of $("metric").children) b.setAttribute("aria-pressed", b === e.target);
+        reportRun();
+      };
+      function drill(s) {
+        $("stagefilter").value = s;
+        show("run");
+        window.scrollTo(0, 0);
+      }
+      $("drill").onclick = () => drill("all");
+      if (turns.length) {
+        $("costlink").hidden = false;
+        $("costlink").innerHTML =
+          "<span>Saved run · " +
+          turns.filter((t) => t.usd != null).length +
+          " / " +
+          turns.length +
+          " priced</span><strong>" +
+          (turns.some((t) => t.usd != null) ? price(sum(turns)) : "Unknown") +
+          " &nbsp; →</strong>";
+        $("costlink").onclick = () => drill("all");
+      }
+      const skillsList = ["Review with Jury", "Route Work"];
+      const hbDate = (d) =>
+        [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, "0"),
+          String(d.getDate()).padStart(2, "0"),
+        ].join("-");
+      const hbTasks = () =>
+        (D.activity || [])
+          .filter((r) => ids.includes(r.provider))
+          .map((r) => {
+            const t = new Date(r.issued),
+              day = hbDate(t);
+            return {
+              ...r,
+              day,
+              month: day.slice(0, 7),
+              hour: day + " " + String(t.getHours()).padStart(2, "0"),
+              task: r.name + " · " + r.stage,
+              model: r.model || "Unverified",
+            };
+          })
+          .sort((a, b) => b.issued.localeCompare(a.issued));
+      const hbFormat = (key, v) =>
+        v == null
+          ? "—"
+          : key === "usd"
+            ? "$" + v.toFixed(v < 1 ? 4 : 2)
+            : key === "seconds"
+              ? v < 60
+                ? Math.round(v) + "s"
+                : Math.floor(v / 60) + "m " + Math.floor(v % 60) + "s"
+              : num(v);
+      const hbValue = (rows, key) =>
+        key === "tasks"
+          ? rows.length
+          : rows.some((r) => Number.isFinite(r[key]))
+            ? rows.reduce((a, r) => a + (Number.isFinite(r[key]) ? r[key] : 0), 0)
+            : null;
+      const hbTotal = (rows, key) => hbFormat(key, hbValue(rows, key));
+      let hbMetric = "tasks",
+        hbPage = 0,
+        hbSort = "issued",
+        hbDirection = -1;
+      const hbLabels = {
+        tasks: "Tasks",
+        seconds: "Worker time",
+        tokens: "Tokens",
+        usd: "API equivalent",
+      };
+      function hbInit() {
+        const original = $("hbproject").value;
+        $("hbproject").length = 1;
+        for (const group of [...new Set(hbTasks().map((r) => r.project))].sort())
+          $("hbproject").add(new Option(group, group));
+        $("hbproject").value = original;
+        if ($("hbproject").selectedIndex < 0) $("hbproject").selectedIndex = 0;
+        $("hbprovider").length = 1;
+        ids.forEach((k) => $("hbprovider").add(new Option(names[k], k)));
+        $("hbrefresh").hidden = !D.token;
+      }
+      function hbOpen(rows) {
+        $("hbbody").innerHTML =
+          "<p>" +
+          rows.length +
+          " tasks · " +
+          hbTotal(rows, "tokens") +
+          " measured tokens · " +
+          hbTotal(rows, "usd") +
+          " priced</p>" +
+          rows
+            .map(
+              (r) =>
+                "<details " +
+                (rows.length === 1 ? "open" : "") +
+                "><summary>" +
+                dot(r.provider) +
+                " · " +
+                esc(r.name) +
+                " / " +
+                esc(r.stage) +
+                "</summary><p>" +
+                esc(r.project) +
+                " · " +
+                esc(r.skill) +
+                " · " +
+                esc(time(r.issued)) +
+                "<br>" +
+                esc(r.model) +
+                " · " +
+                esc(r.state) +
+                " · " +
+                hbTotal([r], "seconds") +
+                "</p><p>" +
+                Object.entries(r.counts || {})
+                  .map(([k, v]) => esc(k.replaceAll("_", " ")) + " " + esc(num(v)))
+                  .join(" · ") +
+                "</p><small>" +
+                hbTotal([r], "tokens") +
+                " tokens · " +
+                hbTotal([r], "usd") +
+                " API equivalent · " +
+                esc(r.basis || "No additional source detail") +
+                "</small></details>",
+            )
+            .join("");
+        $("hbdetail").showModal();
+      }
+      function hbRender() {
+        const all = hbTasks(),
+          now = new Date(),
+          today = hbDate(now),
+          week = new Date(now);
+        week.setDate(week.getDate() - 6);
+        const range = $("hbrange").value,
+          from = { today, week: hbDate(week), month: today.slice(0, 7), all: "" }[range];
+        const rows = all.filter(
+          (r) =>
+            r.day >= from &&
+            r.day <= today &&
+            ["skill", "project", "provider"].every(
+              (k) => !$("hb" + k).value || r[k] === $("hb" + k).value,
+            ),
+        );
+        const last = ids
+          .map((k) => getRow(k)?.at)
+          .filter(Boolean)
+          .sort()
+          .at(-1);
+        $("hbstamp").textContent = last
+          ? "Account balances · " + time(last)
+          : "Connect your providers in settings";
+        $("hbaccounts").style.setProperty("--cols", ids.length);
+        $("hbaccounts").innerHTML = ids
+          .map((k) => {
+            const data = getRow(k),
+              entries = Object.entries(data?.windows || {}),
+              primary =
+                entries.find(([s]) => /all models|^weekly$|Gemini Models Weekly|10080min/i.test(s)) ||
+                entries[0];
+            const pct = primary ? Math.round(percent(primary[1])) : null,
+              bank = inventory(k);
+            const tip = entries
+              .map(([n, w]) => pretty(n) + " · " + percent(w) + "% left · " + resetTime(w.reset))
+              .join("\n");
+            return (
+              '<button class="hbaccount" data-id="' +
+              k +
+              '" style="--tone:' +
+              colors[k] +
+              ";--wash:" +
+              colors[k] +
+              '10" title="' +
+              esc(tip || "Check provider access") +
+              '"><span><span class="row">' +
+              icon(k) +
+              "<b>" +
+              names[k] +
+              "</b></span><small>" +
+              esc(label(k)) +
+              '</small><small class="hbquota">' +
+              (primary ? esc(pretty(primary[0])) + " left" : "Check access") +
+              (bank?.count ? " · ↻ " + esc(bank.count) + " " + esc(bank.scope || "banked") : "") +
+              '</small></span><span class="hbgauge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" stroke="#e8ecf3" stroke-width="7" fill="none"/><circle cx="40" cy="40" r="35" fill="none" stroke="' +
+              colors[k] +
+              '" pathLength="100" stroke-dasharray="' +
+              (pct || 0) +
+              ' 100" stroke-width="7" stroke-linecap="' +
+              (pct ? "round" : "butt") +
+              '"/></svg><b>' +
+              (pct == null ? "—" : pct + "%") +
+              "</b></span></button>"
+            );
+          })
+          .join("");
+        $("hbaccounts").onclick = (e) => {
+          const b = e.target.closest("[data-id]");
+          if (b) {
+            show("usage");
+            inspectMeter(b.dataset.id);
+          }
+        };
+        $("hbmetrics").innerHTML = Object.entries(hbLabels)
+          .map(
+            ([k, n]) =>
+              '<button data-m="' +
+              k +
+              '" aria-pressed="' +
+              (k === hbMetric) +
+              '">' +
+              n +
+              "<b>" +
+              hbTotal(rows, k) +
+              "</b><small>" +
+              (k === "tasks"
+                ? new Set(rows.map((r) => r.run)).size +
+                  " runs · " +
+                  rows.filter((r) => ["received", "returned"].includes(r.state)).length +
+                  " returned"
+                : rows.filter((r) => Number.isFinite(r[k])).length + " / " + rows.length + " measured") +
+              "</small></button>",
+          )
+          .join("");
+        $("hbmetrics").onclick = (e) => {
+          const b = e.target.closest("[data-m]");
+          if (b) {
+            hbMetric = b.dataset.m;
+            hbRender();
+          }
+        };
+        const period = $("hbperiod").value;
+        $("hbcaption").textContent = hbLabels[hbMetric] + " over time";
+        $("hbunit").textContent = hbLabels[hbMetric];
+        const groups = new Map();
+        for (const r of rows) {
+          if (!groups.has(r[period])) groups.set(r[period], []);
+          groups.get(r[period]).push(r);
+        }
+        const bins = [...groups.keys()].sort();
+        const visible = ids.filter((k) => !$("hbprovider").value || $("hbprovider").value === k);
+        function ordinal(d) {
+          if (period === "month") return +d.slice(0, 4) * 12 + Number(d.slice(5));
+          return (
+            Date.parse(d.slice(0, 10) + "T" + (period === "hour" ? d.slice(-2) : "00") + ":00Z") /
+            (period === "hour" ? 3600000 : 86400000)
+          );
+        }
+        drawSeries(
+          "hbplot",
+          bins.map((d, i) => {
+            const g = groups.get(d);
+            return {
+              full: d + (period === "hour" ? ":00" : ""),
+              label:
+                period === "hour"
+                  ? (range === "today" ? "" : d.slice(5, 10) + " ") + d.slice(-2) + ":00"
+                  : period === "day" && range !== "all"
+                    ? d.slice(5)
+                    : d,
+              gap: i > 0 && ordinal(d) - ordinal(bins[i - 1]) !== 1,
+              values: visible.map((k) =>
+                hbValue(
+                  g.filter((r) => r.provider === k),
+                  hbMetric,
+                ),
+              ),
+              partial: hbMetric !== "tasks" && g.some((r) => !Number.isFinite(r[hbMetric])),
+            };
+          }),
+          visible,
+          hbMetric,
+          (i) => hbOpen(groups.get(bins[i])),
+        );
+        insights(rows, hbMetric);
+        $("hbshares").innerHTML = skillsList
+          .map((name, i) => {
+            const g = rows.filter((r) => r.skill === name),
+              v = hbValue(g, hbMetric);
+            return (
+              '<button class="hbshare" data-s="' +
+              i +
+              '"><span class="split">' +
+              name +
+              "<b>" +
+              hbFormat(hbMetric, v) +
+              "</b></span>" +
+              track((100 * (v || 0)) / (hbValue(rows, hbMetric) || 1), i ? "#299d99" : "#6258de") +
+              "<small>" +
+              new Set(g.map((r) => r.run)).size +
+              " runs · " +
+              new Set(g.map((r) => r.project)).size +
+              " projects</small></button>"
+            );
+          })
+          .join("");
+        $("hbshares").onclick = (e) => {
+          const b = e.target.closest("[data-s]");
+          if (b) {
+            $("hbskill").value = skillsList[b.dataset.s];
+            hbPage = 0;
+            hbRender();
+          }
+        };
+        const group = $("hbgroup").value,
+          map = new Map();
+        rows.forEach((r, i) => {
+          const key = group === "task" ? i : r[group];
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(r);
+        });
+        const sets = [...map.values()];
+        const sortVal = (g) => (hbSort === "issued" ? Date.parse(g[0].issued) : hbValue(g, hbSort));
+        sets.sort((a, b) =>
+          sortVal(a) == null ? 1 : sortVal(b) == null ? -1 : (sortVal(a) - sortVal(b)) * hbDirection,
+        );
+        hbPage = Math.min(hbPage, Math.max(0, Math.ceil(sets.length / 10) - 1));
+        const start = hbPage * 10;
+        $("hbtable").innerHTML = sets.length
+          ? '<table><thead><tr><th><button data-sort="issued">Latest ' +
+            (hbSort === "issued" ? (hbDirection < 0 ? "↓" : "↑") : "") +
+            "</button></th><th>Providers</th>" +
+            Object.entries(hbLabels)
+              .map(
+                ([k, v]) =>
+                  '<th><button data-sort="' +
+                  k +
+                  '">' +
+                  v +
+                  (hbSort === k ? (hbDirection < 0 ? " ↓" : " ↑") : "") +
+                  "</button></th>",
+              )
+              .join("") +
+            "</tr></thead><tbody>" +
+            sets
+              .slice(start, start + 10)
+              .map((g, i) => {
+                const r = g[0],
+                  name = group === "run" ? r.name : group === "provider" ? names[r.provider] : r[group];
+                const sub = ["run", "task"].includes(group)
+                  ? r.project + " · " + r.skill + " · " + time(r.issued)
+                  : new Set(g.map((x) => x.run)).size + " runs";
+                return (
+                  '<tr><td><button data-index="' +
+                  (start + i) +
+                  '">' +
+                  esc(name) +
+                  " ↗</button><small>" +
+                  esc(sub) +
+                  "</small></td><td>" +
+                  ids
+                    .filter((k) => g.some((x) => x.provider === k))
+                    .map(icon)
+                    .join("") +
+                  "</td>" +
+                  Object.keys(hbLabels)
+                    .map((k) => {
+                      const n = k === "tasks" ? g.length : g.filter((x) => Number.isFinite(x[k])).length;
+                      return (
+                        '<td title="' +
+                        n +
+                        " of " +
+                        g.length +
+                        ' tasks">' +
+                        hbTotal(g, k) +
+                        (n && n < g.length ? " *" : "") +
+                        "</td>"
+                      );
+                    })
+                    .join("") +
+                  "</tr>"
+                );
+              })
+              .join("") +
+            "</tbody></table>"
+          : "<p>Completed reviews and routed work appear here. Try a wider date range or clear the filters.</p>";
+        $("hbtable").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          if (b.dataset.sort) {
+            hbDirection = hbSort === b.dataset.sort ? -hbDirection : -1;
+            hbSort = b.dataset.sort;
+            hbPage = 0;
+            hbRender();
+          } else hbOpen(sets[b.dataset.index]);
+        };
+        $("hbcount").textContent =
+          sets.length + (sets.length === 1 ? " entry" : " entries") + " · * partial coverage";
+        $("hbprev").disabled = !hbPage;
+        $("hbnext").disabled = start + 10 >= sets.length;
+      }
+      $("hbprev").onclick = () => {
+        hbPage--;
+        hbRender();
+      };
+      $("hbnext").onclick = () => {
+        hbPage++;
+        hbRender();
+      };
+      for (const id of ["hbperiod", "hbrange", "hbskill", "hbprovider", "hbproject", "hbgroup"])
+        $(id).onchange = () => {
+          hbPage = 0;
+          if (id === "hbrange") $("hbperiod").value = $("hbrange").value === "today" ? "hour" : "day";
+          hbRender();
+        };
+      $("hbclear").onclick = () => {
+        for (const k of ["hbskill", "hbprovider", "hbproject"]) $(k).value = "";
+        $("hbrange").value = "all";
+        $("hbperiod").value = "day";
+        hbPage = 0;
+        hbRender();
+      };
+      async function hbSync(manual) {
+        $("hbrefresh").disabled = true;
+        try {
+          if (manual) await $("refresh").onclick();
+          const r = await fetch("/activity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            body: "{}",
+          });
+          if (!r.ok) throw Error();
+          const keep = $("hbprovider").value;
+          const latest = await r.json();
+          if (!manual && JSON.stringify(latest) === JSON.stringify(D.activity)) return;
+          D.activity = latest;
+          hbInit();
+          $("hbprovider").value = keep;
+          hbRender();
+        } catch {
+          note("Refresh failed. Check your local server.");
+        } finally {
+          $("hbrefresh").disabled = false;
+        }
+      }
+      $("hbrefresh").onclick = () => hbSync(true);
+      if (D.token)
+        setInterval(() => {
+          if (
+            prefs.poll &&
+            !document.hidden &&
+            !$("hub").hidden &&
+            !$("hbrefresh").disabled &&
+            !document.querySelector("dialog[open]")
+          )
+            hbSync(false);
+        }, 30000);
+      if (!hbTasks().some((r) => r.day === hbDate(new Date()))) {
+        $("hbrange").value = "all";
+        $("hbperiod").value = "day";
+      }
+      hbInit();
+
+      chartMenus();
+      overview();
+      show("hub");
     </script>
   </body>
 </html>
@@ -1117,4 +4659,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+-->
+
+<!-- @lobehub/icons-static-svg 1.107.0 · Codex, Claude and Antigravity marks belong to their respective owners.
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 -->

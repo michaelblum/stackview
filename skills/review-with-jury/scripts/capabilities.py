@@ -154,8 +154,8 @@ def choose(prompt, values):
 
 
 def configure(rows):
-    panel = choose("Panel", ["ABC", "AB", "AC", "BC", "A", "B", "C"])
-    mode = choose("Mode", ["verify", "quick", "full"])
+    panel = choose("Panel", [g for g in ("ABC","AB","AC","BC","A","B","C") if set(g) <= set(rows)])
+    mode = choose("Mode", ["quick", "verify", "full"] if len(panel)==1 else ["verify", "quick", "full"])
     profile = choose("Profile", list(settings.PROFILES))
     minutes = choose("Budget in minutes", list(dict.fromkeys([settings.MODES[mode][0], 5, 10, 20, 30, 45, 60, 90])))
     result = dict(seats=list(panel), mode=mode, minutes=minutes, profile=profile, models={}, efforts={})
@@ -174,13 +174,13 @@ def configure(rows):
 
 
 def discover(args):
-    paths = {s: clients.discover(cmd) for s, cmd in settings.BINARIES.items()}
+    paths = {s: clients.discover(cmd) for s, cmd in settings.BINARIES.items() if s in settings.enabled()}
     if not args.probe:
         require(not args.choose and not args.docs, "Inspect paths first, then add --probe.")
         return paths
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs = {s:pool.submit(inspect, provider, paths[s], args.docs)
-                for s,provider in settings.PROVIDERS.items()}
+                for s,provider in settings.PROVIDERS.items() if s in paths}
         rows = {s: job.result() for s, job in jobs.items()}
     if args.choose:
         require(not args.choose.exists(), "Choose a new config filename.")

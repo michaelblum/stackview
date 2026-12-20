@@ -131,19 +131,26 @@ def save(folder, name, data):
         json.dump(data,f,indent=2)
 
 
+def account_sample(seats):
+    import onboarding
+    rows = meters.capture(seats)
+    onboarding.remember(rows)
+    return rows
+
+
 def start(root, status, plans, online):
     folder = root/"private"
     seats = [s for s,r in status["routes"].items() if r["route"] != "omitted"]
     active = {PROVIDERS[s]:plans[PROVIDERS[s]] for s in seats if PROVIDERS[s] in plans}
     sources = refresh(folder,active) if online else {}
-    save(folder, "usage-start.json", dict(plans=active,sources=sources,accounts=meters.capture(seats)))
+    save(folder, "usage-start.json", dict(plans=active,sources=sources,accounts=account_sample(seats)))
 
 
 def finish(root, status):
     folder = root/"private"
     if (folder/"usage-start.json").is_file():
         seats = [s for s,r in status["routes"].items() if r["route"] != "omitted"]
-        save(folder, "usage-end.json", meters.capture(seats))
+        save(folder, "usage-end.json", account_sample(seats))
 
 
 def usage(root):
@@ -188,3 +195,19 @@ def summarize(rows, plans, sources):
                    sensitivity_usd=[allocation(v) for v in reversed(ref["middle_half"])],
                    provisional=ref["rechecking"])
     return summary
+
+
+def check_intervals(summary, usage):
+    """Retain receipt pricing, suppress ambiguous single-plan allocations."""
+    for change in usage["account_changes"]:
+        reason = change["unavailable"]
+        name = PROVIDERS[change["seat"]]
+        if not reason or name not in summary:
+            continue
+        out = summary[name]
+        out.setdefault("meter_gaps",{})[change["window"]] = reason
+        if reason == "plan changed or unverified":
+            for key in ("full_use_share_usd","sensitivity_usd","scenario","scenario_api_usd",
+                        "sample_accounts","week_ending","provisional"):
+                out.pop(key,None)
+            out["allocation_status"] = "Plan changed or unverified during run"

@@ -186,7 +186,7 @@ class Discovery(unittest.TestCase):
         from unittest.mock import patch
         row = dict(provider="codex",catalog="local",documentation={"status":"read"},
                    models={"new":["high"]},efforts=[])
-        with patch("builtins.input",side_effect=["7","3","5","1","2","2"]), patch("builtins.print"):
+        with patch("builtins.input",side_effect=["1","3","5","1","2","2"]), patch("builtins.print"):
             result = c.configure({"C":row})
         self.assertEqual(result,dict(seats=["C"],mode="full",profile="critique",minutes=60,
                                      models={"C":"new"},efforts={"C":"high"}))

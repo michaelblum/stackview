@@ -31,6 +31,18 @@ The workload starts at 100 identical runs per month as an editable example. Proj
 
 New optional profile keys are `weekly_usd` (positive personal capacity estimate), `api_rate_pct` (percentage of API list rates) and `api_share_pct` (0 to 100 for mixed usage). A personal capacity overrides a community estimate. Reported list estimates remain unchanged. Accounting shows the configured API portion in `scenario_api_usd` for priced assignments only.
 
+## Usage and run charts
+
+```sh
+python3 "$J" rates "$RUN" --usage --agy-db "$CONVERSATION" --codex-log "$ROLLOUT"
+```
+
+Use a trusted, closed run. Each log argument is optional. Set CONVERSATION to the matching Antigravity CLI conversation database and ROLLOUT to the completed Codex JSONL. Usage shows the latest account-wide remaining percentages and local reset times. The editor reads provider meters only on explicit refresh or with --usage. Missing windows stay unavailable. A portable export with --usage includes a private snapshot without a live refresh button.
+
+Run costs charts show saved workload, separate from current quota or comparison overrides. Select a stage bar for the token and price breakdown. [Priors](https://mypriors.com/subsidies) provides independent subscription comparisons. No account data goes to Priors.
+
+The local Antigravity reader follows the generation counter layouts in [CodeBurn](https://github.com/getagentseal/codeburn/blob/main/src/providers/antigravity.ts) and [CodexBar](https://github.com/steipete/CodexBar/blob/main/Sources/CodexBarCore/Providers/Antigravity/AntigravityProtoReader.swift). A single Helium label, matching conversation ID, consistent output split, contiguous generation records and matching cumulative receipts at every stage are required. The text-only estimate maps gemini-4-helium to the [Gemini Helium API](https://ai.google.dev/gemini-api/docs/pricing#gemini-helium). Count new input, cache reads and total output once. Verify the mapping and rate snapshot before comparing providers. This estimates list value, never the subscription cost or remaining capacity.
+
 ## Resumed Codex sessions
 
 Recalculate an existing private run offline. The first command needs only the saved run. The other two read a completed local rollout you select. Keep outputs private.

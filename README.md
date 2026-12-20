@@ -1,40 +1,19 @@
-# Review with Jury
+# <img src="skills/review-with-jury/references/stackview.svg" width="38" alt=""> Review with Jury
 
 Give each reviewer the same decision and let them choose how to investigate it. Claude Code, Antigravity and Codex can each use their own tools and internal teams. One seat contributes one independent judgment. The host coordinates the review, verifies claims and preserves dissent without voting.
 
 [Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
 
-## New in v0.4.0 · Billing editor
+## Stackview and Route Work · v0.5.0
 
-[Install the skill](#install) and launch the editor in a browser. Compare a saved setup with a draft for Claude Code, Antigravity and Codex. Choose a subscription, API pricing or a mix for each provider. Adjust monthly fees, discounts and workload, or import a [CodeBurn](https://github.com/getagentseal/codeburn) plan. The editor runs locally with Python 3.10+ and JavaScript enabled. No provider login, model call or separate UI package is needed.
+Use **Review with Jury** for independent judgments and [**Route Work**](skills/route-work/SKILL.md) for scoped tasks and integration. Both share **Stackview**, a private dashboard for activity, balances and plan comparisons.
 
-- **Save setup** asks before writing a private billing profile. It never changes your provider subscriptions.
-- **Reset** restores the saved setup. **Export JSON** downloads the draft.
-- **Refresh** with the optional `--refresh` flag to fetch public API prices and community samples. Plan fees are editable snapshots. Missing usage stays unknown unless you supply an assumption.
+1. [Install](#install) one or both skills and check the detected providers.
+2. Open [Stackview](#verify-and-open-the-editor). Choose a project or skill, then select tasks, worker time, tokens or API equivalent.
+3. Compare providers side by side with grouped bars, follow changes with lines, check composition with stacked bars or read exact values in a table. Choose a style beside the chart or in Settings.
+4. Expand **Insights** for observations about your filtered tasks. Follow a link to inspect the evidence before acting on a suggestion.
 
-[Editor guide, examples and pricing sources](docs/benchmark.md#billing-editor) · [Download v0.4.0](https://github.com/michaelblum/review-with-jury/releases/download/v0.4.0/review-with-jury.zip)
-
-## What changed in v0.3.2
-
-[Codex accounting](docs/benchmark.md#resumed-codex-sessions) now handles cumulative CLI receipts and checks optional local session logs. Recalculate earlier reports from saved runs without dispatching a jury. Keep original receipts intact.
-
-## What changed in v0.3.1
-
-Discovery distinguishes Antigravity plugin configuration from runtime access. See [MCP troubleshooting](skills/review-with-jury/references/routing.md#antigravity-plugin-access). Usage capture supports an [optional CodexBar fallback](docs/benchmark.md#existing-tools-and-evidence). Accounting labels estimate coverage and sample assumptions.
-
-## What changed in v0.3.0
-
-- **Adaptive reviews.** Give reviewers room for original approaches, experiments and internal helpers. Use `--harness solo` for an individual comparison. The same evidence boundary, deadline and privacy rules apply to every participant.
-- **Host-managed handoffs.** Reserve a seat for an authorized MCP session, application or custom adapter with `--handoff B=mcp`. The host supplies the actual transport and keeps a stable handle.
-- **Reusable playbook.** Inspect trusted CLI capabilities, current official references, model catalogs and upstream releases. Store local observations and learn from closed runs. Refresh on demand when stale or when an executable changes.
-- **Account windows.** Check available provider meters at both ends of live work. Keep accounting, factual evaluation and subjective judgment separate. Only rounds and elapsed time govern a review.
-
-```text
-Use $review-with-jury to decide whether this checkout is ready for a pilot.
-Use all three seats. Let them choose their own methods within this test environment.
-Check the most consequential disagreement against the terms. Preserve good design
-ideas even if only one reviewer notices them. Leave the checkout unchanged.
-```
+[Dashboard guide](docs/stackview.md) · [Release notes](CHANGELOG.md) · [Provider onboarding](skills/review-with-jury/references/onboarding.md)
 
 ## Learn once, recheck what matters
 
@@ -77,16 +56,21 @@ The identical totals in the middle hide a trade-off. Cross-checking found a time
 
 Use Python 3.10 or newer. Choose **one** installation method. If you already have a copy, see [Upgrade](#upgrade-from-a-previous-version) first.
 
-**Standalone ZIP.** Download [review-with-jury.zip for v0.4.0](https://github.com/michaelblum/review-with-jury/releases/download/v0.4.0/review-with-jury.zip). Extract it into the directory for your host below. Check that `review-with-jury/SKILL.md` sits directly under that directory. The archive includes the editor and MIT license. It does not include the repository installer.
+**ZIP installation**
 
-**Source checkout.** Clone the release tag and run the installer from the repository root. Replace `codex` with the host you use. The installer copies only the listed skill files and refuses to overwrite a different version.
+- [Both skills with Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.0/stackview.zip) includes Review with Jury and Route Work.
+- [Review with Jury + Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.0/review-with-jury.zip) is the standalone reviewer.
+
+Check the download against [SHA256SUMS](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.0/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+
+**Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
 ```sh
-git clone --branch v0.4.0 --depth 1 https://github.com/michaelblum/review-with-jury.git
-cd review-with-jury
-python3 tools/install.py --host codex --dry-run
-python3 tools/install.py --host codex
+python3 tools/install.py --host codex --with-router --dry-run
+python3 tools/install.py --host codex --with-router
 ```
+
+[Repository](https://github.com/michaelblum/review-with-jury) · [Published releases](https://github.com/michaelblum/review-with-jury/releases). [v0.5.0 source](https://github.com/michaelblum/review-with-jury/archive/refs/tags/v0.5.0.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |
@@ -103,7 +87,8 @@ For Codex or Antigravity on macOS or Linux, run these commands from any director
 ```sh
 J="$HOME/.agents/skills/review-with-jury/scripts/jury.py"
 python3 "$J" demo
-python3 "$J" rates
+python3 "$J" setup
+python3 "$J" dashboard --usage
 ```
 
 For Windows PowerShell, use the equivalent commands.
@@ -111,14 +96,15 @@ For Windows PowerShell, use the equivalent commands.
 ```powershell
 $J = Join-Path $HOME ".agents/skills/review-with-jury/scripts/jury.py"
 py -3 $J demo
-py -3 $J rates
+py -3 $J setup
+py -3 $J dashboard --usage
 ```
 
-The demo uses synthetic data. The editor opens a private local URL in the default browser. Keep the terminal open and press Ctrl+C to stop. Use `rates --no-browser` to print the URL without opening it. From a source checkout, use `python3 skills/review-with-jury/scripts/jury.py rates`. Open the editor through this command because Python supplies data to the HTML template.
+The demo uses synthetic data. Inspect the detected paths before using `--usage`, which reads available provider account windows. Omit it for a local history view. The editor opens a private local URL in the default browser. Keep the terminal open and press Ctrl+C to stop. Use `rates --no-browser` to print the URL without opening it. From a source checkout, use `python3 skills/review-with-jury/scripts/jury.py rates`. Open the editor through this command because Python supplies data to the HTML template.
 
 ### Upgrade from a previous version
 
-Stop any running editor. Move the old `review-with-jury` folder outside all skills directories for rollback, then install the new version and repeat the checks above. Keep your existing `~/.config/review-with-jury/` directory in place. The upgrade leaves profiles, playbook notes and private runs alone. Save to a separate `--billing FILE` if you need a profile compatible with an older reader that lacks the new rate fields.
+Stop any running editor. Move the old `review-with-jury` folder and any matching `route-work` folder outside all skills directories for rollback, then install the new version and repeat the checks above. Keep your existing `~/.config/review-with-jury/` directory in place. The upgrade leaves profiles, playbook notes and private runs alone. Save to a separate `--billing FILE` if you need a profile compatible with an older reader that lacks the new rate fields.
 
 ## Choose a panel without writing a prompt
 
@@ -171,3 +157,5 @@ Python handles the schedule, assignment packets, concurrent CLI processes, sessi
 Chase AI's [Council](https://github.com/chaseai-yt/council) inspired host-aware routing and bounded challenges. [Jev Audit](https://github.com/chaseai-yt/jev-audit) inspired the example-first onboarding and validation notes. This independent project focuses on measuring the value of review stages. No affiliation or endorsement is implied.
 
 [MIT](LICENSE) · [Contributing](CONTRIBUTING.md)
+
+Stackview uses reporting ideas from [ccusage](https://github.com/ccusage/ccusage) and [CodexBar](https://github.com/steipete/CodexBar). Provider logos come from [Lobe Icons](https://github.com/lobehub/lobe-icons). The HTML includes license notices for the logos and [CodeBurn](https://github.com/getagentseal/codeburn) plan mappings. Brand marks belong to their respective owners.

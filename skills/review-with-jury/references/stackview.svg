@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>Stackview</title>
+  <defs>
+    <linearGradient id="tile" x1="8" y1="0" x2="56" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38346f"/><stop offset="1" stop-color="#161732"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="14" y1="20" x2="49" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8366ff"/><stop offset=".5" stop-color="#ada1ff"/><stop offset="1" stop-color="#4e69df"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#tile)" stroke="#807af0" stroke-opacity=".52" stroke-width="1.5"/>
+  <path d="M12 25 22 15 43 27Q55 34 52 39L42 49 21 37Q9 30 12 25Z" fill="url(#fold)"/>
+  <path d="M12 25 22 15Q24 13 28 13H53L43 23Q41 25 37 25H18Q13 25 13 29Q11 27 12 25Z" fill="#dcd8ff"/>
+  <path d="M52 39 42 49Q40 51 36 51H11L21 41Q23 39 27 39H46Q51 39 51 35Q53 37 52 39Z" fill="#5de6d4"/>
+</svg>

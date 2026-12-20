@@ -21,3 +21,7 @@ Version 0.3 adds cache expiry, executable replacement, offline degradation, mode
 For live validation, freeze a synthetic answer key, capture start and end readings and compare receipt handles across steps. Record excluded seats and elapsed time. Validate adapter fixes in a fresh run with a different fixture. Do not replay an uncertain dispatch. Internal teams count as a single seat and their composition may be unknown.
 
 Version 0.4 tests billing profile validation, stale saves, local request checks, mixed pricing, portable template rendering and installation. For a manual smoke test, use a new temporary directory and pass `rates --billing FILE` with a nonexistent file there. Try different scenarios and cancel a save. Verify that no profile exists until you confirm. Reload after saving, then export to a new private HTML file with `--out`. No live provider session is needed.
+
+### Stackview release checks
+
+Install both skills under a temporary directory with --with-router. Compare the two entry points using dashboard --out with an isolated home. Check grouped, line, stacked and table settings across reloads, dark and light appearance, narrow screens, a single active period, missing counters and filters with no tasks. Open an insight and verify the selected evidence against the underlying records. Confirm the ZIPs include the SVG, the unrendered template and the license notices, and exclude generated activity and preferences.

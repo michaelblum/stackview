@@ -43,8 +43,8 @@ def load(file):
     return json.loads(file.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
-def wire(data):
-    """Yield length-delimited fields only, skipping protobuf scalar values."""
+def wire(data, scalars=False):
+    """Read length-delimited fields and optionally unsigned integer counters."""
     i = 0
 
     def number():
@@ -61,7 +61,9 @@ def wire(data):
     while i < len(data):
         field, kind = divmod(number(), 8)
         if kind == 0:
-            number()
+            value = number()
+            if scalars:
+                yield field, value
         elif kind in (1, 5):
             i += 8 if kind == 1 else 4
         elif kind == 2:
@@ -74,7 +76,7 @@ def wire(data):
         require(i <= len(data), "Truncated scalar")
 
 
-def agy_models(file, handle):
+def agy_models(file, handle, generations=None):
     # Field layout documented by Sethu-madhav/antigravity-usage. No enum guessing.
     require(file.name == handle + ".db" and file.is_file() and not file.is_symlink()
             and not Path(str(file)+"-wal").exists(), "Need a matching, checkpointed database.")
@@ -84,9 +86,12 @@ def agy_models(file, handle):
         require(db.execute("SELECT type FROM sqlite_master WHERE name='gen_metadata'").fetchone()
                 == ("table",), "No generation table")
         names = set()
-        require(db.execute("SELECT count(*) FROM gen_metadata").fetchone()[0] <= 4096,
+        require(db.execute("SELECT count(*) <= 4096 AND coalesce(sum(length(data)),0) <= 67108864 "
+                           "AND coalesce(max(length(data)),0) <= 1048576 FROM gen_metadata").fetchone()[0],
                 "Generation table too large")
-        for (blob,) in db.execute("SELECT data FROM gen_metadata WHERE length(data)>0 ORDER BY idx"):
+        for idx, blob in db.execute("SELECT idx,data FROM gen_metadata ORDER BY idx"):
+            if generations is not None:
+                generations.append((idx,blob))
             require(isinstance(blob, bytes) and len(blob) <= 1048576, "Unknown generation data")
             for key, nested in wire(blob):
                 if key == 1:
@@ -98,6 +103,49 @@ def agy_models(file, handle):
         return sorted(names)
     finally:
         db.close()
+
+
+def agy_turns(generations, tasks):
+    """Reconcile generation boundaries with each cumulative CLI receipt, in order.
+
+    Field meanings from CodeBurn src/providers/antigravity.ts and CodexBar
+    AntigravityProtoReader.swift. Cache reads are additional, reasoning is included.
+    """
+    stages = [r for r in tasks if r["seat"] == "B"]
+    require(stages and generations, "Missing Antigravity data")
+    output = {}
+    fields = {2:"input_tokens", 3:"output_tokens", 5:"cached_input_tokens", 9:"reasoning_tokens"}
+    total = dict.fromkeys(fields.values(), 0)
+    previous = total.copy()
+    for expected, (idx, blob) in enumerate(generations):
+        require(idx == expected and len(output) < len(stages), "Unexpected generation")
+        chats = [v for k,v in wire(blob) if k == 1]
+        require(len(chats)==1, "Ambiguous chat")
+        chat = list(wire(chats[0]))
+        models = [v for k,v in chat if k==19]
+        packets = [v for k,v in chat if k==4]
+        require(models in ([b"gemini-4-helium"], [b"gemini-helium"]) and len(packets)==1,
+                "Unverified model or usage")
+        counts = {}
+        for k,v in wire(packets[0], scalars=True):
+            if k in (2,3,4,5,9,10):
+                require(k not in counts and type(v) is int and v < 2**63, "Invalid field")
+                counts[k] = v
+        require(not counts.get(4) and counts.get(3,0) == counts.get(9,0)+counts.get(10,0)
+                and counts.get(2,0)+counts.get(3,0)>0, "Unknown usage layout")
+        for k,key in fields.items():
+            total[key] += counts.get(k,0)
+        task = stages[len(output)]
+        require(task["state"]=="received", "Incomplete receipt")
+        raw = counters(task["meta"]["reported_tokens"])
+        if all(raw.get(k)==total[k] for k in ("input_tokens","output_tokens","reasoning_tokens")):
+            require(raw.get("total_tokens")==total["input_tokens"]+total["output_tokens"]
+                    and raw.get("cached_input_tokens",total["cached_input_tokens"])==total["cached_input_tokens"],
+                    "Inconsistent CLI usage")
+            output[task["step"]] = dict({k:v-previous[k] for k,v in total.items()},cache_write_tokens=0)
+            previous = total.copy()
+    require(len(output)==len(stages), "Unmatched receipt")
+    return output
 
 
 def codex_delta(total, previous):
@@ -168,9 +216,11 @@ def fresh(stamp, days):
 
 def estimate(catalog, provider, model, usage):
     """Linear USD per million. Codex cached input is a subset of input."""
-    if provider not in ("claude", "codex") or not model:
+    if provider not in ("claude", "codex", "antigravity") or not model:
         return None
-    key = {"claude": "anthropic", "codex": "openai"}[provider]
+    if provider == "antigravity" and model != "gemini-helium":
+        return None
+    key = {"claude": "anthropic", "codex": "openai", "antigravity": "google"}[provider]
     rates = catalog[key]["models"][model]["cost"]
     if not isinstance(rates, dict):
         return None
@@ -235,13 +285,23 @@ def benchmark(status, keys, args):
             require(turns, "No matches")
         except errors:
             warnings.append("Codex log unavailable or unmatched")
+    agy_usage = {}
+    generations = []
     if args.agy_db:
         try:
             require(status["routes"]["B"]["route"] == "cli", "Not CLI")
-            agy = agy_models(args.agy_db, status["sessions"]["B"])
+            agy = agy_models(args.agy_db, status["sessions"]["B"], generations)
             require(len(agy) == 1, "Unknown or mixed")
         except errors:
             warnings.append("Antigravity session model missing, mixed or unsupported")
+    if len(agy)==1 and getattr(args,"command",None)=="accounting":
+        try:
+            requested = status["routes"]["B"].get("model")
+            require(not requested or re.fullmatch(r"gemini-(4-)?helium(-(low|medium|high|xhigh))?", requested),
+                    "Dispatch mismatch")
+            agy_usage = agy_turns(generations,status["tasks"])
+        except errors:
+            warnings.append("Antigravity counters could not be reconciled with a supported model")
     accepted = {t["digest"] for t in status["tasks"] if t["state"] == "received"}
     for file in args.supplement or []:
         try:
@@ -279,6 +339,8 @@ def benchmark(status, keys, args):
         source = meta.get("model_source", "cli") if model else None
         hints, flags, sources, match = [], [], [], None
         if task["state"] == "received":
+            if s == "B" and phase in agy_usage and model in (None, agy[0], "gemini-helium"):
+                model, source = "gemini-helium", "agy-generations"
             if s == "C" and turns:
                 match = turns.get(keys.get((s, phase)))
                 if match:
@@ -303,7 +365,7 @@ def benchmark(status, keys, args):
             flags.append("conflicting model evidence")
         alias = (provider == "claude" and spec["model"] in ("sonnet","opus","haiku","fable")
                  and model and model.startswith("claude-"+spec["model"]+"-"))
-        if model and spec["model"] and spec["model"] != model and not alias:
+        if model and spec["model"] and spec["model"] != model and not alias and source != "agy-generations":
             flags.append("requested ID differs from observed label")
         if effort and spec["effort"] and effort != spec["effort"]:
             flags.append("effort differs")
@@ -331,8 +393,10 @@ def benchmark(status, keys, args):
             elif match:
                 usage = match.get("tokens", {})
             scope = "unknown" if provider == "antigravity" or not usage else "turn"
+            if source == "agy-generations":
+                usage, scope, basis = agy_usage[phase], "turn", "agy-generations"
             estimate_source = estimated = None
-            if catalog and scope == "turn" and source in ("cli", "cli-turn", "child-turn", "single-usage-label") and not flags:
+            if catalog and scope == "turn" and source in ("cli", "cli-turn", "child-turn", "single-usage-label", "agy-generations") and not flags:
                 try:
                     estimated = estimate(catalog, provider, model, usage)
                     if estimated is not None:
@@ -354,6 +418,10 @@ def benchmark(status, keys, args):
                              estimate_source=estimate_source, warnings=flags))
             if basis:
                 rows[-1]["counter_source"] = basis
+            if basis == "agy-generations" and estimate_source == "models.dev":
+                rows[-1]["pricing_assumption"] = "Gemini Helium text API equivalent, including thinking"
+                rates = catalog["google"]["models"][model]["cost"]
+                rows[-1]["per_million"] = {key:money(rates.get(key)) for key in ("input","cache_read","output")}
             continue
         rows.append(dict(seat=s, step=phase, state=task["state"], elapsed_s=task["elapsed_s"],
                          provider=provider, route=spec["route"], cli_version=spec.get("version"),

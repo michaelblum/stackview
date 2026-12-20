@@ -106,6 +106,8 @@ def argv(spec, phase, handle=None):
     model, effort = spec["model"], spec["effort"]
     message = (f"Open {phase}.md in your current directory. Complete that one assignment. "
                "Respond only with the full report and its required final line. Stop.")
+    if spec.get("purpose") == "work":
+        message = "Read task.md here. Complete the assignment and return the finished deliverable in your response."
     if handle:
         require(HANDLE.fullmatch(handle), "Unexpected conversation handle.")
     cmd = [spec["executable"]]

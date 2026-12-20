@@ -1,0 +1,6 @@
+interface:
+  display_name: "Route Work"
+  short_description: "Choose a stack and coordinate focused work"
+  default_prompt: "Use $route-work to recommend a route for this task."
+policy:
+  allow_implicit_invocation: false

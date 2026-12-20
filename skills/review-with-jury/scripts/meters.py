@@ -22,10 +22,28 @@ def window(used, reset):
     return {"used_pct": used, "reset": reset or None}
 
 
-def codex(binary):
+def codex_details(data):
+    result = {}
+    tier = data["rateLimits"].get("planType")
+    if isinstance(tier,str) and re.fullmatch(r"[a-z0-9_]{1,48}",tier) and tier != "unknown":
+        result["tier"] = tier
+    summary = data.get("rateLimitResetCredits")
+    count = summary.get("availableCount") if isinstance(summary,dict) else None
+    if type(count) is int and count >= 0:
+        details = []
+        credits = summary.get("credits")
+        for item in credits if isinstance(credits,list) else []:
+            if isinstance(item,dict) and item.get("status") == "available":
+                expiry = item.get("expiresAt")
+                details.append(dict(expires=expiry if type(expiry) is int else None))
+        result["bank"] = dict(count=count,details=details[:count],source="Codex app-server")
+    return result
+
+
+def codex(binary, metadata=None):
     calls = [
         ("initialize", {"clientInfo": {"name": "jury_usage", "version": "1.0"}}),
-        ("account/rateLimits/read", {"excludeResetCreditDetails": True}),
+        ("account/rateLimits/read", {"excludeResetCreditDetails": False}),
     ]
     import threading
     with subprocess.Popen([binary, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -38,6 +56,8 @@ def codex(binary):
                 proc.stdin.flush()
                 response = next(msg for msg in map(json.loads, proc.stdout) if msg.get("id")==i)
                 data = response["result"]
+            if metadata is not None:
+                metadata.update(codex_details(data))
             data = data["rateLimits"]
         finally:
             timeout.cancel()
@@ -210,9 +230,22 @@ CODEXBAR = Path.home()/".config/review-with-jury/tools/codexbar"/(
 
 def capture(seats):
     def read(seat):
+        metadata = {}
         try:
             binary = discover(BINARIES[seat])
-            values = {"A":claude,"B":agy,"C":codex}[seat](binary) if binary else {}
+            if seat == "A" and binary:
+                try:
+                    status = json.loads(subprocess.check_output([binary,"auth","status","--json"],
+                        stdin=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5))
+                    tier = status.get("planTier")
+                    if status.get("loggedIn") and isinstance(tier,str) and re.fullmatch(r"[a-z0-9_]{1,48}",tier):
+                        metadata["tier"] = tier
+                except (ValueError,AttributeError,OSError,subprocess.SubprocessError):
+                    pass
+            if binary and seat == "C":
+                values = codex(binary,metadata)
+            else:
+                values = {"A":claude,"B":agy}[seat](binary) if binary else {}
         except Exception:
             values = {}
         reader = "provider"
@@ -222,7 +255,7 @@ def capture(seats):
                 reader = "codexbar"
             except Exception:
                 pass
-        return {"at":now(), "source":PROVIDERS[seat], "reader":reader if values else None,
+        return {**metadata, "at":now(), "source":PROVIDERS[seat], "reader":reader if values else None,
                 "scope":"account", "windows":values,
                 "status":"observed" if values else "unavailable"}
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -239,6 +272,14 @@ def changes(start, end):
                 reason = "reader changed"
             elif not after:
                 reason = "missing end reading"
+            elif any(result.get(k) != end[seat].get(k) for k in ("tier","plan_version")):
+                reason = "plan changed or unverified"
+            elif result.get("history_error") or end[seat].get("history_error"):
+                reason = "history unavailable"
+            elif before.get("segment") != after.get("segment"):
+                reason = "window interrupted"
+            elif any(w.get("source") or w.get("reset_source") for w in (before, after)):
+                reason = "supplementary reading"
             elif not before["reset"] or before["reset"] != after["reset"]:
                 reason = "reset changed or unavailable"
             elif after["used_pct"] < before["used_pct"]:

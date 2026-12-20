@@ -8,6 +8,12 @@ license: MIT
 
 You are the non-voting foreman. Own the decision process. Give each seat the same objective, evidence boundary and deadline, then leave the investigation to that reviewer. A juror can use the strengths of its own stack, including private internal teams. One seat returns one independent judgment. Keep the reviewed work unchanged.
 
+Discover local commands and verified host or MCP routes automatically during installation and onboarding. Preserve explicit user exclusions. For missing or unreliable account readings, follow the approved browser fallback in references/onboarding.md. Get approval before a browser pilot reads a private dashboard. Let the user handle login.
+
+## Set up the active stacks
+
+On first use, account changes or missing readings, follow [provider onboarding](references/onboarding.md). Check setup before planning. Respect explicit offline requests. Use the saved provider set unless the user specifies another panel. A single provider can give an independent quick review. Reserve peer rounds for two or more. Use the optional sibling route-work skill when the user wants to delegate production work.
+
 ## Start from the user's decision
 
 For installation, demo, planning or preflight only, stay offline and stop after the requested checks. No model calls. Set J to the absolute path of scripts/jury.py beside this file, use Python 3.10+ and substitute the active host for codex.
@@ -23,7 +29,7 @@ python3 "$J" plan --host codex --probe
 
 For live work, confirm the authorized purpose, participants, data and actions from the request. Start one clock before setup. Freeze the artifact, brief and evidence needed to judge the result. Keep any answer key private. Choose the simplest approach that can settle the question.
 
-For plan comparisons or personal billing configuration, use the [billing editor](references/benchmark.md#billing-editor) with `python3 "$J" rates`. It accepts a saved run and requires no jury dispatch. Add --refresh for public source updates.
+For shared activity, project history, plan comparisons or personal billing configuration, use the [billing editor](references/benchmark.md#billing-editor) with `python3 "$J" rates --usage --no-browser` and open the private URL in the host’s in-app browser when available. It accepts a saved run and requires no jury dispatch. Add --refresh for public source updates.
 
 ## Build a working plan
 
@@ -41,7 +47,7 @@ Choose CLI, a clean native child (--native for the matching host), an authorized
 | verify | walk, review, optional check | 30 |
 | full | walk, review, optional check, optional decide | 60 |
 
-Walk and review form the first round. Time and rounds govern the run. Profiles general, code, product, assessment and critique suggest a lens. Use a private rubric when needed. Make a fresh RUN outside the project and skill. Pass the same host, route, model, mode, profile and budget options to plan and init. Record START as Unix seconds at setup. Examples show defaults.
+Walk and review form the first round. Time and rounds govern the run. Profiles general, code, product, assessment and critique suggest a lens. Use a private rubric when needed. Make a fresh RUN outside the project and skill. Pass the same host, route, model, mode, profile and budget options to plan and init. Use --project and --title on init for short non-sensitive dashboard labels, or --no-history for sensitive runs. Record START as Unix seconds at setup. Examples show defaults.
 
 ```sh
 python3 "$J" init "$RUN" --host codex --probe --started-at "$START" --capture-usage

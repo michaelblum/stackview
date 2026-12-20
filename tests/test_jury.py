@@ -34,7 +34,7 @@ class Fixture(unittest.TestCase):
         self.bin.mkdir()
         self.brief = self.base / "brief.md"
         self.brief.write_text("private fixture \u2728 $() &\n", encoding="utf-8")
-        self.env = dict(os.environ, PATH=str(self.bin), TEST_EVENTS=str(self.events),
+        self.env = dict(os.environ, HOME=str(self.base), PATH=str(self.bin), TEST_EVENTS=str(self.events),
                         PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
 
     def spawn(self, command, *args, case=""):

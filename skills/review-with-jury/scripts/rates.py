@@ -1,4 +1,5 @@
-"""Local, single-user billing editor. No agent or authentication commands."""
+"""Local task history, account usage and billing. No model dispatch."""
+import base64
 import copy
 import json
 import os
@@ -8,6 +9,9 @@ import tempfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import webbrowser
 
+import settings
+import activity
+import onboarding
 import billing
 import telemetry
 from scorecard import require
@@ -57,8 +61,8 @@ def persist(path, profile, expected):
 
 def snapshot(args, access, status):
     root = args.run.expanduser().resolve() if args.run else None
-    saved = read_profile(args.billing.expanduser())
-    sources, costs = {}, {}
+    saved = {} if getattr(args,"index_only",False) else read_profile(args.billing.expanduser())
+    sources, costs, turns = {}, {}, []
     calc = copy.copy(args)
     calc.command = "accounting"
     with tempfile.TemporaryDirectory() as temp:
@@ -87,20 +91,62 @@ def snapshot(args, access, status):
             with access(root) as (db, _):
                 keys = {(s,p):k for s,p,k in db.execute("SELECT seat,step,key FROM tasks")}
             result = telemetry.benchmark(status(root),keys,calc)
+            for row in result["tasks"]:
+                turns.append(dict(provider=row["provider"],stage=row["step"],usd=row["estimated_usd"],
+                                  model=row["model"],basis=row.get("counter_source"),safe=not any(
+                                      f!="no safe rate match" for f in row.get("warnings",[])),rates=row.get("per_million"),
+                                  counts=row["counters"] if row["scope"]=="turn" else {}))
             for provider in PROVIDERS.values():
                 rows = [r for r in result["tasks"] if r["provider"]==provider]
                 values = [r["estimated_usd"] for r in rows if r["estimated_usd"] is not None]
                 costs[provider] = dict(total=len(rows), priced=len(values),
                                        usd=sum(values) if values else None)
+        if getattr(args,"index_only",False):
+            return dict(turns=turns)
+        history = activity.read() if not getattr(args,"out",None) or getattr(args,"include_history",False) else []
+        if root:
+            info = status(root)
+            old = [r for r in history if r["run"]==info["run"]]
+            if old:
+                revised = activity.jury_rows(info,turns,old[0]["project"],old[0]["name"])
+                for r in revised:
+                    earlier = next((o for o in old if o["provider"]==r["provider"] and o["stage"]==r["stage"]),{})
+                    if r["tokens"] is None and earlier.get("tokens") is not None:
+                        r.update({k:earlier[k] for k in ("counts","tokens","model","usd","basis")})
+                history = [r for r in history if r["run"]!=info["run"]]+revised
+        if getattr(calc,"prices",None) and telemetry.fresh(calc.as_of,30):
+            try:
+                catalog = telemetry.load(calc.prices)
+                for r in history:
+                    if r.get("safe") and r.get("usd") is None and r.get("tokens") is not None:
+                        try:
+                            r["usd"]=telemetry.estimate(catalog,r["provider"],r["model"],r["counts"])
+                        except (KeyError,TypeError,ValueError):
+                            pass
+            except (OSError,ValueError):
+                pass
     # Never embed prompts, session handles, provider identities or arbitrary URLs.
     fields = ("status","updated","week_ending","accounts","rechecking","weekly_equivalent_usd",
               "middle_half","as_of","refresh_failed")
-    return dict(saved=saved, presets=PRESETS, costs=costs, links=billing.PAGES,
+    seats = settings.candidates() if settings.automatic() else settings.enabled()
+    if not seats:
+        seats = [s for s in PROVIDERS if PROVIDERS[s] in saved] or list(PROVIDERS)
+    enabled = [PROVIDERS[s] for s in seats]
+    saved = {name:v for name,v in saved.items() if name in enabled}
+    if getattr(args,"out",None):
+        turns = [row for row in turns if row["provider"] in enabled]
+        costs = {name:v for name,v in costs.items() if name in enabled}
+    windows = onboarding.inspect(seats) if getattr(args, "usage", False) else {}
+    if getattr(args,"out",None):
+        history = [r for r in history if r["provider"] in enabled]
+    return dict(discovery=onboarding.inventory(),preferences=onboarding.preferences(),activity=history,enabled=enabled, saved=saved, presets=PRESETS, costs=costs, links=billing.PAGES, turns=turns, windows=windows,
                 samples={k:{f:v[f] for f in fields if f in v} for k,v in sources.items() if k in billing.PAGES})
 
 
 def render(data, token=""):
     template = (Path(__file__).resolve().parents[1]/"references/rates.html").read_text(encoding="utf-8")
+    logo = (Path(__file__).resolve().parents[1]/"references/stackview.svg").read_bytes()
+    template = template.replace("__STACKVIEW_ICON__","data:image/svg+xml;base64,"+base64.b64encode(logo).decode("ascii"))
     payload = json.dumps(dict(data,token=token),allow_nan=False).replace("<",r"\u003c")
     return template.replace("__JURY_DATA__",payload).encode()
 
@@ -111,14 +157,14 @@ def server(path, data):
         def log_message(self, *args):
             pass
 
-        def reply(self, code, body=b""):
+        def reply(self, code, body=b"", mime="text/html; charset=utf-8"):
             self.send_response(code)
             self.send_header("Cache-Control","no-store")
             self.send_header("X-Frame-Options","DENY")
             self.send_header("Referrer-Policy","no-referrer")
             self.send_header("Content-Security-Policy",
-                "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'")
-            self.send_header("Content-Type","text/html; charset=utf-8")
+                "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'")
+            self.send_header("Content-Type",mime)
             self.send_header("Content-Length",str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -129,7 +175,7 @@ def server(path, data):
             return self.reply(200,render(data, token))
 
         def do_POST(self):
-            if (self.headers.get("Host") != host or self.path != "/save"
+            if (self.headers.get("Host") != host or self.path not in ("/save", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan")
                     or self.headers.get("Origin") != "http://"+host
                     or self.headers.get("X-Editor") != token
                     or self.headers.get("Content-Type") != "application/json"):
@@ -138,9 +184,73 @@ def server(path, data):
                 n = int(self.headers["Content-Length"])
                 require(0 < n <= 16384, "Invalid size")
                 body = json.loads(self.rfile.read(n))
-                if body["before"] != data["saved"]:
+                enabled = data.get("enabled", list(PROVIDERS.values()))
+                if self.path == "/preferences":
+                    require(body["theme"] in ("dark","light","system") and type(body["poll"]) is bool,"Invalid preference")
+                    chart = body.get("chart",onboarding.preferences().get("chart","grouped"))
+                    require(chart in onboarding.CHARTS,"Invalid chart type")
+                    data["preferences"]=dict(theme=body["theme"],poll=body["poll"],chart=chart)
+                    onboarding.write("dashboard.json",data["preferences"])
+                    return self.reply(204)
+                if self.path == "/scan":
+                    return self.reply(200,json.dumps(onboarding.inventory()).encode(),"application/json")
+                if self.path == "/providers":
+                    if not settings.automatic() and settings.enabled() != settings.selected(enabled):
+                        return self.reply(409)
+                    if body.get("auto") is True:
+                        seats = onboarding.use_auto(settings.native_tools())
+                    else:
+                        seats = settings.selected(body["providers"])
+                        onboarding.save(body["providers"])
+                    active = [PROVIDERS[s] for s in seats]
+                    data.update(enabled=active,discovery=onboarding.inventory(),
+                                windows={s:data["windows"].get(s,dict(source=PROVIDERS[s],windows={})) for s in seats},
+                                saved={k:v for k,v in read_profile(path).items() if k in active})
+                    return self.reply(204)
+                if self.path == "/activity":
+                    known = {(r["run"],r["stage"],r["provider"]):r for r in data.get("activity",[])}
+                    latest = activity.read()
+                    for r in latest:
+                        old = known.get((r["run"],r["stage"],r["provider"]))
+                        if old and old.get("usd") is not None and r.get("usd") is None:
+                            r.update({k:old[k] for k in ("counts","tokens","usd","model","basis")})
+                    data["activity"] = latest
+                    return self.reply(200,json.dumps(latest).encode(),"application/json")
+                if self.path == "/bank":
+                    seat = settings.seat(body["provider"])
+                    require(seat in settings.selected(enabled) and seat in settings.enabled(),"Inactive provider")
+                    row = data["windows"][seat]
+                    require(not row.get("bank"),"Use the provider reading")
+                    entry = onboarding.record_bank(seat,body["count"],body["scope"],body["expiry"])
+                    row["bank_observation"] = entry
+                    return self.reply(200,json.dumps(entry).encode(),"application/json")
+                if self.path == "/boundary":
+                    seat = settings.seat(body["provider"])
+                    require(seat in settings.selected(enabled) and seat in settings.enabled(),"Inactive provider")
+                    window = body["window"]
+                    require(window is None or (isinstance(window,str) and window in
+                            data["windows"][seat].get("history",{})), "Unknown window")
+                    onboarding.mark(seat,window)
+                    data["windows"].pop(seat,None)
+                    return self.reply(204)
+                if self.path == "/usage":
+                    seats = settings.selected(enabled)
+                    if (settings.HOME/"providers.json").exists() and seats != settings.enabled():
+                        return self.reply(409)
+                    data["windows"] = onboarding.inspect(seats)
+                    return self.reply(200,json.dumps(data["windows"]).encode(),"application/json")
+                before = read_profile(path)
+                if (body["before"] != data["saved"] or
+                        {k:v for k,v in before.items() if k in enabled} != data["saved"]):
                     return self.reply(409)
-                persist(path, body["after"], data["saved"])
+                require(set(body["after"]) <= set(enabled), "Inactive provider")
+                persist(path, {**before, **billing.validate(body["after"])}, before)
+                if path.resolve() == (settings.HOME/"billing.json").resolve():
+                    for name, profile in body["after"].items():
+                        if onboarding.plan_key(before.get(name,{})) != onboarding.plan_key(profile):
+                            seat = settings.seat(name)
+                            data.get("windows",{}).pop(seat,None)
+                            onboarding.mark(seat)
                 data["saved"] = body["after"]
             except (KeyError, ValueError, OSError, TypeError, RecursionError):
                 return self.reply(400)

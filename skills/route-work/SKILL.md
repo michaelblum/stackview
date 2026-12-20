@@ -1,0 +1,33 @@
+---
+name: route-work
+description: "Choose an agent stack for real work, split independent deliverables across Codex, Claude Code and Antigravity, and integrate the results. Use for task routing, delegated implementation or scoped parallel work."
+license: MIT
+---
+
+# Route Work
+
+You own the final result. Start with the user's outcome and constraints. For advice alone, recommend a route with a short reason and stop. For execution, respect authorization to delegate, spend credits, share material and change files.
+
+Discover local commands and verified host or MCP routes automatically during installation and onboarding. Preserve explicit user exclusions. For missing or unreliable account readings, follow the approved browser fallback in the sibling review-with-jury/references/onboarding.md. Get approval before a browser pilot reads a private dashboard. Let the user handle login.
+
+## Choose a route
+
+Use the sibling review-with-jury skill's references/onboarding.md on first use. Both skills share its private provider selection, probes and meters. Set R to the absolute path of scripts/route.py beside this file.
+
+    python3 "$R" --probe --usage
+
+Inspect the host's actual tools and native capabilities too. Consult the shared playbook and provider help for changes. Prefer the route with the context, access and capabilities the job needs. Use balance and timing as context. With one stack, work directly when possible. Keep tightly coupled edits together. Split only independent deliverables with a clear interface, for example a patch and independent acceptance tests. Leave methods and internal orchestration to each worker.
+
+## Deliver
+
+For authorized native editing, use the host's scoped tools and separate worktrees or disjoint file ownership. For CLI handoffs, prepare a self-contained text brief per worker with the goal, relevant authorized excerpts, constraints, acceptance checks and requested artifact. Exclude credentials and unrelated files. Use a private staging directory outside the project. Running a worker can consume credits.
+
+    python3 "$R" --task claude=patch.md --task codex=tests.md --out new-results --minutes 15
+
+This previews the routes. Append --live only for authorized dispatch. Optional --model and --effort take provider=value. Add --usage to sample balances before and after. Each worker sees its own task.md in a fresh folder and returns content in result.md under the provider folder. The shared CLI adapters use planning or read-only settings. Working directories alone do not enforce isolation. Inspect permissions first. Use native editing for jobs requiring write access.
+
+Check partial outputs and failures before retrying. Treat returned code as a proposed change. Inspect it, integrate the pieces, run appropriate tests and report what was delivered, what was verified and any gaps. Use review-with-jury separately for an independent verdict when requested.
+
+## Shared dashboard
+
+For usage, billing or activity across both skills, run `python3 "$R" dashboard --usage --no-browser` and open the local URL in the in-app browser where available. See the sibling onboarding guide for public pricing, indexing and privacy. For live work choose concise non-sensitive --project and --title labels or use --no-history to skip the local dashboard summary. Only CLI dispatches through this helper produce automated Route Work entries.

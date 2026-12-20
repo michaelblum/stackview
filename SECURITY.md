@@ -18,3 +18,7 @@ Keep billing profiles, usage snapshots and playbook notes private. Use generic n
 The editor listens on 127.0.0.1. Its URL contains a temporary access token. Keep it private and stop the server with Ctrl+C when finished. Imported files are read in the browser. Only a confirmed save writes the billing profile. Keep provider credentials out of profile fields. Optional public refreshes send requests to the documented sources without attaching profiles or review content.
 
 Keep portable HTML, JSON exports and browser screenshots private. They can contain prices, plan names and usage estimates. The distributable file is the unrendered template at `references/rates.html`. Never replace it with a generated comparison. Build releases from the installer file list in a clean checkout.
+
+### Local dashboard history
+
+Completed reviews and Route Work CLI batches may store project labels, titles, provider names, measured counters, times and estimates under ~/.config/review-with-jury/activity. Use generic labels or --no-history. Keep generated HTML separate from release files. Prefer local tools for account data. Obtain user approval before a browser worker reads private dashboards and let users handle sign-in directly. See [Stackview history controls](docs/stackview.md#history-and-privacy).

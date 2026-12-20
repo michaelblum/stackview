@@ -98,3 +98,10 @@ class Rates(unittest.TestCase):
         self.assertAlmostEqual(telemetry.benchmark(status,{},args)["tasks"][0]["estimated_usd"],.0003)
         status["routes"]["A"]["model"]="opus"
         self.assertIsNone(telemetry.benchmark(status,{},args)["tasks"][0]["estimated_usd"])
+
+    def test_dashboard_is_self_contained(self):
+        html=rates.render(dict(saved={},enabled=["claude"])).decode()
+        self.assertNotIn("__STACKVIEW_ICON__",html)
+        self.assertIn('rel="icon" href="data:image/svg+xml;base64,',html)
+        self.assertIn('id="insights"',html)
+        self.assertIn('id="summaryPlot"',html)
