@@ -18,6 +18,10 @@ Use the sibling review-with-jury skill's references/onboarding.md on first use. 
 
 Inspect the host's actual tools and native capabilities too. Consult the shared playbook and provider help for changes. Prefer the route with the context, access and capabilities the job needs. Use balance and timing as context. With one stack, work directly when possible. Keep tightly coupled edits together. Split only independent deliverables with a clear interface, for example a patch and independent acceptance tests. Leave methods and internal orchestration to each worker.
 
+## Verify dispatch evidence
+
+When model selection matters and metadata checks are authorized, include --probe --verify with the preset or explicit model and effort on preview and execution. For offline requests omit --verify. Inspect Stackview's four independent indicators. Separate CLI advertising, public documentation, signed-in entitlement and observed receipts. Partial evidence can be useful. Report gaps and conflicts without dispatching a prompt to verify access. See the shared onboarding guide for details.
+
 ## Choose entry settings
 
 Map Economy, Balanced and Maximum quality to `--quality economy`, `--quality balanced` and `--quality maximum`. Omit the option for provider defaults. Check trusted executable paths before --probe. With a preset, probes consult current model catalogs and help, which may use the network. Compare the proposed model and effort with the task and any explicit pins. Use --model PROVIDER=ID and --effort PROVIDER=LEVEL for exact choices. Antigravity can encode effort in its model ID. Honor explicit choices and surface conflicts before spending credits. Use the host's actual controls for native or managed routes. Distinguish requested settings from receipt evidence. Preview with --probe and use the same settings for --live.

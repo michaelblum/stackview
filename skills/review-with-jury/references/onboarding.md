@@ -68,3 +68,20 @@ Recovery reads local files without calling a provider. It checks Codex rollout h
 Open **Trends → Forecast to reset** after collecting usage readings with `python3 "$J" dashboard --usage` and refreshing the dashboard over time. Each provider window uses its own verified reset and uninterrupted history. Select a lookback and expand a window to compare percentage points used per hour with the pace available until reset. The estimate extends the observed average from the most recent reading. It requires three readings spanning at least 15 minutes. A change below two points gives low confidence. Flat readings, unknown reset times and readings older than one hour do not yield a depletion prediction. A named time zone requires local time zone data.
 
 Allowances are shared across account activity. A plan change, unexpected refill, changed reset or reader can restart the sample period. Unused banked resets are excluded. No reset is redeemed automatically.
+
+## Model verification
+
+Use `--probe --verify` with a quality preset or explicit model and effort. Inspect and trust the CLI paths first. Both the jury plan and Route Work preview can check metadata without sending a model prompt. Use the same options at jury initialization or on authorized routed work to capture that dispatch's own evidence. The check does not change your account settings.
+
+| Indicator | What counts as confirmation |
+| --- | --- |
+| Advertised | The installed CLI lists the model and effort together. An alias, generic switch list or bundled fallback gives partial evidence. |
+| Documented | An official model reference lists the effort for the matching model or family. API documentation establishes a model capability only. |
+| Entitled | A signed-in account returns the pair. A plan description or signed-in CLI catalog alone gives partial evidence. Even confirmed catalog access can change with quota or policy. |
+| Observed | A completed dispatch reports the model and effort directly, including a matched Codex turn. Usage labels, generation records and incomplete receipts give partial evidence. |
+
+Stackview shows ✓ confirmed, ◐ partial, ? unknown and ! mismatch. These are independent checks. One cannot substitute for another. **Overview → Model verification** shows the latest explicit preflight, with Observed pending. Expand a provider for sources and check the timestamp. Recheck after changing accounts, upgrading tools or seeing stale results. **Overview → Breakdown** opens individual tasks. **Run costs** shows evidence for the selected review. Earlier tasks can lack these records. Opening Stackview never runs an inference to complete a check.
+
+Public checks use the [OpenAI model reference](https://developers.openai.com/api/docs/models/), [Claude Code effort table](https://code.claude.com/docs/en/model-config), [Fable plan guide](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan) and [Antigravity model table](https://antigravity.google/docs/models/). Unsupported formats or missing account interfaces can leave gaps. Native or managed routes require their host's own controls. Never infer hidden internal model routing.
+
+The latest local preflight is stored in `~/.config/review-with-jury/verification.json`. Delete that file to forget it. Use `--no-history` or `JURY_NO_HISTORY=1` to skip saving a preview. Portable reports omit the separate preflight. Explicitly exported run or task evidence stays with its report. Keep reports private.

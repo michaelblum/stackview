@@ -118,6 +118,8 @@ def enabled():
 
 
 def quality_flag(parser):
+    parser.add_argument("--verify",action="store_true",
+                        help="With --probe, check public references and signed-in account metadata")
     parser.add_argument("--quality", choices=QUALITIES,
                         help="Choose entry model and effort from trusted catalogs with --probe")
 
@@ -184,7 +186,7 @@ def resolve(args):
     for s in SEATS:
         if s not in seats:
             omitted[s] = "Outside selected panel"
-    return argparse.Namespace(quality=quality, host=args.host, native=args.native, mode=mode, profile=profile,
+    return argparse.Namespace(verify=args.verify, quality=quality, host=args.host, native=args.native, mode=mode, profile=profile,
                               models=models, efforts=efforts, harness=harness, handoff=handoff, desktop=desktop, omit=omitted,
                               minutes=minutes, probe=args.probe, steps=list(schedule),
                               offsets={k: round(minutes * 60 * n / 90) for k, n in schedule.items()})

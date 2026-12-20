@@ -15,6 +15,10 @@ python3 skills/review-with-jury/scripts/jury.py plan --host codex --config examp
 
 Check paths before the second command. Plain plan performs local discovery. Probe checks help and versions. When a quality preset is requested, it also queries model catalogs, which may contact providers. Neither submits a task. Inspect `routes_available` and each route's reason. A plan can be printed even when a route is unavailable. Login, native capabilities and tool access require separate verification.
 
+## Verification
+
+Use --probe --verify with either skill to check CLI, public documentation and account evidence. Set a preset or pin model and effort. Repeat the options on init or authorized live work. Verification is independent of the jury's --mode verify. [Read the indicators and privacy controls](stackview.md#model-verification).
+
 ## Quality presets
 
 Pass `--quality economy`, `--quality balanced` or `--quality maximum` to either skill. Jury JSON also accepts a top-level `"quality": "balanced"`. A preset affects entry dispatch only. It leaves the panel, mode, timing, permissions and harness unchanged. Without a preset the provider supplies any unspecified defaults.

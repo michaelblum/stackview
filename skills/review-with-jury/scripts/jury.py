@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 
 import billing
 import activity
+import verification
 import clients
 import playbook
 import capabilities
@@ -375,6 +376,8 @@ def main():
             continue
         if command == "init":
             activity.flags(sub)
+        if command == "plan":
+            sub.add_argument("--no-history",action="store_true",help="Do not save verification for Stackview")
         if command == "rates":
             sub.add_argument("--recover",type=Path,action="append",help="Preview offline recovery for an indexed run (repeatable)")
             sub.add_argument("--price-run",type=Path,help="Use a saved run’s dated price snapshot during recovery")
@@ -447,6 +450,8 @@ def main():
         cfg = settings.resolve(args)
         routes = clients.plan(cfg)
         count = sum(v["route"] != "omitted" for v in routes.values())
+        if args.verify and not getattr(args,"no_history",False):
+            verification.save(routes)
         if cmd == "plan":
             return emit(dict(host=cfg.host, mode=cfg.mode, profile=cfg.profile, routes=routes,
                              minutes=cfg.minutes, steps=cfg.steps, live_calls=0,

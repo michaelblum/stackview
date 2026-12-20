@@ -1,12 +1,18 @@
-# <img src="skills/review-with-jury/references/stackview.svg" width="38" alt=""> Review with Jury
+# <img src="skills/review-with-jury/references/stackview.svg" width="40" alt=""> Stackview
 
-Give each reviewer the same decision and let them choose how to investigate it. Claude Code, Antigravity and Codex can each use their own tools and internal teams. One seat contributes one independent judgment. The host coordinates the review, verifies claims and preserves dissent without voting.
+**One local dashboard for two agent skills.** Coordinate Codex, Claude Code and Antigravity across reviews and delegated work. See which model and effort each provider reports, compare usage and forecast remaining allowances.
 
-[Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
+[Download both skills](https://github.com/michaelblum/stackview/releases/download/v0.5.3/stackview.zip) · [Install](#install) · [Open Stackview](#verify-and-open-the-editor) · [Release notes](CHANGELOG.md) · [Privacy](SECURITY.md)
 
-## Stackview and Route Work · v0.5.2
+| Component | Use it to |
+| --- | --- |
+| [Stackview dashboard](docs/stackview.md) | Inspect model verification, account balances, task history, usage forecasts and API-equivalent estimates. |
+| [Review with Jury](skills/review-with-jury/SKILL.md) | Collect independent judgments, test competing claims and preserve dissent. [Try the offline demo](#try-the-demo). |
+| [Route Work](skills/route-work/SKILL.md) | Delegate scoped tasks and integrate the returned work. |
 
-Use **Review with Jury** for independent judgments and [**Route Work**](skills/route-work/SKILL.md) for scoped tasks and integration. Both share **Stackview**, a private dashboard for activity, balances and plan comparisons.
+## Getting started · v0.5.3
+
+The repository moved from `review-with-jury` to [`michaelblum/stackview`](https://github.com/michaelblum/stackview). The skill names and installation folders remain unchanged. In an existing clone, update the remote with `git remote set-url origin https://github.com/michaelblum/stackview.git`.
 
 1. [Install](#install) one or both skills and check the detected providers.
 2. Open [Stackview](#verify-and-open-the-editor). Choose a project or skill, then select tasks, worker time, tokens or API equivalent.
@@ -14,6 +20,18 @@ Use **Review with Jury** for independent judgments and [**Route Work**](skills/r
 4. Expand **Insights** for observations about your filtered tasks. Follow a link to inspect the evidence before acting on a suggestion.
 
 [Dashboard guide](docs/stackview.md) · [Release notes](CHANGELOG.md) · [Provider onboarding](skills/review-with-jury/references/onboarding.md)
+
+### Verify models and effort without submitting a task
+
+After inspecting executable paths, add `--probe --verify` to a quality preview. Both tools can check public references and signed-in account metadata. Open **Overview → Model verification** for the timestamped preflight. Expand a provider for evidence and inspect completed tasks for receipt-level results.
+
+```sh
+python3 skills/review-with-jury/scripts/jury.py plan --host codex --quality maximum --probe --verify
+python3 skills/route-work/scripts/route.py --quality balanced --probe --verify
+python3 skills/review-with-jury/scripts/jury.py dashboard
+```
+
+[How to read Advertised, Documented, Entitled and Observed](docs/stackview.md#model-verification)
 
 ### Choose the quality for a run
 
@@ -74,10 +92,10 @@ Use Python 3.10 or newer. Choose **one** installation method. If you already hav
 
 **ZIP installation**
 
-- [Both skills with Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.2/stackview.zip) includes Review with Jury and Route Work.
-- [Review with Jury + Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.2/review-with-jury.zip) is the standalone reviewer.
+- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.5.3/stackview.zip) includes Review with Jury and Route Work.
+- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.5.3/review-with-jury.zip) is the standalone reviewer.
 
-Check the download against [SHA256SUMS](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.2/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.5.3/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
 
 **Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
@@ -86,7 +104,7 @@ python3 tools/install.py --host codex --with-router --dry-run
 python3 tools/install.py --host codex --with-router
 ```
 
-[Repository](https://github.com/michaelblum/review-with-jury) · [Published releases](https://github.com/michaelblum/review-with-jury/releases). [v0.5.2 source](https://github.com/michaelblum/review-with-jury/archive/refs/tags/v0.5.2.zip) includes the installer, tests and documentation.
+[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.5.3 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.5.3.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |

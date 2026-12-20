@@ -62,18 +62,32 @@ def discover(cmd):
 
 
 def probe_selection(spec):
-    if spec.get("quality"):
+    import verification
+    online = spec.pop("_verify",False)
+    if spec.get("quality") or online:
         import capabilities
         info = capabilities.inspect(spec["provider"],spec["executable"],False,selection=True)
         try:
-            capabilities.select_quality(spec,info)
+            if spec.get("quality"):
+                capabilities.select_quality(spec,info)
+            elif spec["provider"]=="antigravity" and spec["model"] in info["models"]:
+                level = capabilities.variant(spec["model"])[1]
+                if level:
+                    require(spec["effort"] in (None,level),"Inconsistent variant effort")
+                    spec.update(effort=level,effort_in_model=True)
         except ValueError as error:
             return str(error)
+        problem = probe(spec)
+        if not problem:
+            spec["verification"] = verification.check(spec,info,online)
+        return problem
     return probe(spec)
 
 
 def plan(cfg):
     """Resolve each provider once. A native seat is handled by the foreman."""
+    online = getattr(cfg,"verify",False)
+    require(not online or cfg.probe,"Use --verify with --probe on trusted CLI paths")
     seats = {}
     for s, provider in PROVIDERS.items():
         binary = None
@@ -105,6 +119,8 @@ def plan(cfg):
                 spec["selection"] = "Pending trusted --probe"
     if cfg.probe:
         cli = [item for item in seats.values() if item["route"] == "cli"]
+        for item in cli:
+            item["_verify"] = online
         with ThreadPoolExecutor(max_workers=3) as pool:
             for spec, problem in zip(cli, pool.map(probe_selection, cli)):
                 spec["help_checked"] = True
@@ -171,6 +187,7 @@ def decode(spec, payload, previous=None):
                 require(not handle, "Multiple thread starts.")
                 handle = event["thread_id"]
                 reported = event.get("model") or reported
+                effort = event.get("reasoning_effort") or event.get("effort") or effort
             if kind in ("turn.failed", "error"):
                 raise ValueError("Codex reported an error.")
             if kind == "item.completed":
@@ -181,6 +198,7 @@ def decode(spec, payload, previous=None):
                 completed = True
                 usage = event.get("usage", {})
                 reported = event.get("model") or reported
+                effort = event.get("reasoning_effort") or event.get("effort") or effort
         require(completed, "Missing completed Codex turn.")
     else:
         doc = json.loads(payload)

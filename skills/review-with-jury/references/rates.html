@@ -2061,6 +2061,24 @@
       #run .twocol > .sheet .split {
         flex-wrap: wrap;
       }
+      .proof { padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+      .proof summary { display:flex; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer; }
+      .proof summary::after { content:"+"; color:var(--quiet); }
+      .proof[open] summary::after { content:"−"; }
+      .proof summary strong { flex:1 1 215px; overflow-wrap:anywhere; }
+      .proof small { color:var(--quiet); }
+      .proofs { display:flex; flex-wrap:wrap; gap:5px; }
+      .proofs span { border-radius:6px; background:var(--layer); color:var(--quiet);
+        font-size:12px; padding:4px 7px; white-space:nowrap; font-weight:500; }
+      .proofs .yes { color:#087454; background:#e4f8ed; }
+      .proofs .partial { color:#875207; background:#fff2d8; }
+      .proofs .conflict { color:#a12431; background:#ffe8ed; }
+      [data-scheme="dark"] .proofs .yes { color:#7ee7bc; background:#133a35; }
+      [data-scheme="dark"] .proofs .partial { color:#ffd38d; background:#403322; }
+      .proof p { margin:7px 0; font-size:13px; }
+      #preflight { padding:12px 16px 6px; margin:12px 0; }
+      #preflight h2 { font-size:14px; margin:0 0 9px; }
+      @media(max-width:620px){ .proofs { order:3; width:100%; } }
     </style>
   </head>
   <body>
@@ -2133,6 +2151,7 @@
           </div>
         </div>
         <div id="hbaccounts"></div>
+        <section id="preflight" class="sheet" aria-label="Model verification" hidden></section>
         <div class="hbfilters">
           <select id="hbskill" aria-label="Skill">
             <option value="">Both skills</option>
@@ -4177,6 +4196,7 @@
             )
             .join("") +
           "</table></div><p>Output includes reasoning. Codex cache hits are removed from input before adding the cache column. Unknown token scopes stay blank.</p>";
+        $("receipts").innerHTML += data.map(r=>proof(r.provider,r.verification,r.stage+" · ")).join("");
         const rates = data.find((r) => r.rates)?.rates,
           agy = counts.find((r) => r.k === "antigravity");
         const math =
@@ -4289,6 +4309,38 @@
         ids.forEach((k) => $("hbprovider").add(new Option(names[k], k)));
         $("hbrefresh").hidden = !D.token;
       }
+      function proof(k,v,label="") {
+        if (!v) return "";
+        const fields = ["advertised","documented","entitled","observed"];
+        const icons = {yes:"✓",partial:"◐",unknown:"?",conflict:"!"};
+        const words = {yes:"Confirmed",partial:"Partial",unknown:"Unknown",conflict:"Mismatch"};
+        const items = fields.map(key => {
+          const entry = v[key] || {};
+          const state = Object.hasOwn(icons,entry.state) ? entry.state : "unknown";
+          const detail = esc(entry.detail || "Evidence unavailable");
+          const source = /^https:\/\/(code\.claude\.com|support\.claude\.com|developers\.openai\.com|antigravity\.google)\//.test(entry.url)
+            ? ' <a target="_blank" rel="noopener noreferrer" href="'+esc(entry.url)+'">Source ↗</a>' : "";
+          const name = title(key), hint = name+" · "+words[state]+" · "+detail;
+          return {
+            badge:'<span class="'+state+'" title="'+hint+'" aria-label="'+hint+'">'+icons[state]+" "+name+"</span>",
+            text:"<p><b>"+name+" · "+words[state]+"</b> — "+detail+source+"</p>"
+          };
+        });
+        return '<details class="proof"><summary><strong>'+dot(k)+" · "+esc(label)+
+          esc(v.model || "Default model")+" · "+esc(v.effort || "Default effort")+
+          '</strong><div class="proofs">'+items.map(x=>x.badge).join("")+'</div></summary>'+
+          items.map(x=>x.text).join("")+"</details>";
+      }
+      function preflight() {
+        const area = $("preflight");
+        const active = ids.filter(k=>D.checks?.[k]);
+        area.hidden = !active.length;
+        if (!active.length) return;
+        const at = D.checks[active[0]].at;
+        area.innerHTML = '<h2 class="split">Model verification <small>Preflight · '+esc(time(at))+
+          (Date.now()-Date.parse(at)>86400000 ? " · Recheck before use" : "")+"</small></h2>"+
+          active.map(k=>proof(k,D.checks[k])).join("");
+      }
       function hbOpen(rows) {
         $("hbbody").innerHTML =
           "<p>" +
@@ -4333,12 +4385,13 @@
                 (r.recovered ? "Recovered · " : "") +
                 esc(r.basis || "No additional source detail") +
                 (r.price_date ? " · Rates " + esc(r.price_date) : "") +
-                "</small></details>",
+                "</small>" + proof(r.provider,r.verification) + "</details>",
             )
             .join("");
         $("hbdetail").showModal();
       }
       function hbRender() {
+        preflight();
         const all = hbTasks(),
           now = new Date(),
           today = hbDate(now),
@@ -4625,6 +4678,16 @@
         $("hbrefresh").disabled = true;
         try {
           if (manual) await $("refresh").onclick();
+          const checks = await fetch("/checks", {
+            method:"POST", headers:{"Content-Type":"application/json","X-Editor":D.token},body:"{}"
+          });
+          if (checks.ok) {
+            const incoming = await checks.json();
+            if (JSON.stringify(incoming)!==JSON.stringify(D.checks)) {
+              D.checks = incoming;
+              preflight();
+            }
+          }
           const r = await fetch("/activity", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Editor": D.token },

@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.5.3 · 2026-12-20
+
+- Stackview is now the repository name and shared dashboard for Review with Jury and Route Work. Existing skill folder names stay the same.
+- Both skills can check model and effort evidence with --probe --verify. Inspect Advertised, Documented and Entitled before dispatch. Observed requires a completed receipt.
+- Expand the new dashboard indicators for source details, partial evidence and mismatches. Personal verification snapshots remain local.
+
 ## v0.5.2 · 2026-12-20
 
 - Both skills share optional Economy, Balanced and Maximum quality presets. Trusted probes consult current CLI catalogs and help to select an entry model and effort.

@@ -11,6 +11,7 @@ import webbrowser
 
 import settings
 import activity
+import verification
 import onboarding
 import billing
 import telemetry
@@ -93,7 +94,7 @@ def snapshot(args, access, status):
             result = telemetry.benchmark(status(root),keys,calc)
             for row in result["tasks"]:
                 turns.append(dict(provider=row["provider"],stage=row["step"],usd=row["estimated_usd"],
-                                  model=row["model"],basis=row.get("counter_source"),safe=not any(
+                                  verification=row.get("verification"),model=row["model"],basis=row.get("counter_source"),safe=not any(
                                       f!="no safe rate match" for f in row.get("warnings",[])),rates=row.get("per_million"),
                                   counts=row["counters"] if row["scope"]=="turn" else {}))
             for provider in PROVIDERS.values():
@@ -141,7 +142,8 @@ def snapshot(args, access, status):
     windows = onboarding.inspect(seats) if getattr(args, "usage", False) else {}
     if getattr(args,"out",None):
         history = [r for r in history if r["provider"] in enabled]
-    return dict(discovery=onboarding.inventory(),preferences=onboarding.preferences(),activity=history,enabled=enabled, saved=saved, presets=PRESETS, costs=costs, links=billing.PAGES, turns=turns, windows=windows,
+    checks = {} if getattr(args,"out",None) else verification.latest(enabled)
+    return dict(checks=checks,discovery=onboarding.inventory(),preferences=onboarding.preferences(),activity=history,enabled=enabled, saved=saved, presets=PRESETS, costs=costs, links=billing.PAGES, turns=turns, windows=windows,
                 samples={k:{f:v[f] for f in fields if f in v} for k,v in sources.items() if k in billing.PAGES})
 
 
@@ -177,7 +179,7 @@ def server(path, data):
             return self.reply(200,render(data, token))
 
         def do_POST(self):
-            if (self.headers.get("Host") != host or self.path not in ("/save", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan")
+            if (self.headers.get("Host") != host or self.path not in ("/save", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks")
                     or self.headers.get("Origin") != "http://"+host
                     or self.headers.get("X-Editor") != token
                     or self.headers.get("Content-Type") != "application/json"):
@@ -209,6 +211,9 @@ def server(path, data):
                                 windows={s:data["windows"].get(s,dict(source=PROVIDERS[s],windows={})) for s in seats},
                                 saved={k:v for k,v in read_profile(path).items() if k in active})
                     return self.reply(204)
+                if self.path == "/checks":
+                    data["checks"] = verification.latest(enabled)
+                    return self.reply(200,json.dumps(data["checks"]).encode(),"application/json")
                 if self.path == "/activity":
                     known = {(r["run"],r["stage"],r["provider"]):r for r in data.get("activity",[])}
                     latest = activity.read()

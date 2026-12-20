@@ -12,6 +12,7 @@ if not (shared/"activity.py").is_file():
     sys.exit("Install the matching review-with-jury folder beside route-work.")
 sys.path.insert(0, str(shared))
 import clients
+import verification
 import activity
 import onboarding
 import settings
@@ -45,10 +46,12 @@ def run(argv=None):
     require(set(models) | set(efforts) <= set(seats), "Override outside assignment")
     require(all(settings.MODEL.fullmatch(v) and ".." not in v for v in models.values()), "Invalid model")
     require(all(v in settings.EFFORTS for v in efforts.values()), "Invalid effort")
-    cfg = argparse.Namespace(quality=a.quality, native=False, handoff={}, desktop={}, harness="adaptive",
+    cfg = argparse.Namespace(verify=a.verify,quality=a.quality, native=False, handoff={}, desktop={}, harness="adaptive",
                              models=models, efforts=efforts, probe=a.probe or a.live,
                              omit={s:"Inactive" for s in settings.PROVIDERS if s not in seats})
     specs = clients.plan(cfg)
+    if a.verify and not a.no_history:
+        verification.save(specs)
     report = dict(live=a.live, routes={s:specs[s] for s in seats})
     if a.usage:
         report["before"] = onboarding.inspect(seats,False)
@@ -76,6 +79,8 @@ def run(argv=None):
             result = dict(status="returned",effort=meta.get("reported_effort"),model=meta.get("reported_model"),counts=meta.get("reported_tokens",{}))
         except Exception as error:
             result = dict(status="check before retry",error=type(error).__name__)
+        result["verification"] = verification.completed(specs[s],result.get("model"),result.get("effort"),
+            meta.get("model_source") if result["status"]=="returned" else None,result["status"]=="returned")
         return dict(result,issued=issued,seconds=round(time.monotonic()-start,3))
 
     with ThreadPoolExecutor(max_workers=len(seats)) as pool:

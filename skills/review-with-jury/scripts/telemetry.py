@@ -3,6 +3,7 @@ import json
 import math
 import re
 import sqlite3
+import verification
 from datetime import date, datetime
 from pathlib import Path
 
@@ -389,6 +390,7 @@ def benchmark(status, keys, args):
             flags.append("model unverified")
         confidence = ("unverified" if not model else "conflicting" if "conflicting model evidence" in flags
                       else "direct" if source in ("cli", "cli-turn", "child-turn") else "indirect")
+        verified = verification.completed(spec,model,effort,source,task["state"]=="received")
         if accounting:
             usage = counters(meta.get("reported_tokens"))
             basis = None
@@ -424,7 +426,7 @@ def benchmark(status, keys, args):
             if args.prices and estimated is None:
                 flags.append("no safe rate match")
             rows.append(dict(seat=s, step=phase, provider=provider, model=model,
-                             counters=usage, scope=scope, reported_usd=money(meta.get("reported_usd")),
+                             verification=verified,counters=usage, scope=scope, reported_usd=money(meta.get("reported_usd")),
                              reported_usd_scope="unspecified", estimated_usd=estimated,
                              estimate_source=estimate_source, warnings=flags))
             if basis:
@@ -438,7 +440,7 @@ def benchmark(status, keys, args):
                          provider=provider, route=spec["route"], cli_version=spec.get("version"),
                          requested_model=spec["model"], requested_effort=spec["effort"],
                          observed_model=model, observed_effort=effort, model_source=source,
-                         confidence=confidence, warnings=flags))
+                         confidence=confidence, verification=verified,warnings=flags))
     if accounting:
         return dict(schema=1, warnings=warnings, price_date=args.as_of if catalog else None,
                     tasks=rows, note="Never sum overlapping counters or unspecified USD. Estimates are not invoices.")
