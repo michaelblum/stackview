@@ -376,6 +376,9 @@ def main():
         if command == "init":
             activity.flags(sub)
         if command == "rates":
+            sub.add_argument("--recover",type=Path,action="append",help="Preview offline recovery for an indexed run (repeatable)")
+            sub.add_argument("--price-run",type=Path,help="Use a saved run’s dated price snapshot during recovery")
+            sub.add_argument("--apply",action="store_true",help="Fill missing measurements in the private activity ledger")
             sub.add_argument("--index",type=Path,help="Import one closed review into private history")
             sub.add_argument("--project",type=activity.title)
             sub.add_argument("--title",type=activity.title)
@@ -452,6 +455,13 @@ def main():
                                  v["route"] != "unavailable" for v in routes.values())))
     if cmd == "rates":
         import rates
+        if args.apply or args.recover or args.price_run:
+            require(args.recover and not any((args.run,args.index,args.refresh,args.usage,args.out)),
+                    "Use rates --recover RUN [--apply] separately")
+            require(len(args.recover)==1 or not (args.codex_log or args.agy_db),
+                    "Explicit log paths require a single run")
+            return emit([activity.recover(path.resolve(),access,status,args.apply,args.codex_log,args.agy_db,args.price_run)
+                         for path in dict.fromkeys(args.recover)])
         if args.index:
             require(args.project,"Supply a project label for import")
             return emit(dict(indexed=activity.index(args.index.resolve(),access,status,args.project,

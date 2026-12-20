@@ -2270,6 +2270,11 @@
           means fewer than five minutes of comparable readings. Rounded balances can mask small changes.
         </p>
         <div class="sheet">
+          <h2>Forecast to reset</h2>
+          <p class="fine">Account-wide estimate at the last reading. Expand a window for its pace and reset. Other activity and rounded readings can shift this forecast.</p>
+          <div id="forecast"></div>
+        </div>
+        <div class="sheet">
           <h2>Balance history</h2>
           <div id="intervals"></div>
         </div>
@@ -2922,10 +2927,16 @@
               rows.length +
               " tasks have API estimates. " +
               (missing ? missing + " lack token counts. " : "") +
-              "Check the missing receipts before comparing costs.",
+              (unpriced.some((r) => r.state === "received" && r.tokens == null)
+                ? "Preview recovery locally with jury.py dashboard --recover RUN. Add --apply to save verified matches."
+                : "Only tasks with verified counters and matching rates contribute to the estimate."),
             unpriced,
           );
         }
+        const recovered = rows.filter((r) => r.recovered);
+        if (recovered.length)
+          add(recovered.length + " recovered receipt" + (recovered.length === 1 ? "" : "s"),
+              hbTotal(recovered,"tokens") + " tokens matched to saved tasks. Inspect the model and counter source for each task.", recovered);
         const eligible = rows.filter((r) => metric === "tasks" || Number.isFinite(r[metric]));
         const projects = new Map();
         for (const r of eligible) {
@@ -3476,6 +3487,26 @@
             .join("") || "<p>No matching readings.</p>";
         $("balances").innerHTML = chart(false);
         $("speed").innerHTML = chart(true);
+        $("forecast").innerHTML = rows.map(({k,n,w,drop}) => {
+          const row = getRow(k), f = row.forecast?.[n]?.[horizon] || {};
+          const age = Date.now() - Date.parse(row.at);
+          const expired = Date.parse(f.reset) <= Date.now() || age > 3600000;
+          const verdict = expired ? "Refresh readings"
+            : w.used_pct >= 100 ? "Limit reached"
+            : !f.reset ? "Reset unconfirmed"
+            : f.rate == null ? "Collecting samples"
+            : !f.rate ? "No visible burn"
+            : f.empty ? "May run out · " + time(f.empty)
+            : "≈ " + Math.round(f.left) + "% left at reset";
+          const pace = !f.reset || expired ? "" : " · " + fmt(f.pace) + " pt/h available until reset";
+          const detail = f.samples
+            ? f.samples + " readings over " + f.minutes + " min · " + fmt(f.rate) + " pt/h used" +
+              (drop < 2 ? " · Rounded readings may mask changes." : "")
+            : "Needs a verified reset and at least three readings over 15 minutes since the last plan change or refill.";
+          return '<details><summary>' + dot(k) + " · " + esc(pretty(n)) + " · <b>" + esc(verdict + (!expired && f.rate && drop < 2 ? " · Low confidence" : "")) +
+            "</b></summary><p>" + esc(detail + pace) + "</p><small>" + resetTime(w.reset) +
+            " · As of " + esc(time(row.at)) + "</small></details>";
+        }).join("") || "<p>No matching readings.</p>";
         $("intervals").innerHTML =
           rows
             .map(({ k, n, samples, hours, drop }) => {
@@ -4150,7 +4181,7 @@
           agy = counts.find((r) => r.k === "antigravity");
         const math =
           rates && agy.usd != null && agy.tokens != null
-            ? "<p><strong>Helium estimate</strong> · " +
+            ? "<p><strong>Antigravity estimate</strong> · " +
               [0, 1, 3]
                 .map(
                   (n, i) =>
@@ -4164,9 +4195,7 @@
         $("basis").innerHTML =
           "<h2>How the estimate works</h2><p>Usage is valued at API list prices. The plan comparison uses these amounts as its baseline. This view excludes hypothetical overrides.</p>" +
           (data.some((r) => r.basis === "agy-generations")
-            ? "<p>Antigravity generation counters reconcile with every saved receipt. Gemini 4 Helium is mapped to " +
-              link("https://ai.google.dev/gemini-api/docs/pricing#gemini-helium", "Gemini Helium") +
-              " for pricing. Cache reads are additional to new input. The model alias is an assumption, and the result is an estimate.</p>"
+            ? "<p>Antigravity generation counters reconcile with every saved receipt. The estimate uses the matching Neon rate or the Gemini Helium alias. Cache reads are additional to new input. The model alias is an assumption, and the result is an estimate.</p>"
             : "") +
           math +
           "<p>Price snapshot · " +
@@ -4301,7 +4330,9 @@
                 " tokens · " +
                 hbTotal([r], "usd") +
                 " API equivalent · " +
+                (r.recovered ? "Recovered · " : "") +
                 esc(r.basis || "No additional source detail") +
+                (r.price_date ? " · Rates " + esc(r.price_date) : "") +
                 "</small></details>",
             )
             .join("");

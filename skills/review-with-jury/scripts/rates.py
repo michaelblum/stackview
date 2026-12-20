@@ -111,8 +111,10 @@ def snapshot(args, access, status):
                 revised = activity.jury_rows(info,turns,old[0]["project"],old[0]["name"])
                 for r in revised:
                     earlier = next((o for o in old if o["provider"]==r["provider"] and o["stage"]==r["stage"]),{})
-                    if r["tokens"] is None and earlier.get("tokens") is not None:
-                        r.update({k:earlier[k] for k in ("counts","tokens","model","usd","basis")})
+                    if earlier.get("tokens") is not None and r["tokens"] is None:
+                        r.update(earlier)
+                    elif earlier.get("recovered") and earlier.get("counts")==r["counts"]:
+                        r["recovered"] = True
                 history = [r for r in history if r["run"]!=info["run"]]+revised
         if getattr(calc,"prices",None) and telemetry.fresh(calc.as_of,30):
             try:

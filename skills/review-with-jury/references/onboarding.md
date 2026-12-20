@@ -49,3 +49,22 @@ Use --no-history when starting sensitive work or JURY_NO_HISTORY=1 for the entir
 Select a chart style on Overview, Run costs or in Settings. Grouped bars are the default. Lines connect adjacent observed periods, stacked bars compare composition and Table shows per-provider values. The selection also applies to Compare plans. Local changes persist in dashboard.json and portable snapshots keep changes in memory.
 
 Open Insights on Overview after filtering. Expand a heading for the reasoning and inspect the linked tasks. Suggestions use local measurements. Check incomplete pricing and scope before inferring speed, quality or savings. No model session starts when viewing insights.
+
+## Recover missing measurements
+
+Available in v0.5.1. Set `J` to the reviewer’s `scripts/jury.py` and `RUN` to a trusted, closed review directory. If the review is missing from Overview, index it once with `python3 "$J" dashboard --index "$RUN" --project "$PROJECT"` using a short project label. Preview before applying.
+
+```sh
+python3 "$J" dashboard --recover "$RUN"
+python3 "$J" dashboard --recover "$RUN" --apply
+```
+
+Repeat --recover for multiple directories. Add --price-run "$PRICED_RUN" to fill eligible estimates from a saved run's dated catalog up to 30 days old. Preserve your original run folders. Recovery updates the local activity index only. Re-indexing a run replaces its summary. Apply recovery again if needed.
+
+Recovery reads local files without calling a provider. It checks Codex rollout headers for the dispatch dates and adjacent days. A unique matching file, child path or CLI thread, exact assignment marker and completed turn are required. For Antigravity it checks the saved conversation ID and reconciles generation totals with every receipt. For custom locations specify --codex-log FILE or --agy-db FILE for one run. Unmatched and failed tasks remain unknown. Existing measurements stay in place. Inspect recovered tasks in Overview → Insights. The browser never receives the log paths or prompt text.
+
+## Forecast to reset
+
+Open **Trends → Forecast to reset** after collecting usage readings with `python3 "$J" dashboard --usage` and refreshing the dashboard over time. Each provider window uses its own verified reset and uninterrupted history. Select a lookback and expand a window to compare percentage points used per hour with the pace available until reset. The estimate extends the observed average from the most recent reading. It requires three readings spanning at least 15 minutes. A change below two points gives low confidence. Flat readings, unknown reset times and readings older than one hour do not yield a depletion prediction. A named time zone requires local time zone data.
+
+Allowances are shared across account activity. A plan change, unexpected refill, changed reset or reader can restart the sample period. Unused banked resets are excluded. No reset is redeemed automatically.

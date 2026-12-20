@@ -36,3 +36,18 @@ class Helium(unittest.TestCase):
                 telemetry.agy_turns(records,[receipt("walk",1)])
         with self.assertRaises(ValueError):
             telemetry.agy_turns([gen(0),gen(1)],[receipt("walk",3)])
+
+    def test_neon_and_legacy_cache_receipts(self):
+        task=receipt("walk",1)
+        raw=task["meta"]["reported_tokens"]
+        raw["cache_read_tokens"]=11
+        data=[gen(0,b"gemini-4-neon")]
+        self.assertEqual(telemetry.agy_turns(data,[task])["walk"]["cached_input_tokens"],11)
+        multi=receipt("review",2)
+        multi["meta"]["reported_tokens"]["cache_read_tokens"]=22
+        self.assertEqual(telemetry.agy_turns([gen(0),gen(1)],[multi])["review"]["cached_input_tokens"],22)
+        raw["cache_read_tokens"]=12
+        with self.assertRaises(ValueError):
+            telemetry.agy_turns(data,[task])
+        with self.assertRaises(ValueError):
+            telemetry.agy_turns(data+[gen(1)],[receipt("walk",2)])

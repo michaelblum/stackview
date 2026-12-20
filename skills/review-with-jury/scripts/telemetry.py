@@ -12,7 +12,7 @@ from scorecard import require
 FIELDS = {
     "input_tokens": ("input_tokens", "inputTokens", "prompt_tokens", "promptTokenCount"),
     "output_tokens": ("output_tokens", "outputTokens", "completion_tokens", "candidatesTokenCount"),
-    "cached_input_tokens": ("cached_input_tokens", "cache_read_input_tokens", "cacheReadTokens", "cachedContentTokenCount"),
+    "cached_input_tokens": ("cached_input_tokens", "cache_read_tokens", "cache_read_input_tokens", "cacheReadTokens", "cachedContentTokenCount"),
     "cache_write_tokens": ("cache_write_tokens", "cache_creation_input_tokens", "cache_write_input_tokens", "cacheCreationTokens"),
     "reasoning_tokens": ("reasoning_tokens", "reasoning_output_tokens", "thinking_tokens", "thoughtsTokenCount"),
     "total_tokens": ("total_tokens", "totalTokens", "totalTokenCount"),
@@ -117,6 +117,7 @@ def agy_turns(generations, tasks):
     fields = {2:"input_tokens", 3:"output_tokens", 5:"cached_input_tokens", 9:"reasoning_tokens"}
     total = dict.fromkeys(fields.values(), 0)
     previous = total.copy()
+    observed = None
     for expected, (idx, blob) in enumerate(generations):
         require(idx == expected and len(output) < len(stages), "Unexpected generation")
         chats = [v for k,v in wire(blob) if k == 1]
@@ -124,8 +125,9 @@ def agy_turns(generations, tasks):
         chat = list(wire(chats[0]))
         models = [v for k,v in chat if k==19]
         packets = [v for k,v in chat if k==4]
-        require(models in ([b"gemini-4-helium"], [b"gemini-helium"]) and len(packets)==1,
+        require(models in ([b"gemini-4-helium"], [b"gemini-helium"], [b"gemini-4-neon"]) and observed in (None, models) and len(packets)==1,
                 "Unverified model or usage")
+        observed = models
         counts = {}
         for k,v in wire(packets[0], scalars=True):
             if k in (2,3,4,5,9,10):
@@ -137,8 +139,13 @@ def agy_turns(generations, tasks):
             total[key] += counts.get(k,0)
         task = stages[len(output)]
         require(task["state"]=="received", "Incomplete receipt")
-        raw = counters(task["meta"]["reported_tokens"])
+        receipt = task["meta"]["reported_tokens"]
+        raw = counters(receipt)
         if all(raw.get(k)==total[k] for k in ("input_tokens","output_tokens","reasoning_tokens")):
+            for alias in FIELDS["cached_input_tokens"]:
+                if alias in receipt:
+                    require(type(receipt[alias]) is int and receipt[alias]==total["cached_input_tokens"],
+                            "Conflicting cache receipt")
             require(raw.get("total_tokens")==total["input_tokens"]+total["output_tokens"]
                     and raw.get("cached_input_tokens",total["cached_input_tokens"])==total["cached_input_tokens"],
                     "Inconsistent CLI usage")
@@ -218,7 +225,7 @@ def estimate(catalog, provider, model, usage):
     """Linear USD per million. Codex cached input is a subset of input."""
     if provider not in ("claude", "codex", "antigravity") or not model:
         return None
-    if provider == "antigravity" and model != "gemini-helium":
+    if provider == "antigravity" and model not in ("gemini-helium","gemini-4-neon"):
         return None
     key = {"claude": "anthropic", "codex": "openai", "antigravity": "google"}[provider]
     rates = catalog[key]["models"][model]["cost"]
@@ -297,7 +304,10 @@ def benchmark(status, keys, args):
     if len(agy)==1 and getattr(args,"command",None)=="accounting":
         try:
             requested = status["routes"]["B"].get("model")
-            require(not requested or re.fullmatch(r"gemini-(4-)?helium(-(low|medium|high|xhigh))?", requested),
+            neon = agy[0] == "gemini-4-neon"
+            api_model = "gemini-4-neon" if neon else "gemini-helium"
+            pattern = r"gemini-4-neon" if neon else r"gemini-(4-)?helium"
+            require(not requested or re.fullmatch(pattern + r"(-(low|medium|high|xhigh))?", requested),
                     "Dispatch mismatch")
             agy_usage = agy_turns(generations,status["tasks"])
         except errors:
@@ -339,8 +349,8 @@ def benchmark(status, keys, args):
         source = meta.get("model_source", "cli") if model else None
         hints, flags, sources, match = [], [], [], None
         if task["state"] == "received":
-            if s == "B" and phase in agy_usage and model in (None, agy[0], "gemini-helium"):
-                model, source = "gemini-helium", "agy-generations"
+            if s == "B" and phase in agy_usage and model in (None, agy[0], api_model):
+                model, source = api_model, "agy-generations"
             if s == "C" and turns:
                 match = turns.get(keys.get((s, phase)))
                 if match:
@@ -391,6 +401,7 @@ def benchmark(status, keys, args):
                 else:
                     flags.append("invalid Codex delta or baseline" if reason.startswith("cli-") else reason)
             elif match:
+                basis = "child-turn"
                 usage = match.get("tokens", {})
             scope = "unknown" if provider == "antigravity" or not usage else "turn"
             if source == "agy-generations":
@@ -419,7 +430,7 @@ def benchmark(status, keys, args):
             if basis:
                 rows[-1]["counter_source"] = basis
             if basis == "agy-generations" and estimate_source == "models.dev":
-                rows[-1]["pricing_assumption"] = "Gemini Helium text API equivalent, including thinking"
+                rows[-1]["pricing_assumption"] = model+" text API equivalent, including thinking"
                 rates = catalog["google"]["models"][model]["cost"]
                 rows[-1]["per_million"] = {key:money(rates.get(key)) for key in ("input","cache_read","output")}
             continue

@@ -4,7 +4,7 @@ Give each reviewer the same decision and let them choose how to investigate it. 
 
 [Demo](#try-the-demo) · [Install](#install) · [Playbook](skills/review-with-jury/references/routing.md) · [Configure](docs/configuration.md) · [Privacy](SECURITY.md)
 
-## Stackview and Route Work · v0.5.0
+## Stackview and Route Work · v0.5.1
 
 Use **Review with Jury** for independent judgments and [**Route Work**](skills/route-work/SKILL.md) for scoped tasks and integration. Both share **Stackview**, a private dashboard for activity, balances and plan comparisons.
 
@@ -14,6 +14,11 @@ Use **Review with Jury** for independent judgments and [**Route Work**](skills/r
 4. Expand **Insights** for observations about your filtered tasks. Follow a link to inspect the evidence before acting on a suggestion.
 
 [Dashboard guide](docs/stackview.md) · [Release notes](CHANGELOG.md) · [Provider onboarding](skills/review-with-jury/references/onboarding.md)
+
+### Receipt recovery and usage forecasting
+
+- [Recover missing measurements](docs/stackview.md#recover-missing-measurements) from saved reviews without starting a model session. Preview matches with `python3 "$J" dashboard --recover "$RUN"`. Add `--apply` to fill gaps in local history. Set `J` to the reviewer’s `scripts/jury.py` and `RUN` to an indexed, closed review directory.
+- [Forecast to reset](docs/stackview.md#forecast-to-reset) in **Trends** compares recent account usage with the pace available until each allowance resets. Expand a window to check the sample size, time span and reset time.
 
 ## Learn once, recheck what matters
 
@@ -58,10 +63,10 @@ Use Python 3.10 or newer. Choose **one** installation method. If you already hav
 
 **ZIP installation**
 
-- [Both skills with Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.0/stackview.zip) includes Review with Jury and Route Work.
-- [Review with Jury + Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.0/review-with-jury.zip) is the standalone reviewer.
+- [Both skills with Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.1/stackview.zip) includes Review with Jury and Route Work.
+- [Review with Jury + Stackview](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.1/review-with-jury.zip) is the standalone reviewer.
 
-Check the download against [SHA256SUMS](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.0/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+Check the download against [SHA256SUMS](https://github.com/michaelblum/review-with-jury/releases/download/v0.5.1/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
 
 **Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
@@ -70,7 +75,7 @@ python3 tools/install.py --host codex --with-router --dry-run
 python3 tools/install.py --host codex --with-router
 ```
 
-[Repository](https://github.com/michaelblum/review-with-jury) · [Published releases](https://github.com/michaelblum/review-with-jury/releases). [v0.5.0 source](https://github.com/michaelblum/review-with-jury/archive/refs/tags/v0.5.0.zip) includes the installer, tests and documentation.
+[Repository](https://github.com/michaelblum/review-with-jury) · [Published releases](https://github.com/michaelblum/review-with-jury/releases). [v0.5.1 source](https://github.com/michaelblum/review-with-jury/archive/refs/tags/v0.5.1.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |

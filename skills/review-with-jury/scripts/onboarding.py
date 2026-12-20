@@ -112,7 +112,7 @@ def trend(row, history):
         old = history.get(key, {})
         points = old.get("points", [])
         # Time-only labels can repeat on another day.
-        horizon = 5 if re.search("session|five.hour|300min", key, re.I) else 168
+        horizon = 5 if re.search("session|five.hour|300min|5.hour", key, re.I) else 168
         if old.get("reader") != row["reader"] or old.get("reset") != w["reset"] or (
                 points and points[-1][1] > w["used_pct"]):
             points = []
@@ -225,6 +225,7 @@ def remember(rows, include=False):
                 store[seat]["_observation"] = observation
                 row["bank_observation"] = observation
             if include:
+                row["forecast"] = {k:{str(h):forecast(k,v,h) for h in (1,24,168)} for k,v in current.items()}
                 row["history"] = {k:v["points"] for k,v in current.items()}
                 row["events"] = events[:24]
         if store:
@@ -320,3 +321,62 @@ def setup(args):
                 accounts=inspect(seats, False) if args.usage else {},
                 next_step="Check active accounts and gaps in usage." if seats else
                 "No provider found on PATH. Inspect native and MCP routes and register verified ones with --auto --host-tool.")
+
+
+def reset_instant(value, at, horizon):
+    """Normalize explicit offset timestamps or unambiguous zoned CLI labels."""
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    if type(value) in (float,int):
+        end = datetime.fromtimestamp(value,timezone.utc)
+    elif isinstance(value,str) and re.match(r"^\d{4}-\d\d-\d\dT",value):
+        end = datetime.fromisoformat(value.replace("Z","+00:00"))
+    else:
+        m = re.fullmatch(r"(?:(\w{3}) (\d{1,2}) at )?(\d{1,2})(?::(\d\d))?\s*([ap]m) \(([A-Za-z_/+-]+)\)",str(value),re.I)
+        if not m:
+            return None
+        month,day,hour,minute,half,zone = m.groups()
+        if not 1 <= int(hour) <= 12 or (not month and horizon > 5):
+            return None
+        local = at.astimezone(ZoneInfo(zone))
+        date = local.date()
+        if month:
+            number = "jan feb mar apr may jun jul aug sep oct nov dec".split().index(month.lower())+1
+            date = date.replace(year=date.year+int(number<date.month),month=number,day=int(day))
+        end = datetime(date.year,date.month,date.day,int(hour)%12+12*(half.lower()=="pm"),
+                       int(minute or 0),tzinfo=local.tzinfo)
+        if not month and end <= local:
+            end += timedelta(days=1)
+        if end.utcoffset()!=end.replace(fold=1).utcoffset():
+            return None
+    if end.tzinfo and 0 < (end-at).total_seconds() <= horizon*3600:
+        return end.astimezone(timezone.utc)
+
+
+def forecast(name, series, lookback):
+    """Extrapolate one uninterrupted segment from its last measurement."""
+    try:
+        points = series["points"]
+        at = datetime.fromisoformat(points[-1][0])
+        used = points[-1][1]
+        horizon = 5 if re.search("session|five.hour|300min|5.hour",name,re.I) else 168
+        end = reset_instant(series["reset"],at,horizon)
+        if not end or not 0 <= used <= 100:
+            return {}
+        hours = (end-at).total_seconds()/3600
+        result = dict(reset=end.isoformat(),pace=(100-used)/hours)
+        recent = [(datetime.fromisoformat(t),v) for t,v in points
+                  if 0 <= (at-datetime.fromisoformat(t)).total_seconds() <= lookback*3600]
+        span = (at-recent[0][0]).total_seconds()/3600
+        if len(recent)<3 or span<0.25 or any(a>=b or u>v for (a,u),(b,v) in zip(recent,recent[1:])):
+            return result
+        rate = (used-recent[0][1])/span
+        result.update(rate=rate,minutes=round(span*60),samples=len(recent))
+        if rate>0:
+            from datetime import timedelta
+            result["left"] = max(0,100-used-rate*hours)
+            if rate > result["pace"]:
+                result["empty"] = (at+timedelta(hours=(100-used)/rate)).isoformat()
+        return result
+    except (KeyError,ValueError,OverflowError,TypeError,IndexError,OSError):
+        return {}

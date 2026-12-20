@@ -96,9 +96,7 @@ def index(root, access, status, group=None, name=None, codex_log=None, agy_db=No
             return
         group = group or run.get("project","Unassigned")
         name = name or run.get("title") or run["profile"].title()+" review"
-    args = SimpleNamespace(run=root,refresh=False,billing=root/"private"/"unused-profile",
-                           codex_log=codex_log,agy_db=agy_db,supplement=[],max_age=30,
-                           prices=None,as_of=None,out=None,index_only=True)
+    args = index_args(root,codex_log,agy_db)
     data = rates.snapshot(args,access,status)
     info = status(root)
     require(info["closed"],"Only index closed reviews")
@@ -129,3 +127,103 @@ def best_effort(func,*args):
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def find_rollout(info, keys, sessions):
+    """Only inspect candidate headers on dispatch dates. Require unique assignment evidence."""
+    from datetime import timedelta
+    handle = info["sessions"].get("C")
+    if not handle:
+        return None
+    cli = info["routes"]["C"]["route"] == "cli"
+    days = set()
+    for task in info["tasks"]:
+        if task["seat"] == "C":
+            at = datetime.fromisoformat(task["issued"].replace("Z","+00:00"))
+            for offset in (-1,0,1):
+                days.add((at + timedelta(days=offset)).strftime("%Y/%m/%d"))
+    found = []
+    for day in days:
+        for file in (sessions/day).glob("*.jsonl"):
+            try:
+                if file.is_symlink() or not file.is_file() or file.stat().st_size > 128*1024**2:
+                    continue
+                with file.open(encoding="utf8") as stream:
+                    meta = json.loads(stream.readline(2**20))["payload"]
+                if meta.get("id" if cli else "agent_path") != handle:
+                    continue
+                if telemetry.codex_turns(file,handle,keys,cli=cli):
+                    found.append(file)
+            except (ValueError,KeyError,TypeError,AttributeError,OSError,StopIteration,RecursionError):
+                continue
+    return found[0] if len(found)==1 else None
+
+
+def recover(root, access, status, apply=False, codex_log=None, agy_db=None, price_run=None):
+    """Replay trusted closed runs locally. Never replace existing measurements."""
+    import rates
+    info = status(root)
+    key = info["run"]
+    require(info["closed"] and telemetry.label(key) and "/" not in key,"Expected closed review")
+    ledger = settings.HOME/"activity"/(key+".json")
+    require(not ledger.is_symlink() and not ledger.parent.is_symlink() and ledger.is_file(),
+            "Index this run first")
+    original = ledger.read_bytes()
+    rows = json.loads(original)
+    expected = {(settings.PROVIDERS[t["seat"]],t["step"],t["issued"],t["state"]) for t in info["tasks"]}
+    require(len(rows)==len(expected) and all(r["run"]==key and r["skill"]=="Review with Jury" for r in rows)
+            and {(r["provider"],r["stage"],r["issued"],r["state"]) for r in rows}==expected,
+            "Activity differs from run")
+    if price_run:
+        folder = price_run/"private"
+        stamp = telemetry.load(folder/"usage-start.json")["sources"]["rates"]["as_of"]
+        require(telemetry.fresh(stamp,30),"Price snapshot expired")
+        catalog = telemetry.load(folder/"prices.json")
+    pending = [r for r in rows if r.get("tokens") is None and r["state"]=="received"]
+    if pending:
+        if not codex_log and any(r["provider"]=="codex" for r in pending):
+            with access(root) as (db,_):
+                keys = [k for k, in db.execute("SELECT key FROM tasks WHERE seat='C'")]
+            sessions = Path(os.environ.get("CODEX_HOME",Path.home()/".codex"))/"sessions"
+            codex_log = find_rollout(info,keys,sessions)
+        handle = info["sessions"].get("B")
+        if not agy_db and handle and telemetry.label(handle) and "/" not in handle:
+            agy_db = Path.home()/".gemini/antigravity-cli/conversations"/(handle+".db")
+        turns = rates.snapshot(index_args(root,codex_log,agy_db),access,status)["turns"]
+    recovered = {}
+    for r in pending:
+        t = next(x for x in turns if (x["provider"],x["stage"])==(r["provider"],r["stage"]))
+        n = tokens(r["provider"],t["counts"])
+        if n is None or not t["safe"] or not t["model"] or r.get("model") not in (None,t["model"]):
+            continue
+        r.update(counts=t["counts"],tokens=n,model=t["model"],basis=t["basis"] or "receipt",
+                 safe=True,recovered=True)
+        if r.get("usd") is None:
+            r["usd"] = t["usd"]
+        provider = r["provider"]
+        recovered[provider] = recovered.get(provider,0)+1
+    priced = 0
+    if price_run:
+        for r in rows:
+            if r.get("usd") is not None or not r.get("safe") or r.get("tokens") is None:
+                continue
+            try:
+                usd = telemetry.estimate(catalog,r["provider"],r["model"],r["counts"])
+            except (KeyError,ValueError,TypeError):
+                continue
+            if usd is not None:
+                r.update(usd=usd,price_date=stamp)
+                priced += 1
+    if apply and (recovered or priced):
+        require(os.environ.get("JURY_NO_HISTORY")!="1" and ledger.read_bytes()==original,
+                "History disabled or changed")
+        save(key,rows)
+    return dict(project=rows[0]["project"],mode="apply" if apply else "preview",recovered=recovered,priced=priced,
+                missing=sum(r.get("tokens") is None for r in rows),
+                added_tokens=sum(r.get("tokens") or 0 for r in pending))
+
+
+def index_args(root,codex_log,agy_db):
+    return SimpleNamespace(run=root,refresh=False,billing=root/"private"/"unused-profile",
+                           codex_log=codex_log,agy_db=agy_db,supplement=[],max_age=30,
+                           prices=None,as_of=None,out=None,index_only=True)

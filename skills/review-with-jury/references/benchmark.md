@@ -16,7 +16,7 @@ Use `discover` to see local paths. After trusting them, `discover --probe --docs
 
 ## Billing editor
 
-Use `rates --usage` or **Refresh usage** for a read-only account snapshot. Current account windows are separate from historical run costs. Use `rates RUN --agy-db FILE --codex-log FILE` for turn comparisons. Antigravity accounting can reconcile a matching Helium-only conversation against every receipt before estimating Gemini Helium text API prices. Thinking is included in output. Cache reads are additional to new input. Keep exports private.
+Use `rates --usage` or **Refresh usage** for a read-only account snapshot. Current account windows are separate from historical run costs. Use `rates RUN --agy-db FILE --codex-log FILE` for turn comparisons. Antigravity accounting can reconcile a matching single-model Helium or Gemini 4 Neon conversation against every receipt before estimating text API prices. Thinking is included in output. Cache reads are additional to new input. Keep exports private.
 
 Run `python3 "$J" rates --refresh` to edit the private plan configuration. Optionally add a saved RUN and `--codex-log FILE` for receipt pricing. Omit --refresh to stay offline. The loopback editor saves only after confirmation. Stop it with Ctrl+C. Use --billing FILE for an alternate profile or --out FILE for a portable private HTML comparison with a billing.json download. Import supports per-provider CodeBurn plans and the skill’s billing profiles.
 

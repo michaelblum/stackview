@@ -25,3 +25,5 @@ Version 0.4 tests billing profile validation, stale saves, local request checks,
 ### Stackview release checks
 
 Install both skills under a temporary directory with --with-router. Compare the two entry points using dashboard --out with an isolated home. Check grouped, line, stacked and table settings across reloads, dark and light appearance, narrow screens, a single active period, missing counters and filters with no tasks. Open an insight and verify the selected evidence against the underlying records. Confirm the ZIPs include the SVG, the unrendered template and the license notices, and exclude generated activity and preferences.
+
+For receipt recovery, check preview isolation, duplicate rollout rejection, cumulative cache totals, unchanged existing measurements and a second apply with no additions. For forecasts, test early depletion, positive headroom, flat samples, partial history, refills and expired resets. Use synthetic data for tests and packaging.

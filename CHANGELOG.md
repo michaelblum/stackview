@@ -1,5 +1,12 @@
 # Release notes
 
+## v0.5.1 · 2026-12-20
+
+- Preview and apply offline receipt recovery for indexed reviews. Inspect recovered tasks in Overview → Insights. Existing measurements and original run files stay intact.
+- Match native Codex rollouts by child identity and assignment markers. Reconcile Gemini 4 Neon generations and older cache counters alongside Helium.
+- Forecast each quota window independently in Trends. Expand a forecast to compare recent usage with the pace available until reset.
+- Both ZIPs include the updated dashboard. Upgrade the skill folders together if you use Route Work.
+
 ## v0.5.0 · 2026-12-20
 
 - Stackview brings review and routed activity into a shared local dashboard. Compare tasks, worker time, tokens and priced API equivalents. Explore filtered insights and inspect the supporting records.
