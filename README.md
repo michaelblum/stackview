@@ -6,6 +6,18 @@ Ask Claude Code, Antigravity and Codex to review the same work independently. Ch
 
 [Try a demo](#try-the-demo) · [Install](#install) · [Configure](docs/configuration.md) · [Sample scorecard](examples/scorecard.md) · [Privacy](SECURITY.md)
 
+## What changed in v0.2.0
+
+**Critique** gives professional judgment and personal taste their own place alongside factual review. A factual correction can block publication while a minority preference can still inspire the final direction. The scorecard counts disagreements separately. It never treats popularity as evidence of quality.
+
+```text
+Use $review-with-jury in full critique mode on these two invitations.
+First read them as a newcomer. Then compare voice, local detail and
+welcome against the event sheet. Keep dissent and challenge the preferred line.
+```
+
+**Benchmark** reports elapsed time, stage completion, entry models and effort. **Accounting** separately reports token counters and optional price estimates. Only rounds and time govern a review. Local readers can supplement missing data after the run without another dispatch. See [benchmarking and free tools](docs/benchmark.md).
+
 ## Try the demo
 
 From the extracted repository, with Python 3.10 or newer, run either command. No dependencies, account, network connection or model calls are needed for the demo.
@@ -55,6 +67,22 @@ python3 tools/install.py --host codex
 
 For a manual install, extract the [standalone skill ZIP](https://github.com/michaelblum/review-with-jury/releases/latest/download/review-with-jury.zip) into the personal skills directory above, or copy the complete [skill folder](skills/review-with-jury/) into the appropriate directory. Reload skill discovery if necessary. [Try without installing](PROMPT.md).
 
+### Upgrade from v0.1.0
+
+Move the previous skill folder outside all skills directories before installing. Retain it for rollback. Verify the new installation with a fresh conversation and a preflight. Keep existing run directories separate. Old runs can be benchmarked with fewer metadata fields.
+
+## Choose a panel without writing a prompt
+
+```sh
+J=skills/review-with-jury/scripts/jury.py
+python3 "$J" discover
+# After checking the paths, open the guided picker
+python3 "$J" discover --probe --docs --choose panel.local.json
+python3 "$J" plan --host codex --config panel.local.json --probe
+```
+
+The picker uses current CLI options and checks public provider references. Catalog and documentation lookups may contact providers. It sends no review prompt. Accept the defaults for any settings you prefer to leave to the reviewer. [How discovery works](docs/configuration.md#guided-selection)
+
 ## First conversation
 
 Start with a preflight. The script checks paths and, when requested, local help. It cannot prove that an account has access to a model.
@@ -81,7 +109,7 @@ any disagreement and give me a scorecard. Do not change the code.
 | verify | Blind inspection, independent review, targeted checks | 3 | 30 min |
 | full | Verify plus one final challenge | 4 | 60 min |
 
-Select **general**, **code**, **product** or **assessment**. Add a private Markdown rubric, set a budget of 5–90 minutes and pin model IDs and effort per provider if desired. The default uses each provider's configured model. CLI jobs run concurrently. The host can manage its own fresh, isolated juror. An approved desktop handoff is a last resort.
+Select **general**, **code**, **product**, **assessment** or **critique**. Add a private Markdown rubric, set a budget of 5–90 minutes and pin model IDs and effort per provider if desired. The default uses each provider's configured model. CLI jobs run concurrently. The host can manage its own fresh, isolated juror. An approved desktop handoff is a last resort.
 
 [Configuration and CLI examples](docs/configuration.md) · [How to evaluate the jury](skills/review-with-jury/references/evaluation.md) · [Validation](VALIDATION.md)
 

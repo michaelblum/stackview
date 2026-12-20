@@ -1,6 +1,6 @@
 ---
 name: review-with-jury
-description: "Coordinate independent reviews of code, products, assessments or documents. Use when the user requests a jury, a cross-model comparison, or a review-with-jury preflight. Separate the foreman from each reviewer. Keep setup, demo and planning free of juror calls."
+description: "Coordinate independent reviews of code, products, assessments or documents. Use when the user requests a jury, a cross-model comparison, a critique of taste or professional judgment, or a review-with-jury preflight. Separate the foreman from each reviewer. Keep setup, demo and planning free of juror calls."
 license: MIT
 ---
 
@@ -23,6 +23,8 @@ python3 "$J" plan --host codex --probe
 
 Use `--native` only when the host can provide a fresh, independent child under the required settings with follow-up, status and cancellation. The helper reserves that seat. The foreman operates it. Report missing tools and unknown capabilities. Do not infer login, model availability or native access from a requested route.
 
+For model selection, use [discovery](references/benchmark.md) and the host’s native model list. Inspect paths with `python3 "$J" discover`. When online configuration is requested, check current official references and trusted CLI catalogs with `discover --probe --docs`. Offer available choices through structured controls or a saved config. Defaults are fine. Never assume CLI choices apply to native children. Offline preflight stays local.
+
 ## Set the budget before dispatch
 
 | Mode | Steps in order | Default total | Cap per juror |
@@ -42,13 +44,15 @@ python3 "$J" status "$RUN"
 
 Honor the absolute deadlines in status. Never restart the clock. The last portion is reserved for reporting. Never wait for unanimity or grant extra attempts.
 
+Use critique for design, voice, originality or taste. Freeze audience and constraints before the walkthrough. Withhold the rubric and your own preference until independent review. Read [benchmark guidance](references/benchmark.md) for optional local telemetry. Record only entry-point dispatches and reliable measurements. Never quiz reviewers about model identity or hidden delegation.
+
 ## Run a step
 
 The helper reads [assignments](references/assignments.md) and adds the matching instructions. Give it one neutral UTF-8 brief for each step. Share the minimum necessary material. Keep the original reviews, answer key, reference evidence, state database and foreman's notes private.
 
 - **walk** — the end user's task and ordinary resources only. Require an honest account of what was actually inspected. No hidden scoring or implementation details.
 - **review** — supplied criteria, permitted evidence, source excerpts or a sanitized diff. Independently review the same artifact. Preserve each report before sharing findings.
-- **check** — anonymize up to six consequential claims, including plausible singletons and a shared assumption. Have another juror try to disprove each. Omit names, counts and the preferred answer.
+- **check** — anonymize up to six consequential claims or competing preferences, including plausible singletons and a shared assumption. Have another juror try to disprove each. Omit names, counts and the preferred answer.
 - **decide** — at most three remaining decisions that another piece of evidence might change. One rebuttal and one private final judgment each. Stop.
 
 Set STEP to the current step from status. Write the brief in the run's private folder. Add `--extra A=FILE` only for seat-specific logistics.
@@ -71,4 +75,9 @@ When ready use `advance RUN STEP "reason"` or `close RUN STEP "reason"`. Supply 
 
 ## Report
 
-Follow the evaluation reference. Preserve original claim IDs, independent evidence, valid minority concerns and facts separately from remedies. Fill `RUN/private/findings.csv` with adjudicated claims. Use `score RUN` for JSON and `score RUN --format html --out FILE` for a local summary. Explain any missing evidence or unverified provider. Give up to three priority actions and say whether the extra review stages earned their cost. Do not implement changes.
+Follow the evaluation reference. Preserve original claim IDs, independent evidence, valid minority concerns and facts separately from remedies. Fill `RUN/private/findings.csv` with adjudicated claims. Use `score RUN` for JSON and `score RUN --format html --out FILE` for a local summary. Explain any missing evidence or unverified provider. Give up to three priority actions and say whether the extra rounds were worth the time. Do not implement changes.
+
+
+For critique, give facts, professional judgment and taste equal consideration. Populate private/judgments.csv as described in [evaluation](references/evaluation.md). Preserve each original preference and dissent, even when a choice is made. Use private/findings.csv only for factual claims. Include a reasoned recommendation beyond the scorecard. Run `python3 "$J" benchmark "$RUN"` for entry-point timing and metadata. Keep raw identifiers private and disclose coverage gaps.
+
+Budgets use only rounds and elapsed time. Keep optional `accounting` separate from the benchmark, judgments and stopping decisions.

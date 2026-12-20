@@ -1,5 +1,6 @@
 """Provider-specific plans, commands and result decoders. No model requests on discovery."""
 import json
+import telemetry
 import os
 from pathlib import Path
 import re
@@ -80,6 +81,15 @@ def plan(cfg):
         with ThreadPoolExecutor(max_workers=3) as pool:
             for spec, problem in zip(cli, pool.map(probe, cli)):
                 spec["help_checked"] = True
+                if not problem:
+                    try:
+                        info = subprocess.run([spec["executable"], "--version"], timeout=4,
+                                              stdin=subprocess.DEVNULL, capture_output=True)
+                        version = re.search(rb"\b\d+\.\d+\.\d+(?:-[\w.-]+)?", info.stdout[:256])
+                        if version and not info.returncode:
+                            spec["version"] = version.group().decode("ascii")
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
                 if problem:
                     spec.update(route="unavailable", reason=problem)
     return seats
@@ -115,6 +125,7 @@ def argv(spec, phase, handle=None):
 
 def decode(spec, payload, previous=None):
     provider = spec["provider"]
+    source = "cli"
     reported, usage, result, handle, effort = None, {}, None, None, None
     if provider == "codex":
         completed = False
@@ -140,8 +151,8 @@ def decode(spec, payload, previous=None):
         require(completed, "Missing completed Codex turn.")
     else:
         doc = json.loads(payload)
-        usage = doc.get("usage", {})
-        reported = doc.get("model")
+        usage = doc.get("usage") or doc.get("usageMetadata") or {}
+        reported = doc.get("model") or doc.get("modelId") or doc.get("modelVersion")
         effort = doc.get("effort")
         if provider == "claude":
             require(doc.get("is_error") is False and doc.get("subtype", "success") == "success",
@@ -151,6 +162,7 @@ def decode(spec, payload, previous=None):
             used = doc.get("modelUsage", {})
             if not reported and isinstance(used, dict) and len(used) == 1:
                 reported = next(iter(used))
+                source = "single-usage-label"
         else:
             require(doc.get("status") == "SUCCESS", "Antigravity reported a failed turn.")
             result, handle = doc.get("response"), doc.get("conversation_id")
@@ -159,15 +171,18 @@ def decode(spec, payload, previous=None):
     require(isinstance(result, str) and result.strip(), "Empty final report.")
     if isinstance(reported, dict):
         effort = reported.get("effort", effort)
-        reported = reported.get("id")
-    require(not reported or not spec["model"] or reported == spec["model"],
+        reported = reported.get("id") or reported.get("name")
+    alias = provider == "claude" and spec["model"] in ("opus", "sonnet", "haiku", "fable")
+    resolved = alias and isinstance(reported, str) and reported.startswith("claude-" + spec["model"] + "-")
+    require(not reported or not spec["model"] or reported == spec["model"] or resolved,
             "Returned model differs from selected model.")
     require(not effort or not spec["effort"] or effort == spec["effort"],
             "Returned effort differs from selected effort.")
     # Only retain counters. Do not persist tool traces, environment data or raw CLI output.
-    counts = {k: v for k, v in usage.items()
-              if "token" in k.lower() and isinstance(v, (int, float))} if isinstance(usage, dict) else {}
-    return handle, result, dict(reported_model=reported, reported_effort=effort, reported_tokens=counts)
+    cost = telemetry.money(doc.get("total_cost_usd")) if provider == "claude" else None
+    return handle, result, dict(model_source=source, reported_model=telemetry.label(reported),
+                                reported_effort=telemetry.label(effort),
+                                reported_usd=cost, reported_tokens=telemetry.counters(usage))
 
 
 def terminate_owned(proc):

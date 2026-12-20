@@ -31,7 +31,7 @@ Run `python3 "$J" score "$RUN"`. Compare each juror, the deduplicated pool befor
 
 - Confirmed distinct findings, high-impact findings, unique discoveries, false alarms and unknowns. Compute precision over resolved claims only. Report recall only for a known independent issue set.
 - Confirmed gains and losses, mistaken dismissals, false alarms removed or introduced, and material changes to remedies during each additional step.
-- Per-seat elapsed time, overall wall time, foreman overhead, interruptions, route issues and usage or cost where available. Distinguish cumulative and per-turn counters. Do not add overlapping durations as wall time. Use unavailable when data is missing.
+- Per-seat elapsed time, overall wall time, foreman overhead, interruptions and route issues. Budget only rounds and elapsed time. Do not add overlapping durations as wall time. Use unavailable when data is missing.
 - Human decisions received and remaining validation work. For a blind human comparison, use similarly sized anonymized recommendations with order randomized. Never claim SME acceptance without evidence.
 - A recommendation to keep, simplify or remove each phase. State which conclusions remain tentative after one run. Increased agreement or higher scores alone cannot establish improvement.
 
@@ -40,3 +40,7 @@ Run `python3 "$J" score "$RUN"`. Compare each juror, the deduplicated pool befor
 Lead with the most important decision, blockers and at most three priority actions. Save supporting evidence, scope and coverage gaps, independent versus final judgments, minority views, source references, a sequenced plan with effort and acceptance tests, the jury scorecard, and reasons for stopping. Mark procedural isolation and any unconfirmed cancellation honestly.
 
 For simulations, state Ready for pilot, Revise before pilot, or Insufficient evidence using the governing criteria. Include strengths worth protecting, requirement-level compliance, 1–10 dimension ratings with supporting checks, and the mapping from each competency to behavior, captured data, deterministic scoring, defensible alternatives, partial credit, misconception-based distractors, answer cues, cognitive load and verification tests. Require human evidence before claiming actual assessment reliability or validity. For a general review, use the supplied acceptance criteria and relevant outcomes instead.
+
+## Critique
+
+Record judgment and taste in private/judgments.csv with a CSV writer. Leave predictions about untested user behavior unverified. Do not count preferences as defects, false alarms or votes for truth. For each recommendation use a J followed by 1–6 digits, kind judgment or taste, initial_by and opposed_by as disjoint sets of independent review seats joined by + (opposition may be blank), final adopt/decline/test/open, audience, rationale and strongest alternative. Avoid spreadsheet formula prefixes. Never count silence as disagreement. Keep new deliberation-only ideas in the narrative. The export shows IDs, kinds, decisions and counts only. In the human report explain the actual ideas, include minority views, and distinguish a foreman recommendation from stakeholder approval. Compare original and final options blind with target users before claiming an improvement in taste. For a taste-only review leave the factual ledger empty.

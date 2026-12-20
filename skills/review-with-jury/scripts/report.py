@@ -28,7 +28,14 @@ def rows(card):
                str(m["false_alarms"]), str(m["unverified"]), f"{v:.1%}" if v is not None else "—")
 
 
+def preferences(card):
+    for key, item in card.get("judgments", {}).items():
+        yield key + " · " + item["kind"], (f'{item["outcome"]} · {item["proponents"]} supporting · '
+                                            f'{item["dissenters"]} dissenting · outside factual ranking')
+
+
 def details(card):
+    yield from preferences(card)
     def ids(values):
         return ", ".join(values) if values else "none"
 
@@ -62,7 +69,7 @@ NOTE = ("Precision covers resolved findings only. The retrospective solo benchma
 
 def markdown(card, demo):
     if "status" in card:
-        return card["status"]
+        return "\n".join([card["status"], *(f"- {k} — {v}" for k,v in preferences(card))])
     out = ["# " + TITLE, "", "Synthetic example · No models called" if demo else "Run comparison", "",
            "| " + " | ".join(COLUMNS) + " |", "| --- |" + " ---: |" * (len(COLUMNS) - 1)]
     out.extend("| " + " | ".join(row) + " |" for row in rows(card))
@@ -73,7 +80,7 @@ def markdown(card, demo):
 
 def html(card, demo):
     if "status" in card:
-        return "<!doctype html><title>Empty scorecard</title><p>" + escape(card["status"]) + "</p>"
+        return "<!doctype html><meta charset=utf-8><title>Review with Jury</title><pre>" + escape(markdown(card, demo)) + "</pre>"
     template = (Path(__file__).resolve().parents[1] / "references" / "scorecard.html").read_text(
         encoding="utf-8")
     data = list(rows(card))
@@ -97,7 +104,7 @@ def html(card, demo):
 
 def output(card, args, demo=False):
     if args.format == "json":
-        text = json.dumps({"synthetic": demo, **card}, indent=2)
+        text = json.dumps(card if "schema" in card else {"synthetic": demo, **card}, indent=2)
     else:
         text = (html if args.format == "html" else markdown)(card, demo)
     payload = (text.rstrip() + "\n").encode("utf-8")

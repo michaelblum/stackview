@@ -14,6 +14,9 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import clients
+import capabilities
+import telemetry
+import judgments
 import settings
 import report
 from scorecard import COLUMNS, SEATS, STEPS, require, scores
@@ -45,6 +48,10 @@ def load_prompts(profile, rubric=None):
         sections["review"] = sections["audit"]
         if profile in ("code", "product"):
             sections["review"] += "\n\n" + sections[profile]
+    if profile == "critique":
+        sections["review"] = sections["critique"]
+        sections["check"] = sections["critique-check"]
+        sections["decide"] = sections["critique-decide"]
     if rubric:
         require(rubric.stat().st_size <= 131072, "Rubric exceeds 128 KiB.")
         extra = rubric.read_text(encoding="utf-8-sig").strip()
@@ -85,6 +92,8 @@ def init(root, args, cfg, seats):
         audit(db, "init", args.host)
     with (private / "findings.csv").open("x", encoding="utf-8", newline="") as f:
         csv.writer(f).writerow(COLUMNS)
+    with (private / "judgments.csv").open("x", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerow(judgments.COLUMNS)
     db.close()
     return status(root)
 
@@ -325,6 +334,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for command, help_text in [
+        ("discover", "List local paths, optional CLI choices and official reference coverage"),
         ("demo", "See a synthetic example without contacting providers"),
         ("plan", "Inspect the proposed routes without sending prompts"),
         ("init", "Create a private ledger without sending prompts"),
@@ -337,13 +347,29 @@ def main():
         ("exclude", "Mark a receipt unusable"),
         ("advance", "Seal this step and move to the next one"),
         ("close", "Stop accepting work and signal owned CLI jobs to exit"),
+        ("accounting", "Inspect usage and prices separately from the benchmark"),
+        ("benchmark", "Read local timing and model evidence without dispatch"),
         ("score", "Compare independently adjudicated claims"),
     ]:
         sub = commands.add_parser(command, help=help_text, allow_abbrev=False)
+        if command == "discover":
+            sub.add_argument("--probe", action="store_true", help="Query trusted CLI help and catalogs")
+            sub.add_argument("--docs", action="store_true", help="Check public provider reference pages")
+            sub.add_argument("--choose", type=Path, help="Interactively save a new JSON configuration")
+            continue
         if command not in ("plan", "demo"):
             sub.add_argument("run", type=Path)
         if command in ("plan", "init"):
             settings.add_flags(sub)
+        if command in ("accounting", "benchmark"):
+            if command == "accounting":
+                sub.add_argument("--prices", type=Path)
+                sub.add_argument("--as-of", help="Snapshot date YYYY-MM-DD")
+            for name in ("codex-log", "agy-db", "out"):
+                sub.add_argument("--" + name, type=Path)
+            sub.add_argument("--supplement", type=Path, action="append")
+            sub.add_argument("--max-age", type=int, default=30)
+            sub.set_defaults(format="json")
         if command in ("demo", "score"):
             sub.add_argument("--format", choices=["json", "markdown", "html"],
                              default="markdown" if command == "demo" else "json")
@@ -354,7 +380,7 @@ def main():
         if command == "init":
             sub.add_argument("--rubric", type=Path, help="Add Markdown criteria after the blind pass")
             sub.add_argument("--started-at", type=int, help="Unix seconds at the start of preflight.")
-        if command not in ("plan", "init", "status", "score", "demo"):
+        if command not in ("plan", "init", "status", "score", "demo", "benchmark", "accounting"):
             sub.add_argument("step", choices=STEPS)
         if command in ("bind","read","exclude"):
             sub.add_argument("seat",choices=SEATS)
@@ -369,6 +395,8 @@ def main():
             sub.add_argument("--partial",action="store_true")
     args = parser.parse_args()
     cmd = args.command
+    if cmd == "discover":
+        return emit(capabilities.discover(args))
     if cmd == "demo":
         return report.output(report.demo(), args, demo=True)
     if cmd in ("plan", "init"):
@@ -386,6 +414,11 @@ def main():
         return emit(init(root, args, cfg, routes))
     if cmd == "status":
         return emit(status(root))
+    if cmd in ("benchmark", "accounting"):
+        with access(root) as (db, _):
+            keys = {(s, p): key for s, p, key in db.execute("SELECT seat,step,key FROM tasks")}
+        emit_data = telemetry.benchmark(status(root), keys, args)
+        return report.output(emit_data, args)
     if cmd == "prepare":
         return emit(prepare(root,args))
     if cmd == "batch":
@@ -407,6 +440,9 @@ def main():
         else:
             stages = {step: len(responses(db,step)) for step in STEPS}
             card = scores(root / "private" / "findings.csv", responses(db,"review"), stages)
+            subjective = judgments.summarize(root / "private" / "judgments.csv", responses(db, "review"))
+            if subjective:
+                card["judgments"] = subjective
             return report.output(card, args)
 
 

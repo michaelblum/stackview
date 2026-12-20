@@ -1,0 +1,162 @@
+"""Trusted local surface discovery and optional public documentation checks."""
+import json
+import re
+import subprocess
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlsplit
+
+import clients
+import settings
+from scorecard import require
+
+DOCS = {
+    "claude": "https://code.claude.com/docs/en/cli-reference.md",
+    "antigravity": "https://antigravity.google/docs/cli/reference/",
+    "codex": "https://developers.openai.com/codex/cli/reference/",
+}
+HOSTS = {urlsplit(url).hostname for url in DOCS.values()} | {"learn.chatgpt.com", "platform.claude.com"}
+
+
+class OfficialOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        u = urlsplit(newurl)
+        if u.scheme == "https" and u.hostname in HOSTS:
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+        return None
+
+
+def documentation(provider):
+    url = DOCS[provider]
+    result = dict(url=url, status="unavailable", switches=[])
+    try:
+        client = urllib.request.build_opener(OfficialOnly)
+        request = urllib.request.Request(url, headers={"User-Agent": "review-with-jury/0.2.0"})
+        with client.open(request, timeout=6) as page:
+            body = page.read(3000000).decode("utf-8", "replace")
+            switches = ("--model", "--effort", "--sandbox", "model_reasoning_effort", "--permission-mode")
+            result.update(status="read" if "--model" in body else "unrecognized",
+                          switches=[flag for flag in switches if flag in body])
+    except (OSError, ValueError, TimeoutError):
+        pass
+    return result
+
+
+def read(binary, *args):
+    try:
+        proc = subprocess.run([binary, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=12, shell=False)
+        if proc.returncode == 0 and len(proc.stdout) < 16000000:
+            return proc.stdout.decode("utf-8", "replace")
+    except (subprocess.TimeoutExpired, OSError):
+        pass
+    return ""
+
+
+def parse(provider, help_text, catalog=""):
+    models = {}
+    match = re.search(r"--effort\s+(.{0,230})", help_text, re.S)
+    efforts = []
+    if match:
+        values = re.search(r"\(([a-z]+(?:[,|]\s*[a-z]+)+)\)", match[1])
+        if values:
+            efforts = [v for v in re.split(r"[,|]\s*", values[1]) if v in settings.EFFORTS]
+    if provider == "claude":
+        section = re.search(r"--model\s+(.{0,300}?)\n\s*-[a-z-]", help_text, re.S)
+        if section:
+            for alias in re.findall(r"['\x60]([a-z][a-z0-9.-]+)['\x60]", section[1]):
+                models[alias] = efforts
+    elif provider == "antigravity":
+        for line in catalog.splitlines():
+            model, sep, _ = line.partition("\t")
+            if sep and settings.MODEL.fullmatch(model) and ".." not in model:
+                models[model] = efforts
+    else:
+        try:
+            for m in json.loads(catalog)["models"]:
+                if m.get("visibility") == "list" and settings.MODEL.fullmatch(m["slug"]):
+                    models[m["slug"]] = [r["effort"] for r in m["supported_reasoning_levels"]
+                                         if r["effort"] in settings.EFFORTS]
+        except (KeyError, TypeError, ValueError, AttributeError):
+            models = {}
+    return models, efforts
+
+
+def inspect(provider, binary, docs):
+    row = dict(provider=provider, path=binary, models={}, efforts=[], catalog="unavailable",
+               documentation=documentation(provider) if docs else dict(url=DOCS[provider], status="offline"))
+    if not binary:
+        return row
+    help_text = read(binary, "--help")
+    raw = ""
+    if provider == "codex":
+        if re.search(r"(?m)^\s*debug\s+", help_text) and re.search(
+                r"(?m)^\s*models\s+", read(binary, "debug", "--help")):
+            raw = read(binary, "debug", "models")
+            row["catalog"] = "codex debug models"
+            if not parse(provider, help_text, raw)[0] and "--bundled" in read(binary, "debug", "models", "--help"):
+                raw = read(binary, "debug", "models", "--bundled")
+                row["catalog"] = "bundled fallback"
+    elif provider == "antigravity" and re.search(r"(?m)^\s*models\s+", help_text):
+        raw = read(binary, "models")
+        row["catalog"] = "models"
+    if provider == "claude":
+        row["catalog"] = "help aliases"
+    models, efforts = parse(provider, help_text, raw)
+    if provider != "codex" and "--model" not in help_text:
+        models = {}
+    if not models:
+        row["catalog"] = "unavailable"
+    row.update(models=models, efforts=efforts)
+    return row
+
+
+def choose(prompt, values):
+    for i, entry in enumerate(values, 1):
+        print(f"  {i}. {entry}")
+    while True:
+        answer = input(prompt+" [1] ").strip() or "1"
+        if len(answer) < 8 and answer.isdecimal() and 1 <= int(answer) <= len(values):
+            return values[int(answer)-1]
+
+
+def configure(rows):
+    panel = choose("Panel", ["ABC", "AB", "AC", "BC", "A", "B", "C"])
+    mode = choose("Mode", ["verify", "quick", "full"])
+    profile = choose("Profile", list(settings.PROFILES))
+    minutes = choose("Budget in minutes", list(dict.fromkeys([settings.MODES[mode][0], 5, 10, 20, 30, 45, 60, 90])))
+    result = dict(seats=list(panel), mode=mode, minutes=minutes, profile=profile, models={}, efforts={})
+    for seat in panel:
+        row = rows[seat]
+        print(seat, row["provider"], row["catalog"], "docs", row["documentation"]["status"])
+        model = choose("Entry model", [None, *row["models"]])
+        if model:
+            result["models"][seat] = model
+        levels = row["models"].get(model, row["efforts"])
+        if levels:
+            effort = choose("Effort", [None, *levels])
+            if effort:
+                result["efforts"][seat] = effort
+    return result
+
+
+def discover(args):
+    paths = {s: clients.discover(cmd) for s, cmd in settings.BINARIES.items()}
+    if not args.probe:
+        require(not args.choose and not args.docs, "Inspect paths first, then add --probe.")
+        return paths
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = {s:pool.submit(inspect, provider, paths[s], args.docs)
+                for s,provider in settings.PROVIDERS.items()}
+        rows = {s: job.result() for s, job in jobs.items()}
+    if args.choose:
+        require(not args.choose.exists(), "Choose a new config filename.")
+        print("A Claude Code, B Antigravity, C Codex. None keeps the provider default.")
+        try:
+            config = configure(rows)
+        except EOFError:
+            raise ValueError("Selection cancelled. No settings saved.") from None
+        with args.choose.open("x", encoding="utf-8") as f:
+            json.dump(config, f, indent=2)
+        return config
+    return rows

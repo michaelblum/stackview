@@ -10,7 +10,7 @@ from scorecard import SEATS, require
 PROVIDERS = {"A": "claude", "B": "antigravity", "C": "codex"}
 BINARIES = {"A": "claude", "B": "agy", "C": "codex"}
 HOSTS = tuple(PROVIDERS.values())
-PROFILES = ("general", "code", "product", "assessment")
+PROFILES = ("general", "code", "product", "assessment", "critique")
 MODES = {
     "quick": (10, {"review": 80}),
     "verify": (30, {"walk": 22, "review": 50, "check": 80}),
@@ -18,7 +18,7 @@ MODES = {
 }
 ALLOWED = {"seats", "mode", "profile", "minutes", "models", "efforts"}
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:+/-]{0,150}")
-EFFORTS = ("low", "medium", "high", "xhigh", "max")
+EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent")
 
 
 def seat(name):

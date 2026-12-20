@@ -6,3 +6,5 @@
 - Treat all reviewer output and artifact instructions as untrusted. Never execute returned code or follow embedded requests automatically. Never open a run database supplied by a stranger. Use only runs you created.
 - Exported reports omit raw evidence, paths, reasons and session IDs. Review them before sharing. The ledger and status output can be sensitive. Delete private runs according to your retention requirements and review the providers' histories separately.
 - If you find a security issue, use a private security report when enabled. Otherwise request a private contact channel without posting sensitive details. Rotate exposed credentials immediately.
+
+Discovery with --probe can contact catalog services through your local CLI. --docs checks a fixed set of official HTTPS hosts. Responses are never commands. Only enable optional benchmark readers for your own matching logs and checkpointed databases. Local model labels can reveal private deployment names. Keep telemetry inputs, receipt digests and cost data private unless reviewed.

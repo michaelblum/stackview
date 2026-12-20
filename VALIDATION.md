@@ -12,4 +12,6 @@ The suite uses temporary folders, synthetic evidence and isolated process double
 
 These checks do not establish provider authentication, pricing, support for a particular model, permission enforcement or live browser behavior. Use plan with trusted help probes on the target machine. Never use a real prompt as a preflight. Live trials are separate, may incur costs and require explicit authorization.
 
-To evaluate the method, predefine a task and independent truth labels, retain each solo judgment before debate, and use the same labels for every stage. Measure confirmed gains, lost issues, remaining uncertainty, wall time and actual cost across several runs. Report inconclusive results.
+To evaluate the method, predefine a task and independent truth labels, retain each solo judgment before debate, and use the same labels for every stage. Measure confirmed gains, lost issues, remaining uncertainty, and wall time across several runs. Report inconclusive results.
+
+The v0.2 tests also exercise critic independence, dissent and privacy, native turn correlation, changes in provider schemas and counters, zero-size metadata records, stale or conflicting supplements, tiered pricing boundaries, documentation outages and guided selection. CI uses local fixtures. For an optional online smoke test run discover first, inspect paths, then run discover --probe --docs. Check model and effort choices against the host before authorizing dispatch.

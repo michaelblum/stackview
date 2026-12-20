@@ -9,7 +9,7 @@ python3 skills/review-with-jury/scripts/jury.py plan --host codex --config examp
 python3 skills/review-with-jury/scripts/jury.py plan --host codex --config examples/code.json --probe
 ```
 
-Check paths before the second command. Plain plan performs local discovery. Probe calls trusted binaries with help flags. Neither submits a task. Inspect `routes_available` and each route's reason. A plan can be printed even when a route is unavailable. Login, native capabilities and tool access require separate verification.
+Check paths before the second command. Plain plan performs local discovery. Probe calls trusted binaries with help and optional version flags. Neither submits a task. Inspect `routes_available` and each route's reason. A plan can be printed even when a route is unavailable. Login, native capabilities and tool access require separate verification.
 
 ## Settings
 
@@ -30,8 +30,8 @@ Only an explicit `--config FILE` is loaded. Command-line options take precedence
 | --- | --- |
 | `--seats claude,codex` | Select one to three. A is Claude, B is Antigravity and C is Codex. |
 | `--model codex=MODEL_ID` | Substitute an exact installed ID. Repeat per provider or use the models map. |
-| `--effort claude=medium` | Use a supported low, medium, high, xhigh or max tier. Omit for defaults. |
-| `--profile code` | Choose general, code, product or assessment. |
+| `--effort claude=medium` | Use an effort level advertised by the selected provider and model. Omit for defaults. |
+| `--profile code` | Choose general, code, product, assessment or critique. |
 | `--mode full --minutes 45` | Choose quick, verify or full with a total wall-clock budget. |
 | `--native` | Reserve the host's matching seat. The agent performs the native handoff. |
 | `--desktop "B=requires a browser"` | Explicitly reserve a manual route for that seat. |
@@ -77,3 +77,21 @@ python3 "$J" score "$RUN" --format html --out "$RUN/report.html"
 ```
 
 Outputs never overwrite an existing file. HTML is self-contained and has no external resources. Review before publishing. The JSON includes claim IDs and dispositions. Never post the private ledger or session metadata.
+
+## Critique workflow
+
+Use `--profile critique --mode full` in both plan and init. Freeze the audience, brief and hard requirements. For the walk, give each juror the same artifact and a realistic situation. In review, reveal the criteria and ask for a personal choice as well as a professional recommendation. Cross-check a minority preference and the most consequential assumption. Decide only unresolved questions.
+
+Use the private [judgment ledger](../skills/review-with-jury/references/evaluation.md#critique) alongside findings.csv. For example, `J1,taste,A+C,B,test,solo visitors,Concrete sound evokes place,Use a direct headline`. The private rationale stays local. Pair the scorecard with an editorial memo explaining each choice. See [measurement options](benchmark.md).
+
+## Guided selection
+
+`discover` prints executable paths. After trusting those paths, use `discover --probe --docs` to obtain JSON for a host picker, or add `--choose panel.local.json` for an interactive terminal menu. The menu stores choices only, never credentials. Run plan with --config and --probe before init. To refresh a panel, choose a new filename. The discovery command makes no inference requests, though model catalogs can contact providers. Installation and offline demo never fetch documentation.
+
+| Provider | Installed surface | Official reference |
+| --- | --- | --- |
+| Claude Code | Alias examples and effort choices in local help | [Anthropic CLI reference](https://code.claude.com/docs/en/cli-reference) |
+| Antigravity | agy models and help, including effort-qualified IDs | [Google CLI commands](https://antigravity.google/docs/cli/reference/) |
+| Codex | codex debug models, with bundled catalog fallback when advertised | [OpenAI CLI reference](https://developers.openai.com/codex/cli/reference/) |
+
+Docs checks report known switch mentions, not entitlement. A missing reference or model list leaves usable local choices intact. Help-derived effort levels are CLI-wide suggestions. Leave effort at the default if the model already encodes it or if support is unclear. Verify native options with the active host separately. Select the host and --native flag at plan and init time. The configuration does not change provider defaults globally.

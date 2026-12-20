@@ -44,3 +44,15 @@ Follow the changed behavior from inputs to outputs. Test boundaries, error handl
 ## product
 
 Trace the user's goal from entry to completion. Check critical actions, feedback, accessibility, realistic alternatives, recovery and empty or stale states. Specify the user group and evidence for each issue. Separate observed behavior from a hypothesis that requires user research. Suggest a small acceptance test for each change.
+
+## critique
+
+Give us your own considered critique. What works, what would you change, and why? Follow your instincts about what matters here. Professional judgment, personal taste and unexpected directions are welcome. Ground factual claims and distinguish your impressions from what we know about the audience. Use your own approach, permitted tools and format.
+
+## critique-check
+
+Challenge the ideas worth questioning. What might a thoughtful critic with different priorities see? Keep or change your view on its merits. A preference can stand without a vote or proof.
+
+## critique-decide
+
+Make your own final call on the open choices. Explain the trade-off that matters most to you, including any change of mind or dissent. Then stop.

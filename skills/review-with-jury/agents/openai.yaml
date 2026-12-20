@@ -1,6 +1,6 @@
 interface:
   display_name: "Review with Jury"
-  short_description: "Compare independent reviews against evidence"
+  short_description: "Compare evidence, professional judgment and taste"
   default_prompt: "Use $review-with-jury to show the proposed reviewers and limits without starting a review."
 policy:
   allow_implicit_invocation: false
