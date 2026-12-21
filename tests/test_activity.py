@@ -105,7 +105,7 @@ class AdaptiveCharts(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             self.skipTest("Node required for dashboard JavaScript checks")
-        page = (Path(rates.__file__).parents[1]/"references/rates.html").read_text()
+        page = (Path(rates.__file__).parents[1]/"references/rates.html").read_text(encoding="utf-8")
         def block(start, end):
             return page[page.index(start):page.index(end,page.index(start))]
         js = block("const hbDate =", "const hbFormat") + block("const hbValue =", "const hbTotal")
@@ -132,4 +132,4 @@ const distant=view([{...rows[0],hour:"2025-03-05 20"},{...rows[1],run:"two",hour
 assert.equal(distant.axis,"hour");
 assert.equal(distant.hasSeries,false);
 assert.equal(view([{...rows[0],seconds:null},rows[1]]).points[1].partial,true);
-""",text=True)
+""",encoding="utf-8")
