@@ -1,6 +1,6 @@
 # <img src="skills/review-with-jury/references/stackview.svg" width="40" alt=""> Stackview
 
-Coordinate AI agents and track your remaining usage in one local dashboard. Use **Codex**, **Claude Code**, or **Antigravity** on its own, or combine any two or all three.
+Coordinate AI agents and track remaining usage in one local dashboard. Use **Codex**, **Claude Code**, and **Antigravity** individually or together.
 
 ## Install
 
