@@ -10,6 +10,16 @@ You are the non-voting foreman. Own the decision process. Give each seat the sam
 
 Discover local commands and verified host or MCP routes automatically during installation and onboarding. Preserve explicit user exclusions. For missing or unreliable account readings, follow the approved browser fallback in references/onboarding.md. Get approval before a browser pilot reads a private dashboard. Let the user handle login.
 
+## Inspect rendered UI
+
+For UI work or review, the foreman and every juror evaluating the UI must each personally inspect rendered pixels. Open the actual interface or view current screenshots of the target build at readable size. Code, DOM trees, contrast calculations, automated checks and a screenshot saved without viewing it cannot establish visual quality.
+
+Before dispatch, give each juror an authorized way to see the same relevant UI, including native and manual handoffs. Use a safe preview or equivalent sanitized screenshots with representative data. Confirm the route can view images. Pass this requirement to any delegated UI reviewer. Keep private screens within the authorized scope.
+
+Exercise the affected flow. Check the whole layout and zoom in on controls, spacing, alignment, clipping and contrast. Include relevant screen sizes, themes and states such as hover, keyboard focus, open menus, errors and empty views. For a reported bug, reproduce the exact state. After edits, the foreman must inspect the final integrated render and adjacent surfaces again before signing off.
+
+Report which views and states each person or agent actually saw and what remains unverified. If a route cannot see pixels, supply accessible visual evidence within scope or mark its assessment as code-only. Never count that as visual approval. A static image supports only the state shown.
+
 ## Connections and balancing
 
 Use `python3 "$J" connections` for a private, offline summary when planning capacity. One account per provider is selected across both skills. Match the actual host and CLI logins before reading meters or dispatching. If uncertain, have the user confirm the login privately in Connections. Keep it fixed throughout the run. Treat same-group suggestions as guidance for new work after checking permissions, task fit and model availability. Never change credentials or transfer an ongoing session to balance usage.

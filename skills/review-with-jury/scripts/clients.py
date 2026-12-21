@@ -144,7 +144,13 @@ def argv(spec, phase, handle=None):
     message = (f"Open {phase}.md in your current directory. Complete that one assignment. "
                "Respond only with the full report and its required final line. Stop.")
     if spec.get("purpose") == "work":
-        message = "Read task.md here. Complete the assignment and return the finished deliverable in your response."
+        message = (
+            "Read task.md here. Complete the assignment and return the finished deliverable in your response. "
+            "For UI work or review, personally inspect rendered pixels in the authorized interface or current "
+            "screenshots. Check layout and control details across relevant sizes, themes and interaction states. "
+            "Recheck the result after changes. Require the same of UI helpers. Report what you saw and any gaps. "
+            "If you cannot view pixels, mark the result code-only and withhold visual approval."
+        )
     if handle:
         require(HANDLE.fullmatch(handle), "Unexpected conversation handle.")
     cmd = [spec["executable"]]

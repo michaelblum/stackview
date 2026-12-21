@@ -1,5 +1,14 @@
 # Release notes
 
+## v0.8.0 · 2026-12-20
+
+**Explore your usage over time.** Drag the range handles in Trends, pan across readings and compare providers with matching allowance windows. Hover or use the arrow keys to inspect a sample. **To reset** shows estimates as dashed lines and marks each provider’s reset separately.
+
+- Bundle uPlot locally so charts work offline, including in exported HTML.
+- Simplify single-stage runs and unchanged plan comparisons. Use the same receipts for cost totals and chart labels. Hide the cost-share ring when prices are incomplete.
+- Require both skills to inspect rendered UI work and report any gaps in visual verification.
+- Shorten the README and add installation and review guides with dashboard screenshots.
+
 ## v0.7.1 · 2026-12-20
 
 - Fix low-contrast hover states in Trends, Compare plans and Run costs. Inset dropdown chevrons and improve chart colors, keyboard focus and dialog contrast in both themes.

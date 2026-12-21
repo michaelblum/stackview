@@ -188,7 +188,7 @@ assert.deepEqual(D.saved,{claude:{fee:20},codex:{fee:40}});
         page = rates.render({}).decode()
         self.assertNotIn("color: black;", page)
         self.assertNotIn(".stat:hover", page)
-        self.assertIn(".trendGroup summary:is(:hover,:focus-visible)",page)
+        self.assertIn(".trendGroup > details > summary:is(:hover,:focus-visible)",page)
         self.assertIn('#themes button:not([aria-pressed="true"])',page)
         self.assertNotIn('document.querySelector("input:invalid")',page)
         def luminance(color):
@@ -214,18 +214,18 @@ assert.deepEqual(D.saved,{claude:{fee:20},codex:{fee:40}});
         if not node:
             self.skipTest("Node required for browser logic")
         page = rates.render({}).decode()
-        logic = page[page.index("function trends()"):page.index('$("period").onchange')]
+        logic = page[page.index("function trends()"):page.index('$("range").value="24"')]
         subprocess.run([node,"-"],input=logic+"""
 const assert=require("node:assert/strict"), ids=["codex"], names={codex:"Codex"},
   colors={codex:"var(--codex)"}, pretty=String, percent=w=>100-w.used_pct,
   esc=String, icon=()=>"", time=String, resetTime=String;
-const nodes={period:{value:""},range:{value:"24"},trendRows:{}}, $=id=>nodes[id];
+const nodes={period:{value:""},range:{value:"24"},trendRows:{querySelectorAll:()=>[]}}, $=id=>nodes[id], allowances={clear(){}};
 const now=Date.now(), at=new Date(now).toISOString(), getRow=()=>({
   at, windows:{weekly:{used_pct:25},session:{used_pct:11}},
   history:{weekly:[[new Date(now-3600000).toISOString(),21],[at,25]]}
 });
 trends();
-assert.equal(nodes.trendRows.innerHTML.match(/<summary>/g).length,2);
+assert.equal(nodes.trendRows.innerHTML.match(/<details data-window=/g).length,2);
 assert.match(nodes.trendRows.innerHTML,/75% left/);
 assert.ok(nodes.trendRows.innerHTML.includes("4 pt/h"));
 assert.match(nodes.trendRows.innerHTML,/trendSamples/);
@@ -233,3 +233,73 @@ nodes.period.value="weekly";
 trends();
 assert.doesNotMatch(nodes.trendRows.innerHTML,/89% left/);
 """, encoding="utf-8",check=True)
+
+    def test_offline_allowance_assets(self):
+        page = rates.render({"example":"__allowances.js__"}).decode()
+        self.assertIn('The MIT License (MIT)', page)
+        self.assertIn('const allowances =', page)
+        self.assertNotIn('__uPlot.', page)
+        self.assertEqual(page.count('__allowances.js__'), 1)
+        self.assertNotRegex(page, r'<script[^>]+src=')
+        self.assertIn('if (changed) drawSeries', page)
+        self.assertIn('priced===turns.length', page)
+
+    def test_allowance_chart_math(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required for browser logic")
+        source = Path(rates.__file__).resolve().parents[1]/"references/allowances.js"
+        subprocess.run([node,"-"],input=source.read_text()+"""
+const assert=require('node:assert/strict');
+const {duration,nearest,burn,bounds,projection,estimate}=allowances;
+assert.equal(duration("Current session"),5);
+assert.equal(duration("Gemini Models Five Hour"),5);
+assert.equal(duration("weekly"),168);
+assert.equal(duration("monthly"),null);
+assert.equal(nearest([1,2,90],51),2);
+assert.equal(nearest([1,2,90],-1),0);
+assert.equal(nearest([1,2,90],98),2);
+assert.deepEqual(bounds([69,69]),[68,70]);
+assert.deepEqual(bounds([0,100]),[0,100]);
+const points=[[0,80],[120,79],[3600,70]];
+assert.equal(burn(points,1),null);
+assert.equal(burn(points,2).seconds,3480);
+const f={reset:new Date(7200000).toISOString(),rate:10,minutes:60,samples:3};
+const line=projection(points,f,3600);
+assert.deepEqual(line,[[3600,70],[7200,60]]);
+assert.equal(estimate(line,5400),65);
+assert.equal(estimate(line,7300),null);
+assert.deepEqual(projection(points,{...f,rate:140},3600).at(-1),[5400,0]);
+for(const override of [{samples:2},{minutes:14},{rate:0},{reset:null}])
+  assert.deepEqual(projection(points,{...f,...override},3600),[]);
+assert.deepEqual(projection(points,{...f,reset:new Date(9000000).toISOString()},7201),[]);
+""",encoding="utf-8",check=True)
+
+    def test_run_cost_chart_uses_receipts(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required for browser logic")
+        page = rates.render({}).decode()
+        logic = page[page.index("function overview()"):page.index("let byToken =")]
+        subprocess.run([node,"-"],input=logic+"""
+const assert=require('node:assert/strict'), ids=['codex','claude'], stages=['review'],
+  turns=[{provider:'codex',stage:'review',usd:1},{provider:'claude',stage:'review',usd:2}],
+  price=String, title=String, dot=String, tint={}, sum=rows=>rows.reduce((n,r)=>n+r.usd,0),
+  hbValue=sum, drawSeries=()=>{}, nodes={}, $=id=>nodes[id]??={};
+overview();
+assert.ok(nodes.stagefilter.hidden && nodes.runCharts.hidden);
+assert.match(nodes.runHeadline.textContent,/2 of 2 priced/);
+stages.push('check');
+turns.push({provider:'codex',stage:'check',usd:3});
+overview();
+assert.match(nodes.share.innerHTML,/donut/);
+assert.match(nodes.share.innerHTML,/<b>4<.b>/);
+turns[2].usd=null;
+overview();
+assert.doesNotMatch(nodes.share.innerHTML,/donut/);
+assert.match(nodes.share.innerHTML,/Unknown/);
+""",encoding="utf-8",check=True)

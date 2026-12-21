@@ -59,6 +59,8 @@ Start with the provider gauges. Select one for its limits and reset details. For
 
 Overview starts with worker time, which adds parallel durations. Select a metric to compare stages within one jury, runs in one time bucket or multiple active periods. A single group gets a provider comparison. Equal values can collapse to one sentence. Disconnected observations fall back to a table when the selected line chart cannot draw a segment. Select any stage or point for receipts. A skill comparison appears only when both skills have activity. Token and price totals include measured tasks only. Missing measurements are identified below the selected chart. Dates use local dispatch time. Only active periods appear. Click a period or breakdown row for task details. In Run costs, select a stage to filter the receipt list. Compare plans uses saved and draft scenarios on the same workload. Lines across stages or scenarios show ordered comparisons, not elapsed time.
 
+![Worker time by provider across four stages of a fictional accessibility review](images/stages.png)
+
 ## Interpret insights
 
 Expand an insight for a suggested check. Select its evidence link to see the underlying tasks. The rules run locally on the filtered rows.
@@ -100,9 +102,19 @@ Open **Run costs** with a saved jury run to see estimates by provider and stage.
 
 In **Compare plans**, **Reset** asks for confirmation before discarding draft rates and estimates. It restores saved profiles and includes all enabled providers. If **Connections** cannot refresh, the last saved accounts stay visible with editing disabled. Use **Retry** or reload after a change in another tab.
 
+For a single stage, **Run costs** shows a total and provider breakdown. With multiple stages, select one to inspect its receipts. The share chart appears only when every receipt is priced and at least two providers have positive costs. **Compare plans** hides the comparison chart until the scenario changes the projected costs.
+
 ## Forecast to reset
 
+![Synthetic weekly balances with a crosshair and a draggable time window](images/trends.png)
+
 Open **Trends** after collecting usage readings with `python3 "$J" dashboard --usage` and refreshing the dashboard over time. Each provider window uses its own verified reset and uninterrupted history. Each row pairs remaining balance with average burn and a forecast. Choose a lookback period, then click a row or press Enter on it to see the reset time and sample history. Compare average burn in percentage points per hour with the pace available until reset. A dash means the window lacks two comparable readings at least five minutes apart. The estimate extends the observed average from the most recent reading. It requires three readings spanning at least 15 minutes. A change below two points gives low confidence. Flat readings, unknown reset times and readings older than one hour do not yield a depletion prediction. A named time zone requires local time zone data.
+
+The dashboard embeds [uPlot 1.6.32](https://github.com/leeoniya/uPlot) and its MIT license locally. No chart service receives readings. The first allowance with two readings opens automatically.
+
+- **1H, 6H, 24H and 7D** set the average and forecast lookback ending at the latest sample. Drag the navigator edges to zoom or slide its shaded middle to pan. The caption reports usage over the selected measurements for the primary provider. Zoom leaves the forecast lookback alone. **Full history** restores the available range, up to 240 readings in the current uninterrupted window.
+- Select another provider to overlay a matching weekly or five-hour allowance. Each uses its own timestamps and reset. The vertical scale adapts to visible percentages. Hover, touch or focus the graph and use arrow keys to inspect samples. The tooltip uses the closest preceding sample at least five minutes earlier for local burn. Points between readings are visual guides. **Raw readings** lists individual timestamps. Both handles support arrows, Home and End.
+- **To reset** appears when an estimate is available. Dashed slopes extend the average to depletion or reset. Vertical markers show resets. Forecasts are estimates of account activity, including unrelated work. Use **Refresh usage** in the live dashboard for a fresh sample.
 
 Allowances are shared across account activity. A plan change, unexpected refill, changed reset or reader can restart the sample period. Unused banked resets are excluded. No reset is redeemed automatically.
 

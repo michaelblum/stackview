@@ -236,6 +236,6 @@ def cached(enabled):
         result[seat] = dict(source=provider,windows=windows,cached=True,at=latest,
                             reader=next(iter(series.values()))["reader"],tier=stored.get("_tier"),
                             history={k:v["points"] for k,v in series.items()},events=stored.get("_events",[]),
-                            forecast={k:{str(h):onboarding.forecast(k,v,h) for h in (1,24,168)}
+                            forecast={k:{str(h):onboarding.forecast(k,v,h) for h in (1,6,24,168)}
                                       for k,v in series.items()})
     return result

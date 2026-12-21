@@ -201,6 +201,10 @@ class ProcessChecks(Fixture):
         self.init("--mode", "full")
         for phase in scorecard.STEPS:
             self.issue(phase)
+            for seat in ("A","B","C"):
+                packet = (self.run_dir/seat/(phase+".md")).read_text(encoding="utf-8")
+                self.assertIn("personally inspect rendered pixels",packet)
+                self.assertIn("withhold visual approval",packet)
             self.call("prepare", phase, self.brief, fail=True)
             values = self.batch(phase, case="barrier" if phase == "walk" else "fenced")
             self.assertEqual(set(values.values()), {"received"})

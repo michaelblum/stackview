@@ -154,7 +154,11 @@ def snapshot(args, access, status):
 
 
 def render(data, token=""):
-    template = (Path(__file__).resolve().parents[1]/"references/rates.html").read_text(encoding="utf-8")
+    refs = Path(__file__).resolve().parents[1]/"references"
+    template = (refs/"rates.html").read_text(encoding="utf-8")
+    # Bundle local assets into both the loopback editor and portable HTML.
+    for filename in ("uPlot.LICENSE","uPlot.min.css","uPlot.iife.min.js","allowances.js"):
+        template = template.replace("__"+filename+"__", (refs/filename).read_text(encoding="utf-8"))
     logo = (Path(__file__).resolve().parents[1]/"references/stackview.svg").read_bytes()
     template = template.replace("__STACKVIEW_ICON__","data:image/svg+xml;base64,"+base64.b64encode(logo).decode("ascii"))
     payload = json.dumps(dict(data,token=token),allow_nan=False).replace("<",r"\u003c")

@@ -9,7 +9,12 @@ This file tracks product direction across sessions. Update it alongside the chan
 - [x] Group activity by account across both skills. Require explicit login confirmation before selection.
 - [x] Explain quota pressure and suggest eligible alternatives within one group. Keep all decisions with the user and host.
 
-## v0.8 · Provider adapters
+## v0.8.0 · Interactive usage charts
+
+- [x] Compare matching allowance windows, zoom in on measurements and see forecasts to each reset.
+- [x] Simplify cost comparisons and require rendered UI inspection in both skills.
+
+## Proposed · Provider adapters
 
 - [ ] Separate provider discovery, account evidence, receipts, model controls and dispatch into independently testable capabilities.
 - [ ] Evaluate GitHub Copilot CLI and OpenCode first. Support read-only meters where dispatch is unavailable.

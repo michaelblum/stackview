@@ -29,6 +29,22 @@ class Features(unittest.TestCase):
                                       elapsed_s=4, meta={"reported_tokens":{"total_tokens":42}})],
                           sessions={"B":"session"}, audit=[])
 
+    def test_ui_instructions_reach_hosts_and_all_routes(self):
+        skills = Path(__file__).resolve().parents[1]/"skills"
+        for name in ("review-with-jury","route-work"):
+            host = (skills/name/"SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("personally inspect rendered pixels",host)
+            self.assertIn("final integrated render",host)
+        for profile in jury.settings.PROFILES:
+            common = jury.load_prompts(profile)["common"]
+            self.assertIn("personally inspect rendered pixels",common)
+            self.assertIn("withhold visual approval",common)
+        for provider in ("codex","claude","antigravity"):
+            spec = dict(provider=provider, executable=provider, model=None, effort=None, purpose="work")
+            prompt = clients.argv(spec,"task")[-1 if provider=="codex" else 2]
+            self.assertIn("personally inspect rendered pixels",prompt)
+            self.assertIn("withhold visual approval",prompt)
+
     def test_critique_prompts(self):
         p = jury.load_prompts("critique")
         self.assertIn("personal taste", p["review"])

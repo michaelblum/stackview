@@ -230,7 +230,7 @@ def remember(rows, include=False):
                 store[seat]["_observation"] = observation
                 row["bank_observation"] = observation
             if include:
-                row["forecast"] = {k:{str(h):forecast(k,v,h) for h in (1,24,168)} for k,v in current.items()}
+                row["forecast"] = {k:{str(h):forecast(k,v,h) for h in (1,6,24,168)} for k,v in current.items()}
                 row["history"] = {k:v["points"] for k,v in current.items()}
                 row["events"] = events[:24]
         if store:
