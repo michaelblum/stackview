@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.8.2 · 2026-12-21
+
+**Recover missing prices from saved runs without starting a model session.** Open Compare plans and select **Recovered runs** to see the original work, the recovered subtotal and any remaining gaps.
+
+- Match Codex turns even when a receipt already has token totals. Require matching counts and a unique completed assignment.
+- Check individual request sizes against pricing tiers when every counter increase reconciles. Keep ambiguous costs unknown.
+- Preserve existing measurements and separate failed attempts from missing price evidence.
+
 ## v0.8.1 · 2026-12-21
 
 **Compare plans** now starts with your saved fees and recorded work. Choose the last 30 days or the previous calendar month. Click a provider’s task count to inspect the receipts behind the estimate.

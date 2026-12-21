@@ -218,8 +218,11 @@ def recover(root, access, status, apply=False, codex_log=None, agy_db=None, pric
         require(telemetry.fresh(stamp,30),"Price snapshot expired")
         catalog = telemetry.load(folder/"prices.json")
     pending = [r for r in rows if r.get("tokens") is None and r["state"]=="received"]
-    if pending:
-        if not codex_log and any(r["provider"]=="codex" for r in pending):
+    # A CLI receipt can supply counts without identifying the model.
+    enrich = [r for r in rows if r["provider"]=="codex" and r["state"]=="received"
+              and r.get("tokens") is not None and r.get("usd") is None]
+    if pending or enrich:
+        if not codex_log and any(r["provider"]=="codex" for r in pending+enrich):
             with access(root) as (db,_):
                 keys = [k for k, in db.execute("SELECT key FROM tasks WHERE seat='C'")]
             sessions = Path(os.environ.get("CODEX_HOME",Path.home()/".codex"))/"sessions"
@@ -229,28 +232,36 @@ def recover(root, access, status, apply=False, codex_log=None, agy_db=None, pric
             agy_db = Path.home()/".gemini/antigravity-cli/conversations"/(handle+".db")
         turns = rates.snapshot(index_args(root,codex_log,agy_db),access,status)["turns"]
     recovered = {}
-    for r in pending:
+    priced = 0
+    for r in pending+enrich:
         t = next(x for x in turns if (x["provider"],x["stage"])==(r["provider"],r["stage"]))
         n = tokens(r["provider"],t["counts"])
         if n is None or not t["safe"] or not t["model"] or r.get("model") not in (None,t["model"]):
             continue
+        if r.get("tokens") not in (None,n) or any(t["counts"].get(k)!=v for k,v in r["counts"].items()):
+            continue
+        if r["tokens"] is not None and (t.get("basis") not in ("cli-log-delta","child-turn") or
+                            (r.get("safe") and r.get("model") and t.get("peak_input")==r.get("peak_input") and t["usd"] is None)):
+            continue
         r.update(counts=t["counts"],tokens=n,model=t["model"],basis=t["basis"] or "receipt",
                  safe=True,recovered=True,verification=t.get("verification"))
-        if r.get("usd") is None:
-            r["usd"] = t["usd"]
+        if t.get("peak_input"):
+            r["peak_input"] = t["peak_input"]
+        if r.get("usd") is None and t["usd"] is not None:
+            r.update(usd=t["usd"],price_date=t.get("price_date"),price_recovered=True)
+            priced += 1
         provider = r["provider"]
         recovered[provider] = recovered.get(provider,0)+1
-    priced = 0
     if price_run:
         for r in rows:
             if r.get("usd") is not None or not r.get("safe") or r.get("tokens") is None:
                 continue
             try:
-                usd = telemetry.estimate(catalog,r["provider"],r["model"],r["counts"])
+                usd = telemetry.estimate(catalog,r["provider"],r["model"],r["counts"],peak_input=r.get("peak_input"))
             except (KeyError,ValueError,TypeError):
                 continue
             if usd is not None:
-                r.update(usd=usd,price_date=stamp)
+                r.update(usd=usd,price_date=stamp,price_recovered=True)
                 priced += 1
     if apply and (recovered or priced):
         require(os.environ.get("JURY_NO_HISTORY")!="1" and ledger.read_bytes()==original,

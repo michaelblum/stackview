@@ -2560,6 +2560,7 @@
             <select id="planPeriod" aria-label="Work included in comparison">
               <option value="recent">Last 30 days</option>
               <option value="previous">Previous month</option>
+              <option value="recovered">Recovered runs</option>
             </select>
             <button id="planRefresh" title="Reload local task history">Refresh history</button>
           </div>
@@ -2568,6 +2569,7 @@
         <div class="sheet" id="billEvidence">
           <div class="split"><h2>By provider</h2><small id="billScope"></small></div>
           <div id="billRows"></div>
+          <button class="flat" id="billRecovered" hidden></button>
           <details id="billExplain"><summary>How the comparison works</summary><div id="billNotes"></div></details>
         </div>
         <details id="scenario">
@@ -2767,11 +2769,13 @@ __uPlot.iife.min.js__</script>
         const end=previous?new Date(now.getFullYear(),now.getMonth(),1):now;
         const rows=Object.fromEntries(providers.map(k=>[k,[]]));
         const active=Object.fromEntries(profiles.filter(p=>p.active).map(p=>[p.provider,p.id]));
+        const recovered = new Set(activity.filter(r=>r.kind==="work" && r.price_recovered &&
+          providers.includes(r.provider) && (r.account||"default")===(active[r.provider]||"default")).map(r=>r.run));
         for(const r of activity) {
           const at=Date.parse(r.issued);
           if(r.kind!=="work" || !Object.hasOwn(rows,r.provider) ||
              (r.account||"default")!==(active[r.provider]||"default") ||
-             !(at>=start && (previous?at<end:at<=end))) continue;
+             !(period==="recovered"?recovered.has(r.run)&&at<=now:at>=start && (previous?at<end:at<=end))) continue;
           rows[r.provider].push(r);
         }
         const groups={};
@@ -2820,7 +2824,9 @@ __uPlot.iife.min.js__</script>
           metric(priced<items.length?"API subtotal":"API equivalent",priced?fmt(api):items.length?"Unpriced":"—",items.length?priced+" of "+items.length+" tasks priced · "+days+" active "+(days===1?"day":"days"):"No real work recorded")+
           metric("Cost difference",verdict,reason);
         const date=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
-        $("billScope").textContent="Real work · "+date(bill.start)+" – "+date(bill.end)+(excluded.size?" · "+excluded.size+" excluded":"");
+        const restored=items.filter(r=>r.price_recovered && Number.isFinite(r.usd));
+        const period=$("planPeriod").value==="recovered"?"Recovered runs · All dates":date(bill.start)+" – "+date(bill.end);
+        $("billScope").textContent="Real work · "+period+(excluded.size?" · "+excluded.size+" excluded":"");
         const headers=["Provider","Monthly fee","API equivalent","Tasks priced","Break-even"];
         $("billRows").innerHTML='<div class="billRow billHead">'+headers.map(h=>'<div>'+h+'</div>').join("")+'</div>'+
           keys.map((k,i)=>{
@@ -2838,11 +2844,16 @@ __uPlot.iife.min.js__</script>
               esc((alias&&alias!=="Default"?alias+" · ":"")+name)+'</small></div></div>'+
               values.map((val,j)=>'<div data-label="'+headers[j+1]+'">'+val+'</div>').join("")+'</div>';
           }).join("");
+        $("billRecovered").hidden=!restored.length;
+        $("billRecovered").textContent=restored.length+" recovered prices · "+fmt(restored.reduce((sum,r)=>sum+r.usd,0))+" ↗";
+        $("billRecovered").onclick=()=>hbOpen(restored);
         const gaps=items.filter(r=>!Number.isFinite(r.usd));
         $("billExplain").querySelector("summary").textContent=gaps.length?"Why "+gaps.length+(gaps.length===1?" task has no price":" tasks lack prices"):"How the comparison works";
-        const noTokens=gaps.filter(r=>r.tokens==null).length;
-        $("billNotes").innerHTML=(gaps.length?'<p>'+[noTokens?noTokens+" without token counts":"",gaps.length>noTokens?(gaps.length-noTokens)+" with counts but no reliable model price":""].filter(Boolean).join(" · ")+
-          '. Select a task count to inspect receipts. Ask your agent to recover missing receipts from saved runs and check available prices, then refresh history.</p>':"")+
+        const failed=gaps.filter(r=>r.state==="failed").length;
+        const noTokens=gaps.filter(r=>r.state!=="failed" && r.tokens==null).length;
+        const unpriced=gaps.length-noTokens-failed;
+        $("billNotes").innerHTML=(gaps.length?'<p>'+[failed?failed+" failed without a usable price":"",noTokens?noTokens+" without token counts":"",unpriced?unpriced+" with counts but no reliable model price":""].filter(Boolean).join(" · ")+
+          '. Select a task count to inspect receipts.'+(unpriced||noTokens?' Ask your agent to check saved runs and price snapshots, then refresh history.':' Failed attempts may still consume usage.')+'</p>':"")+
           '<p>Only real Stackview work on selected accounts is included. Other account activity, taxes and overages are outside this comparison. Prices are estimates. No usage is extrapolated from active days.</p>'+
           '<p>Break-even is the API list value where one month of your saved setup costs as much as API pricing. The table shows how much more API usage would reach that point. Mixed plans include your API share and price adjustment. A dash means no usable amount.</p>';
       }
@@ -4822,7 +4833,8 @@ __uPlot.iife.min.js__</script>
                 " tokens · " +
                 hbTotal([r], "usd") +
                 " API equivalent · " +
-                (r.recovered ? "Recovered · " : "") +
+                (r.recovered ? "Recovered · " : r.price_recovered ? "Price recovered · " : "") +
+                (r.peak_input ? "Largest request · "+num(r.peak_input)+" input tokens · " : "") +
                 esc(r.basis || "No additional source detail") +
                 (r.price_date ? " · Rates " + esc(r.price_date) : "") +
                 "</small>" + proof(r.provider,r.verification) + "</details>",

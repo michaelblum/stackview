@@ -38,7 +38,7 @@ In **Trends**, select providers to compare their balances. Drag either handle to
 
 ## Are my subscriptions worth it?
 
-[Compare plans](docs/stackview.md#compare-plans) shows your monthly fees alongside the estimated API cost of recorded work. Select a task count to check the receipts. If prices are missing, Stackview shows what it could price and holds off on a savings estimate.
+[Compare plans](docs/stackview.md#compare-plans) shows your monthly fees alongside the estimated API cost of recorded work. Select a task count to check the receipts. If prices are missing, Stackview shows what it could price and holds off on a savings estimate. [Recover missing prices](docs/stackview.md#recover-missing-measurements) from saved runs without another model call.
 
 *All examples use fictional data. Available readings vary by account. Forecasts include activity outside Stackview.*
 

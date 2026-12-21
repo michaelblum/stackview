@@ -332,6 +332,10 @@ assert.equal(groups.codex.usd,12);
 assert.equal(groups.claude.usd,80);
 assert.equal(groups.antigravity.usd,null);
 assert.equal(billingHistory(rows,profiles,ids,"previous",now).groups.codex.usd,5);
+const replay=billingHistory([{...task,run:"a",price_recovered:true},{...task,run:"a",usd:null},
+  {...task,run:"b"},{...task,run:"c",price_recovered:true,kind:"mock"}],profiles,ids,"recovered",now);
+assert.equal(replay.groups.codex.total,2);
+assert.equal(replay.groups.codex.priced,1);
 const plan={type:"subscription",monthly_usd:20}, mixed={...plan,type:"mixed",api_share_pct:50,api_rate_pct:80};
 assert.equal(evaluateBill(plan,groups.codex).difference,null);
 assert.equal(evaluateBill(plan,groups.antigravity).difference,null);

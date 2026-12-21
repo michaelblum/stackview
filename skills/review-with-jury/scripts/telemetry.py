@@ -197,12 +197,22 @@ def codex_turns(file, handle, keys, *, cli=False):
                     previous = None  # an unfinished turn can contain unaccounted work
                 current = dict(model=label(body.get("model")), effort=label(body.get("effort")))
                 seen, total = set(), {}
+                baseline, peak = previous, 0
             elif current is not None:
                 if event["type"] == "response_item" and kind in ("custom_tool_call_output", "function_call_output"):
                     seen.update(k for k in keys if re.search(
                         r"END " + re.escape(k) + r"(?![A-Za-z0-9_-])", line))
                 if event["type"] == "event_msg" and kind == "token_count" and body.get("info"):
                     total = counters(body["info"].get("total_token_usage"))
+                    # Repeated notifications are common. A missing request makes
+                    # the maximum unsafe even if the final turn total is intact.
+                    if total != baseline:
+                        part = codex_delta(total, baseline)
+                        if not part or part != counters(body["info"].get("last_token_usage")):
+                            peak = None
+                        elif peak is not None:
+                            peak = max(peak, part.get("input_tokens", 0))
+                        baseline = total
                 if event["type"] == "event_msg" and kind == "task_complete":
                     if len(seen) == 1:
                         key = seen.pop()
@@ -210,6 +220,8 @@ def codex_turns(file, handle, keys, *, cli=False):
                         delta = codex_delta(total, previous)
                         if delta:
                             current["tokens"] = delta
+                            if peak and peak <= delta.get("input_tokens", 0):
+                                current["peak_input"] = peak
                         if cli:
                             current["total"] = total
                         output[key] = current
@@ -222,7 +234,7 @@ def fresh(stamp, days):
     return 0 <= age <= days
 
 
-def estimate(catalog, provider, model, usage):
+def estimate(catalog, provider, model, usage, *, peak_input=None):
     """Linear USD per million. Codex cached input is a subset of input."""
     if provider not in ("claude", "codex", "antigravity") or not model:
         return None
@@ -232,16 +244,19 @@ def estimate(catalog, provider, model, usage):
     rates = catalog[key]["models"][model]["cost"]
     if not isinstance(rates, dict):
         return None
-    # Total text input bounds any individual request in this turn.
+    # Only a fully reconciled sequence can tighten the conservative bound.
+    bound = usage["input_tokens"]
+    if provider == "codex" and type(peak_input) is int and 0 < peak_input <= bound:
+        bound = peak_input
     if "tiers" in rates:
         tiers = rates["tiers"]
         if not tiers or not isinstance(tiers, list) or provider != "codex":
             return None
         for entry in tiers:
             tier = entry["tier"]
-            if tier["type"] != "context" or usage["input_tokens"] >= tier["size"]:
+            if tier["type"] != "context" or bound >= tier["size"]:
                 return None
-    if "context_over_200k" in rates and usage["input_tokens"] >= 200000:
+    if "context_over_200k" in rates and bound >= 200000:
         return None
     if set(rates) - {"input", "output", "cache_read", "cache_write", "input_audio",
                      "tiers", "context_over_200k"}:
@@ -411,7 +426,8 @@ def benchmark(status, keys, args):
             estimate_source = estimated = None
             if catalog and scope == "turn" and source in ("cli", "cli-turn", "child-turn", "single-usage-label", "agy-generations") and not flags:
                 try:
-                    estimated = estimate(catalog, provider, model, usage)
+                    estimated = estimate(catalog, provider, model, usage,
+                                         peak_input=match.get("peak_input") if match else None)
                     if estimated is not None:
                         estimate_source = "models.dev"
                 except errors:
@@ -429,6 +445,8 @@ def benchmark(status, keys, args):
                              verification=verified,counters=usage, scope=scope, reported_usd=money(meta.get("reported_usd")),
                              reported_usd_scope="unspecified", estimated_usd=estimated,
                              estimate_source=estimate_source, warnings=flags))
+            if match and match.get("peak_input") and scope=="turn":
+                rows[-1]["peak_input"] = match["peak_input"]
             if basis:
                 rows[-1]["counter_source"] = basis
             if basis == "agy-generations" and estimate_source == "models.dev":

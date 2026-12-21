@@ -106,6 +106,10 @@ For a single stage, **Run costs** shows a total and provider breakdown. With mul
 
 ## Compare plans
 
+Choose **Recovered runs** to inspect all real work in runs with newly recovered prices on selected accounts, across all dates. The recovered subtotal opens just those tasks. The full comparison includes previously priced and unresolved tasks from the same runs. Failed attempts without usage stay unpriced.
+
+Offline recovery also checks Codex tasks with counters but missing model or price evidence. The model must match a completed turn in a unique rollout. Existing counters must agree. For tiered pricing, Stackview uses the largest request input only if each distinct counter increase matches the request usage and the turn reconciles. Otherwise it keeps the conservative total-input bound. A request reaching an unsupported tier stays unpriced.
+
 Compare current monthly fees with the estimated API list price of recorded real work on the selected accounts. Choose the last 30 local calendar days including today, or the previous calendar month. The period uses dispatch time. Mock trials, benchmarks and unclassified runs are excluded. **Refresh history** rereads local activity without launching agents or contacting providers. Portable pages only include history when exported with `--include-history`. When account metadata is absent, the comparison uses Default.
 
 - **Monthly fees** sums saved fixed fees, excluding variable API charges. Changing the dates keeps today’s plan prices.

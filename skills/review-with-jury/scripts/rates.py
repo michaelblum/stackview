@@ -99,6 +99,7 @@ def snapshot(args, access, status):
             result = telemetry.benchmark(status(root),keys,calc)
             for row in result["tasks"]:
                 turns.append(dict(provider=row["provider"],stage=row["step"],usd=row["estimated_usd"],
+                                  peak_input=row.get("peak_input"),price_date=result.get("price_date"),
                                   verification=row.get("verification"),model=row["model"],basis=row.get("counter_source"),safe=not any(
                                       f!="no safe rate match" for f in row.get("warnings",[])),rates=row.get("per_million"),
                                   counts=row["counters"] if row["scope"]=="turn" else {}))

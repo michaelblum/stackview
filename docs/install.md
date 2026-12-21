@@ -15,10 +15,10 @@ Use Python 3.10 or newer. Choose **one** installation method. If you already hav
 
 **ZIP installation**
 
-- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.8.1/stackview.zip) includes Review with Jury and Route Work.
-- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.8.1/review-with-jury.zip) is the standalone reviewer.
+- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.8.2/stackview.zip) includes Review with Jury and Route Work.
+- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.8.2/review-with-jury.zip) is the standalone reviewer.
 
-Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.8.1/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.8.2/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
 
 **Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
@@ -27,7 +27,7 @@ python3 tools/install.py --host codex --with-router --dry-run
 python3 tools/install.py --host codex --with-router
 ```
 
-[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.8.1 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.8.1.zip) includes the installer, tests and documentation.
+[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.8.2 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.8.2.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |

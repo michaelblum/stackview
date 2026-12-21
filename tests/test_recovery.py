@@ -58,6 +58,23 @@ class Recovery(unittest.TestCase):
                 replay(True)
 
 
+    def test_recover_price_for_existing_counts(self):
+        old=activity.read()[0]
+        old.update(counts=dict(input_tokens=30,output_tokens=2),tokens=32)
+        activity.save("key",[old])
+        receipt=dict(provider="codex",stage="review",counts=dict(input_tokens=31,output_tokens=1),
+                     model="sample",safe=True,usd=.15,basis="child-turn",peak_input=20)
+        def replay():
+            return activity.recover(self.root,None,lambda r:self.info,True,self.root/"file")
+        with patch.object(rates,"snapshot",return_value=dict(turns=[receipt])):
+            self.assertEqual(replay()["priced"],0)
+            receipt["counts"]=old["counts"]
+            result=replay()
+            self.assertEqual((result["priced"],result["added_tokens"]),(1,0))
+            self.assertTrue(activity.read()[0]["price_recovered"])
+            self.assertEqual(replay()["priced"],0)
+
+
 class Forecast(unittest.TestCase):
     def project(self,used,reset="2026-01-01T14:00:00Z"):
         points=[[f"2026-01-01T12:{10*i:02}:00+00:00",v] for i,v in enumerate(used)]

@@ -107,3 +107,25 @@ class CodexAccounting(unittest.TestCase):
         self.assertEqual(rows[0]["model_source"],"cli-turn")
         self.assertNotIn("counters",json.dumps(rows))
         self.assertNotIn("bound-thread",json.dumps(rows))
+
+    def test_reconciled_peak_for_tiered_prices(self):
+        events = [("session_meta",dict(id="bound-thread",source="exec")),
+                  ("turn_context",dict(model="small")),
+                  ("response_item",dict(type="function_call_output",output="END key-walk"))]
+        def read(second):
+            stream = list(events)
+            for n,part in [(11000,11000),(11000,11000),(23000,second)]:
+                stream.append(("event_msg",dict(type="token_count",info=dict(
+                    total_token_usage=counts(n),last_token_usage=counts(part)))))
+            stream.append(("event_msg",dict(type="task_complete")))
+            self.log.write_text("".join(json.dumps(dict(type=t,payload=p))+"\n" for t,p in stream))
+            return telemetry.codex_turns(self.log,"bound-thread",["key-walk"],cli=True)["key-walk"]
+        row=read(12000)
+        self.assertEqual(row["peak_input"],120000)
+        self.assertNotIn("peak_input",read(11000))
+        catalog=json.loads(self.args.prices.read_text())
+        catalog["openai"]["models"]["small"]["cost"]["context_over_200k"]={"input":4}
+        args=(catalog,"codex","small",row["tokens"])
+        self.assertIsNone(telemetry.estimate(*args))
+        self.assertIsNone(telemetry.estimate(*args,peak_input=200000))
+        self.assertAlmostEqual(telemetry.estimate(*args,peak_input=row["peak_input"]),.46)
