@@ -22,7 +22,7 @@ Use this during setup and at relevant review boundaries if readings are absent, 
 
 Refresh usage, setup --usage and tracked run boundaries sample account balances. Trends compares observed percentage points per hour across like windows. Select a lookback and inspect the actual interval. Samples are irregular and may include simultaneous work, reporting lag or rounding. Missing reset markers, reader or reset changes, refills and manual readings break comparisons. A flat reading can hide small changes. Provider account checks run on demand. Plan rates and token prices are separate from balances.
 
-Private files under ~/.config/review-with-jury include providers.json, billing.json, observations.json and balances.json (up to 240 comparable readings per window). Run `python3 "$J" setup --clear-history` when switching accounts. Credentials and account IDs are not used to detect account switches. Restart the editor after an account change. Standalone HTML exports include personal readings and plans. Keep them private.
+Private files under ~/.config/review-with-jury include providers.json, billing.json, observations.json and balances.json (up to 240 comparable readings per window). Use **Connections** to add an alias, assign a group and select the matching account after checking the provider login. Existing records belong to Default. Additional profiles live in private connections.json. Archive and restore inactive accounts without clearing history. Reserve `setup --clear-history` for intentionally clearing the selected accounts’ trends and observations. Keep older dashboard versions closed. Standalone HTML exports include personal readings and plans. Keep them private.
 
 ## Resets and plan changes
 

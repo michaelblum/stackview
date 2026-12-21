@@ -2169,6 +2169,27 @@
         #cards .providerTools { width:100% }
         #cards .omitted .providerTools { justify-content:flex-end }
       }
+      #connections { max-width:950px; margin:auto }
+      #connections .hbpanel { margin:14px 0; padding:16px 19px }
+      #connections .split { flex-wrap:wrap; gap:9px }
+      #connections h1 { margin:0 }
+      #connections small, #connForm small { display:block; line-height:1.5 }
+      .connection { border-top:1px solid var(--line); margin-top:12px; padding-top:12px }
+      .connection > div:first-child { flex:1; min-width:130px; overflow-wrap:anywhere }
+      .connection summary { cursor:pointer; font-size:12px; margin-top:5px; color:var(--quiet) }
+      .connBadge { border-radius:20px; padding:4px 9px; font-size:11px; background:var(--wash); color:var(--ink) }
+      .connRing { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:conic-gradient(var(--tone) var(--level),var(--line) 0) }
+      .connRing b { background:var(--paper); border-radius:50%; width:44px; line-height:44px; text-align:center; font-size:13px }
+      #connDialog { width:min(430px,92vw) }
+      #connForm { display:grid; gap:14px }
+      #connForm input[type=text] { display:block; width:100%; margin-top:6px }
+      #connForm input[type=checkbox] { width:auto }
+      #connError { color:#df7052 }
+      #balance { background:linear-gradient(110deg,var(--paper),var(--wash)) }
+      #balance p { margin:6px 0; font-size:14px; color:var(--ink) }
+      #connections button { font-size:13px }
+      @media(max-width:750px){ .tabs { gap:10px } }
+      @media(max-width:680px){ .tabs { display:flex; overflow:auto; gap:15px } }
     </style>
   </head>
   <body>
@@ -2202,12 +2223,32 @@
     <main>
       <div class="tabs" role="tablist" aria-label="Workspace dashboard">
         <button role="tab" aria-controls="hub">Overview</button>
+        <button role="tab" aria-controls="connections">Connections</button>
         <button role="tab" aria-controls="usage">Usage</button>
         <button role="tab" aria-controls="trends">Trends</button
         ><button role="tab" aria-controls="run">Run costs</button>
         <button role="tab" aria-controls="compare">Compare plans</button>
         <button role="tab" aria-controls="research">Sources</button>
       </div>
+      <section id="connections" role="tabpanel" hidden>
+        <div class="split">
+          <h1>Connections</h1>
+          <div class="row"><button id="connBilling">Edit plans</button><button id="connRefresh">↻ Refresh usage</button></div>
+        </div>
+        <p id="connIntro">Select one account per provider. Match your CLI login before switching.</p>
+        <div class="hbpanel" id="balance" aria-live="polite"></div>
+        <div id="connList"></div>
+        <small>Aliases stay local. Stackview never signs in, switches credentials or moves work.</small>
+      </section>
+      <dialog id="connDialog" aria-labelledby="connTitle">
+        <form id="connForm">
+          <h2 id="connTitle"></h2>
+          <div id="connFields"></div>
+          <small>Saving reloads the dashboard and discards unsaved plan comparisons.</small>
+          <span role="alert" id="connError"></span>
+          <div class="split"><button type="button" id="connCancel">Cancel</button><button class="primary" id="connApply">Save</button></div>
+        </form>
+      </dialog>
       <section id="hub" role="tabpanel" hidden>
         <div class="split hbtitle">
           <div>
@@ -2318,6 +2359,7 @@
               <option value="project">By project</option>
               <option value="skill">By skill</option>
               <option value="provider">By provider</option>
+              <option value="account">By account</option>
               <option value="model">By model</option>
               <option value="day">By day</option>
               <option value="month">By month</option>
@@ -2792,7 +2834,8 @@
           '"><div class="split top"><div class="row">' +
           icon(k) +
           "<h2>" +
-          names[k] +
+          names[k] + (D.connections?.profiles.filter(p=>p.provider===k).length>1 ?
+            " · "+esc(D.connections.profiles.find(p=>p.provider===k && p.active).label) : "") +
           '</h2></div><div class="providerTools"><div class="seg" role="group" aria-label="' +
           names[k] +
           ' billing mode">' +
@@ -3462,7 +3505,7 @@
           validate(patch);
           const res = await fetch("/save", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
             body: JSON.stringify({ before: D.saved, after: patch }),
           });
           if (!res.ok) throw Error();
@@ -3582,7 +3625,9 @@
           t.tabIndex = active ? 0 : -1;
           $(key).hidden = !active;
         });
+        if (location.hash==="#connections" && id!=="connections") history.replaceState(null,"",location.pathname);
         if (id === "hub") hbRender();
+        if (id === "connections") syncConnections();
         if (id === "trends") trends();
         if (id === "usage") quotas();
         if (id === "run") reportRun();
@@ -3760,7 +3805,11 @@
       }
       const getRow = (k) => Object.values(D.windows || {}).find((r) => r.source === k);
       const source = (k, w) => w.source || (getRow(k)?.reader === "codexbar" ? "CodexBar" : readers[k]);
-      const label = (k) =>
+      const label = (k) => {
+        const a = D.connections?.profiles.find(p=>p.provider===k && p.active);
+        return (a && a.label!=="Default" ? a.label+" · " : "") + planLabel(k);
+      };
+      const planLabel = (k) =>
         D.saved[k]?.type === "api"
           ? "API profile"
           : D.saved[k]?.plan || getRow(k)?.tier?.replaceAll("_", " ") || "Plan unconfirmed";
@@ -3909,7 +3958,7 @@
             try {
               const res = await fetch("/bank", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Editor": D.token },
+                headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
                 body: JSON.stringify({
                   provider: k,
                   count,
@@ -3942,7 +3991,7 @@
             try {
               const res = await fetch("/boundary", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Editor": D.token },
+                headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
                 body: JSON.stringify({ provider: k, window }),
               });
               if (!res.ok) throw Error();
@@ -4167,10 +4216,11 @@
       async function postSetting(path, body = {}) {
         const response = await fetch("/" + path, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Editor": D.token },
+          headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
           body: JSON.stringify(body),
         });
-        if (!response.ok) throw Error();
+        if (!response.ok) throw Error(path==="manage" && response.status===400 ?
+          await response.text() : "Reload to check for changes in another tab.");
         return response;
       }
       async function changePref(key, value) {
@@ -4267,7 +4317,7 @@
         try {
           const response = await fetch("/providers", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
             body: JSON.stringify({ providers, auto: $("auto").checked }),
           });
           if (!response.ok) throw Error();
@@ -4283,7 +4333,7 @@
         try {
           const res = await fetch("/usage", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
             body: "{}",
           });
           if (!res.ok) throw Error();
@@ -4490,6 +4540,7 @@
               day,
               month: day.slice(0, 7),
               hour: day + " " + String(t.getHours()).padStart(2, "0"),
+              account: accountName(r),
               task: r.name + " · " + r.stage,
               model: r.model || "Unverified",
             };
@@ -4717,7 +4768,7 @@
           .sort()
           .at(-1);
         $("hbstamp").textContent = last
-          ? "Account-wide · " + time(last)
+          ? (Object.values(D.windows).some(r=>r.cached)?"Saved readings · ":"Account-wide · ") + time(last)
           : "Connect your providers in settings";
         const alerts = [];
         $("hbaccounts").style.setProperty("--cols", ids.length);
@@ -4777,6 +4828,7 @@
             );
           })
           .join("");
+        if (D.connections?.advice.length) alerts.push(...D.connections.advice.filter(t=>t.includes(" Consider ")));
         $("hbalerts").hidden = !alerts.length;
         $("hbalerts").textContent = alerts.join(" • ");
         $("hbaccounts").onclick = (e) => {
@@ -5043,8 +5095,9 @@
         $("hbrefresh").disabled = true;
         try {
           if (manual) { await $("refresh").onclick(); hbRender(); }
+          if (D.connections) await syncConnections();
           const checks = await fetch("/checks", {
-            method:"POST", headers:{"Content-Type":"application/json","X-Editor":D.token},body:"{}"
+            method:"POST", headers:{"Content-Type":"application/json","X-Editor":D.token,"X-Revision":String(D.connections?.revision || 0)},body:"{}"
           });
           if (checks.ok) {
             const incoming = await checks.json();
@@ -5055,7 +5108,7 @@
           }
           const r = await fetch("/activity", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Editor": D.token },
+            headers: { "Content-Type": "application/json", "X-Editor": D.token, "X-Revision": String(D.connections?.revision || 0) },
             body: "{}",
           });
           if (!r.ok) throw Error();
@@ -5100,7 +5153,99 @@
       }
       chartMenus();
       overview();
-      show("hub");
+      function accountName(r) {
+        const id = r.account || "default";
+        const a = D.connections?.profiles.find(p=>p.provider===r.provider && p.id===id);
+        return names[r.provider]+" · "+(a?.label || (id==="default"?"Default":id.slice(0,8)));
+      }
+      function drawConnections() {
+        const state = D.connections;
+        if (!state) {
+          $("connIntro").textContent = "Open the local dashboard with its default billing file to manage accounts.";
+          $("balance").hidden = $("connRefresh").hidden = $("connBilling").hidden = true;
+          return;
+        }
+        const button = (act,idx,title) => '<button data-act="'+act+'" data-idx="'+idx+'">'+title+'</button>';
+        $("balance").innerHTML = '<b>Balancing</b>' +
+          (state.advice.length ? state.advice.map(t=>'<p>'+esc(t)+'</p>').join("") :
+          '<p>No recommendation from the available readings.</p>') +
+          '<small>Only selected accounts in the same group with fresh reset data qualify. Check task fit and permissions first.</small>';
+        $("connList").innerHTML = Object.keys(names).map(k=>{
+          const profiles = state.profiles.filter(a=>a.provider===k);
+          const current = profiles.find(a=>a.active);
+          const index = state.profiles.indexOf(current);
+          return '<div class="hbpanel"><div class="split"><div class="row">'+icon(k)+'<strong>'+names[k]+'</strong>'+
+            (current.enabled?"":'<span class="connBadge">Disabled</span>')+'</div>'+button("add",index,"＋ Add account")+'</div>'+
+            profiles.map(a=>{
+              const i = state.profiles.indexOf(a), w=a.windows[0];
+              const meter = w ? '<div class="connRing" title="Lowest recorded balance" style="--tone:'+
+                (w.fresh?colors[k]:"var(--quiet)")+';--level:'+Number(w.left)+'%"><b>'+Math.round(w.left)+'%</b></div>' : "";
+              const detail = w ? '<details><summary>'+esc(pretty(w.name))+' · '+(w.fresh?"":"Stale · ")+esc(time(w.at))+'</summary>'+
+                a.windows.map(v=>'<small>'+esc(pretty(v.name))+' · '+esc(v.left)+'% left · '+(v.reset?"Reset "+esc(time(v.reset)):"Unknown reset")+
+                  (v.empty?" · Projected empty "+esc(time(v.empty)):"")+'</small>' ).join("")+'</details>' :
+                '<small>No saved reset windows</small>';
+              return '<div class="connection split"><div><strong>'+esc(a.label)+'</strong> '+
+                (a.active || a.archived?'<span class="connBadge">'+(a.active?"Selected":"Archived")+'</span>':"")+
+                '<small>'+esc(a.plan || "Plan unset")+' · '+esc(a.group)+(a.advisory?"":" · Advice off")+'</small>'+detail+'</div>'+
+                meter+'<div class="row">'+(a.archived?button("restore",i,"Restore"):
+                (a.active?"":button("select",i,"Select"))+button("edit",i,"Edit")+(a.active?"":button("archive",i,"Archive")))+'</div></div>';
+            }).join("")+'</div>';
+        }).join("");
+      }
+      async function syncConnections(){
+        if (!D.connections) return drawConnections();
+        try {
+          D.connections = await (await postSetting("connections")).json();
+          drawConnections();
+        } catch {
+          $("balance").textContent = "Connection settings may have changed. Reload before editing.";
+          $("connList").replaceChildren();
+        }
+      }
+      $("connBilling").onclick = ()=>show("compare");
+      $("connRefresh").onclick = async ()=>{
+        $("connRefresh").disabled=true;
+        try { await $("refresh").onclick(); await syncConnections(); }
+        finally { $("connRefresh").disabled=false; }
+      };
+      $("connCancel").onclick = ()=>$("connDialog").close();
+      $("connList").onclick = e=>{
+        const b=e.target.closest("button[data-act]");
+        if (!b) return;
+        const {act,idx}=b.dataset, a=D.connections.profiles[idx], add=act==="add", editing=add||act==="edit";
+        const title={add:"Add account",edit:"Edit account",archive:"Archive",select:"Select",restore:"Restore"}[act];
+        $("connTitle").textContent=title+" · "+names[a.provider];
+        $("connError").textContent="";
+        $("connApply").textContent=editing?"Save":title;
+        $("connFields").innerHTML=editing?
+          '<label>Account alias<input type="text" required maxlength="32" id="connAlias" placeholder="Personal" value="'+esc(add?"":a.label)+'"></label>'+
+          '<p><label>Balancing group<input type="text" required maxlength="32" id="connGroup" value="'+esc(add?"General":a.group)+'"></label></p>'+
+          '<small>Use separate groups for personal and work accounts. Keep secrets and email addresses out of labels.</small>'+
+          '<p><label><input type="checkbox" id="connAdvice" '+(add||a.advisory?"checked":"")+'> Include in balancing advice</label></p>':
+          act==="select"?'<label><input id="connConfirm" type="checkbox" required> I verified that the provider login matches '+esc(a.label)+'. Future usage will be recorded here.</label>':
+          '<p>'+title+' '+esc(a.label)+'? Its billing profile and history will be preserved.</p>';
+        $("connForm").onsubmit=async event=>{
+          event.preventDefault();
+          const body={action:act,revision:D.connections.revision,provider:a.provider,id:a.id};
+          if (editing) Object.assign(body,{label:$("connAlias").value,group:$("connGroup").value,advisory:$("connAdvice").checked});
+          if (act==="select") body.confirmed=$("connConfirm").checked;
+          $("connApply").disabled=true;
+          try {
+            await postSetting("manage",body);
+            location.hash="connections";
+            location.reload();
+          } catch(error) {
+            $("connError").textContent=error.message || "Could not save. Reload and try again.";
+            $("connApply").disabled=false;
+          }
+        };
+        $("connDialog").showModal();
+      };
+      if (D.connections) setInterval(()=>{
+        if (prefs.poll && !document.hidden && !$("connections").hidden && !$("connDialog").open &&
+          !$("connList").querySelector("details[open]")) syncConnections();
+      },30000);
+      show(location.hash==="#connections"?"connections":"hub");
     </script>
   </body>
 </html>

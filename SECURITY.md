@@ -13,6 +13,10 @@ Adaptive reviewers may delegate inside their own harnesses. Use a restricted env
 
 Keep billing profiles, usage snapshots and playbook notes private. Use generic notes without account identifiers or project details. A sync can fetch public documentation and release information. Check local observations before changing a recipe. Never install software or relax permissions based solely on a response. Review command diagnostics locally if a provider returns an unexpected warning.
 
+### Local connections
+
+The private file `~/.config/review-with-jury/connections.json` holds local aliases, groups, selections and additional accounts’ plan and meter data. Keep it out of source control along with the default files. Avoid names, email addresses, tokens and secrets in labels. Task history and run manifests can carry opaque local account references. Aliases express user-confirmed attribution. They cannot authenticate a CLI or detect an external login change. Balancing groups limit suggestions only. Use separate OS environments when enforcing isolation.
+
 ### Billing editor privacy
 
 The editor listens on 127.0.0.1. Its URL contains a temporary access token. Keep it private and stop the server with Ctrl+C when finished. Imported files are read in the browser. Only a confirmed save or profile removal writes the billing file. Removing a profile leaves historical receipts, prior exports and provider accounts intact. Keep provider credentials out of profile fields. Optional public refreshes send requests to the documented sources without attaching profiles or review content.

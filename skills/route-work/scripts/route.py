@@ -13,6 +13,7 @@ if not (shared/"activity.py").is_file():
     sys.exit("Install the matching review-with-jury folder beside route-work.")
 sys.path.insert(0, str(shared))
 import clients
+import connections
 import verification
 import activity
 import onboarding
@@ -50,10 +51,12 @@ def run(argv=None):
     cfg = argparse.Namespace(verify=a.verify,quality=a.quality, native=False, handoff={}, desktop={}, harness="adaptive",
                              models=models, efforts=efforts, probe=a.probe or a.live,
                              omit={s:"Inactive" for s in settings.PROVIDERS if s not in seats})
+    accounts = connections.selection()
     specs = clients.plan(cfg)
+    connections.check(accounts,seats)
     if a.verify and not a.no_history:
         verification.save(specs)
-    report = dict(live=a.live, routes={s:specs[s] for s in seats})
+    report = dict(accounts=accounts, live=a.live, routes={s:specs[s] for s in seats})
     if a.usage:
         report["before"] = onboarding.inspect(seats,False)
     if not a.live:
@@ -115,11 +118,12 @@ def run(argv=None):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["dashboard"]:
+    if sys.argv[1:2] in (["dashboard"],["connections"]):
         import subprocess
-        sys.exit(subprocess.call([sys.executable,"-B",str(shared/"jury.py"),"rates",*sys.argv[2:]]))
+        sys.exit(subprocess.call([sys.executable,"-B",str(shared/"jury.py"),sys.argv[1],*sys.argv[2:]]))
     try:
-        result = run()
+        with connections.pinned():
+            result = run()
         print(json.dumps(result,indent=2))
         if any(r["status"]!="returned" for r in result.get("results",{}).values()):
             sys.exit(1)

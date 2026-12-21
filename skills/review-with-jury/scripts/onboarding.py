@@ -6,6 +6,7 @@ import re
 import tempfile
 
 import billing
+import connections
 import clients
 import meters
 import settings
@@ -19,6 +20,12 @@ GUIDES = {
 
 
 def write(name, data):
+    if name in connections.SCOPED:
+        return connections.write(name,data)
+    raw_write(name,data)
+
+
+def raw_write(name, data):
     home = settings.HOME
     home.mkdir(parents=True, mode=0o700, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=home)
@@ -72,11 +79,11 @@ def preferences():
 
 def recent():
     file = settings.HOME/"observations.json"
-    if not file.is_file() or file.is_symlink() or file.stat().st_size > 65536:
+    if file.is_symlink() or (file.exists() and file.stat().st_size > 65536):
         return {}
     now = datetime.now(timezone.utc)
     valid = {}
-    for seat, readings in json.loads(file.read_text(encoding="utf-8")).items():
+    for seat, readings in connections.scoped("observations.json").items():
         for label, w in readings.items():
             if (0 <= (now-datetime.fromisoformat(w["at"])).total_seconds() < 900
                     and (not w["reset"] or datetime.fromisoformat(w["reset"]) > now)):
@@ -124,10 +131,7 @@ def trend(row, history):
 
 
 def load_balances():
-    path = settings.HOME/"balances.json"
-    if path.is_file() and not path.is_symlink() and path.stat().st_size < 2**20:
-        return json.loads(path.read_text(encoding="utf-8"))
-    return {}
+    return connections.scoped("balances.json")
 
 
 def plan_key(plan):
@@ -177,8 +181,7 @@ def remember(rows, include=False):
     import secrets
     try:
         store = load_balances()
-        path = settings.HOME/"billing.json"
-        plans = billing.profile(path) if path.is_file() else {}
+        plans = connections.plans()
         for seat, row in rows.items():
             if not row.get("reader"):
                 continue
@@ -238,7 +241,12 @@ def remember(rows, include=False):
 
 
 def inspect(seats, include=True):
+    accounts = connections.selection()
     rows = meters.capture(seats)
+    connections.check(accounts,seats)
+    for seat, row in rows.items():
+        if accounts[settings.PROVIDERS[seat]] != "default":
+            row["account"] = accounts[settings.PROVIDERS[seat]]
     extra = recent()
     for s, row in rows.items():
         row["command"], row["guide"] = GUIDES[s]
@@ -274,7 +282,7 @@ def arguments(p):
     p.add_argument("--remaining",type=float,help="Observed percent remaining")
     p.add_argument("--reset",help="ISO 8601 date & time with explicit UTC offset")
     p.add_argument("--source",choices=("dashboard","user"))
-    p.add_argument("--clear-history",action="store_true",help="Forget all account trends and observations")
+    p.add_argument("--clear-history",action="store_true",help="Forget selected accounts’ trends and observations")
     p.add_argument("--clear-observations",action="store_true")
 
 
@@ -311,7 +319,7 @@ def setup(args):
         for item in store.values():
             item.pop("_observation",None)
         write("balances.json",store)
-    plans = billing.profile(billing.DEFAULT) if billing.DEFAULT.exists() else {}
+    plans = connections.plans()
     result = {}
     for s in seats:
         name = settings.PROVIDERS[s]

@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.7.0 · 2026-12-20
+
+- Add Connections to both skills and the local dashboard. Each provider can have multiple aliases with one selected for work.
+- Keep plan settings, CLI trends, supplementary readings and verification evidence separate. Group historical activity by account.
+- Offer optional balancing suggestions based on fresh saved readings and projected exhaustion. No automatic rerouting or authentication changes.
+- Guard against stale dashboard writes, switches during visible runs and mixing accounts in usage deltas.
+- Track proposed milestones in [ROADMAP.md](ROADMAP.md).
+
 ## v0.6.1 · 2026-12-20
 
 - Open the provider menu in Compare plans or Usage to exclude a provider temporarily, disable it for both skills or remove its local billing profile.

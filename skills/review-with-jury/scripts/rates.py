@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import webbrowser
 
 import settings
+import connections
 import activity
 import verification
 import onboarding
@@ -36,12 +37,16 @@ PRESETS = {
 
 def read_profile(path):
     require(not path.is_symlink(), "Choose a regular billing file")
+    if path == settings.HOME/"billing.json":
+        return connections.plans()
     return billing.profile(path) if path.exists() else {}
 
 
 def persist(path, profile, expected):
     billing.validate(profile)
     require(read_profile(path) == expected, "Profile changed on disk. Restart the editor.")
+    if path == settings.HOME/"billing.json":
+        return connections.write("billing.json",profile)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as f:
         staged = Path(f.name)
@@ -158,6 +163,19 @@ def render(data, token=""):
 
 def server(path, data):
     token = secrets.token_urlsafe(32)
+    local = path == settings.HOME/"billing.json"
+
+    def sync():
+        if local:
+            enabled = data.get("enabled",list(PROVIDERS.values()))
+            state = connections.summary(enabled)
+            if state["revision"] != data.get("connections",{}).get("revision",0):
+                data.update(windows={},checks=verification.latest(enabled),
+                            saved={k:v for k,v in read_profile(path).items() if k in enabled})
+            data["connections"] = state
+            if not data.get("windows"):
+                data["windows"] = connections.cached(enabled)
+    sync()
     class Editor(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -177,10 +195,15 @@ def server(path, data):
         def do_GET(self):
             if self.headers.get("Host") != host or self.path != "/"+token:
                 return self.reply(404)
+            sync()
             return self.reply(200,render(data, token))
 
         def do_POST(self):
-            if (self.headers.get("Host") != host or self.path not in ("/save", "/remove-profile", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
+            with connections.pinned() as revision:
+                self.post(revision)
+
+        def post(self,revision):
+            if (self.headers.get("Host") != host or self.path not in ("/connections", "/manage", "/save", "/remove-profile", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
                     or self.headers.get("Origin") != "http://"+host
                     or self.headers.get("X-Editor") != token
                     or self.headers.get("Content-Type") != "application/json"):
@@ -190,6 +213,17 @@ def server(path, data):
                 require(0 < n <= 16384, "Invalid size")
                 body = json.loads(self.rfile.read(n))
                 enabled = data.get("enabled", list(PROVIDERS.values()))
+                if local and str(revision) != self.headers.get("X-Revision","0"):
+                    return self.reply(409)
+                if self.path in ("/manage","/connections"):
+                    require(local, "Use the default dashboard")
+                    if self.path == "/manage":
+                        try:
+                            connections.manage(body)
+                        except ValueError as error:
+                            return self.reply(400,str(error).encode(),"text/plain")
+                    sync()
+                    return self.reply(200,json.dumps(data["connections"]).encode(),"application/json")
                 if self.path == "/preferences":
                     require(body["theme"] in ("dark","light","system") and type(body["poll"]) is bool,"Invalid preference")
                     chart = body.get("chart",onboarding.preferences().get("chart","grouped"))

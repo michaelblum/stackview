@@ -118,6 +118,7 @@ def jury_rows(info, turns, group, name):
         rows.append(task(info["run"],"Review with Jury",group,name,provider,stage,
                          item["issued"],item["elapsed_s"],item["state"],data.get("model"),
                          data.get("counts"),data.get("usd"),data.get("basis")))
+        rows[-1]["account"] = info.get("accounts",{}).get(provider,"default")
         rows[-1]["verification"] = data.get("verification")
         rows[-1]["safe"] = data.get("safe",False)
     return rows
@@ -149,6 +150,7 @@ def routed(report,group,name,kind="work"):
         rows.append(task(key,"Route Work",group,name,provider,"work",result["issued"],
                          result["seconds"],result["status"],result.get("model"),counts,None,
                          "Single CLI dispatch" if counts else None))
+        rows[-1]["account"] = report.get("accounts",{}).get(provider,"default")
         rows[-1]["verification"] = result.get("verification")
         rows[-1]["safe"] = bool(counts and result.get("model"))
     save(key,[dict(r,kind=kind) for r in rows])

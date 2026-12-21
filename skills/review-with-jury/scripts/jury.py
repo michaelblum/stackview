@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 import billing
 import activity
+import connections
 import verification
 import clients
 import playbook
@@ -69,7 +70,7 @@ def init(root, args, cfg, seats):
     require(0 <= now - t < cfg.offsets[cfg.steps[0]] - 30,
             "Check start time. The first assignment needs a valid, unexpired original clock.")
     prompts = load_prompts(cfg.profile, args.rubric)
-    limits = json.dumps(dict(project=activity.project(args.project), title=args.title, kind=args.kind,
+    limits = json.dumps(dict(accounts=connections.selection(), project=activity.project(args.project), title=args.title, kind=args.kind,
                              no_history=args.no_history or os.environ.get("JURY_NO_HISTORY") == "1",mode=cfg.mode, minutes=cfg.minutes, steps=cfg.steps, offsets=cfg.offsets))
     root.mkdir(mode=0o700, parents=True, exist_ok=False)
     private = root / "private"
@@ -161,7 +162,7 @@ def participants(db, r):
 
 def status(root):
     with access(root) as (db, r):
-        return dict(run=r["id"], host=r["host"], profile=r["profile"], routes=r["seats"],
+        return dict(run=r["id"], accounts=r.get("accounts",{}), host=r["host"], profile=r["profile"], routes=r["seats"],
                     mode=r["mode"], step=r["step"], closed=r["closed"], sessions=r["sessions"],
                     eligible=sorted(participants(db, r)), started=utc(r["start"]),
                     deadlines={s: utc(r["start"] + deadline) for s, deadline in r["offsets"].items()},
@@ -363,6 +364,7 @@ def main():
         ("playbook", "View or refresh local provider recipes and capabilities"),
         ("discover", "List local paths, optional CLI choices and official reference coverage"),
         ("demo", "See a synthetic example without contacting providers"),
+        ("connections", "Read local connections and advisory balancing"),
         ("plan", "Inspect the proposed routes without sending prompts"),
         ("init", "Create a private ledger without sending prompts"),
         ("prepare", "Create one packet per eligible juror"),
@@ -381,6 +383,8 @@ def main():
         ("score", "Compare independently adjudicated claims"),
     ]:
         sub = commands.add_parser(command, help=help_text, allow_abbrev=False)
+        if command == "connections":
+            continue
         if command == "setup":
             import onboarding
             onboarding.arguments(sub)
@@ -463,6 +467,8 @@ def main():
             sub.add_argument("--partial",action="store_true")
     args = parser.parse_args()
     cmd = args.command
+    if cmd == "connections":
+        return emit(connections.summary())
     if cmd == "setup":
         return emit(onboarding.setup(args))
     if cmd == "playbook":
@@ -473,7 +479,9 @@ def main():
         return report.output(report.demo(), args, demo=True)
     if cmd in ("plan", "init"):
         cfg = settings.resolve(args)
+        accounts = connections.selection()
         routes = clients.plan(cfg)
+        connections.check(accounts, [s for s,v in routes.items() if v["route"]!="omitted"])
         count = sum(v["route"] != "omitted" for v in routes.values())
         if args.verify and not getattr(args,"no_history",False):
             verification.save(routes)
@@ -501,8 +509,8 @@ def main():
     if cmd == "init":
         measured = args.capture_usage or args.billing or args.refresh
         plans = {}
-        if measured and (args.billing or billing.DEFAULT.is_file()):
-            plans = billing.profile(args.billing or billing.DEFAULT)
+        if measured:
+            plans = billing.profile(args.billing) if args.billing else connections.plans()
         result = init(root, args, cfg, routes)
         if measured:
             billing.start(root, result, plans, args.refresh)
@@ -535,6 +543,9 @@ def main():
                 usage = billing.usage(root)
                 billing.check_intervals(emit_data["plans"],usage)
         return report.output(emit_data, args)
+    if cmd in ("prepare","batch","bind","collect","advance"):
+        run = status(root)
+        connections.check(run["accounts"], [s for s,v in run["routes"].items() if v["route"]!="omitted"])
     if cmd == "prepare":
         return emit(prepare(root,args))
     if cmd == "batch":
@@ -570,6 +581,10 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1:2] in (["dashboard"],["rates"]):
+            main()
+        else:
+            with connections.pinned():
+                main()
     except (ValueError, OSError, sqlite3.Error, csv.Error) as exc:
         sys.exit(str(exc))

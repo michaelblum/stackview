@@ -174,7 +174,7 @@ def completed(spec,model,effort,source,success):
 def save(routes):
     import onboarding
     if os.environ.get("JURY_NO_HISTORY")!="1":
-        data = {}
+        data = latest(settings.PROVIDERS.values())
         for v in routes.values():
             if v["route"]=="omitted":
                 continue
@@ -188,11 +188,9 @@ def save(routes):
 
 
 def latest(enabled):
-    file = settings.HOME/"verification.json"
     try:
-        if file.is_symlink() or file.stat().st_size>65536:
-            return {}
-        data = json.loads(file.read_text(encoding="utf-8"))
+        import connections
+        data = connections.scoped("verification.json")
         return {k:data[k] for k in enabled if isinstance(data.get(k),dict)}
     except (OSError,ValueError,TypeError,AttributeError,RecursionError):
         return {}

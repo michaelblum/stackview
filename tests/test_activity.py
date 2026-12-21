@@ -109,10 +109,12 @@ class AdaptiveCharts(unittest.TestCase):
         def block(start, end):
             return page[page.index(start):page.index(end,page.index(start))]
         js = block("const hbDate =", "const hbFormat") + block("const hbValue =", "const hbTotal")
+        js += block("function accountName", "function drawConnections")
         js += block("function connectedSeries", "function drawSeries")
         js += block("function activitySeries", "function hbRender")
         subprocess.run([node, "-"],check=True,input=js+"""
 const assert = require("node:assert/strict");
+const names = {codex:"Codex",claude:"Claude Code"};
 const ids = ["claude","codex"], title = s=>s, $ = ()=>({value:"work"});
 const first={run:"one",project:"Alpha",kind:"work",provider:"codex",stage:"walk",
              issued:"2025-03-05T12:01:00Z",seconds:20,tokens:null};
@@ -121,6 +123,9 @@ const D={activity:[first,{...first,kind:"mock"},{...first,kind:undefined},
                    issued:"2025-03-05T12:02:00Z"}]};
 const rows=hbTasks();
 assert.equal(rows.length,2);
+assert.equal(rows[0].account,"Codex · Default");
+D.connections={profiles:[{provider:"codex",id:"studio",label:"Lab"}]};
+assert.equal(accountName({...first,account:"studio"}),"Codex · Lab");
 const view=(r,key="seconds")=>activitySeries(r,"hour","today",key);
 assert.deepEqual(view(rows).bins,["walk","review"]);
 assert.equal(view(rows).compact,false);

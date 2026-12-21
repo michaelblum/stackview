@@ -10,6 +10,10 @@ You own the final result. Start with the user's outcome and constraints. For adv
 
 Discover local commands and verified host or MCP routes automatically during installation and onboarding. Preserve explicit user exclusions. For missing or unreliable account readings, follow the approved browser fallback in the sibling review-with-jury/references/onboarding.md. Get approval before a browser pilot reads a private dashboard. Let the user handle login.
 
+## Connections and balancing
+
+Use `python3 "$R" connections` for a private, offline summary when planning capacity. One account per provider is selected across both skills. Match the actual host and CLI logins before reading meters or dispatching. If uncertain, have the user confirm the login privately in Connections. Keep it fixed throughout the run. Treat same-group suggestions as guidance for new work after checking permissions, task fit and model availability. Never change credentials or transfer an ongoing session to balance usage.
+
 ## Show Stackview during live work
 
 For a live run, the coordinating host should open Stackview once at startup. Reuse a working local Stackview tab if available. Otherwise run `python3 "$R" dashboard --no-browser` in the background, adding --usage for permitted account checks. Open the private loopback URL in a visible in-app browser tab and leave it available. Keep the server running. Never publish the URL. Skip this for workers, advice, previews, demos, private runs (--no-history or JURY_NO_HISTORY=1), headless sessions or a user opt-out.

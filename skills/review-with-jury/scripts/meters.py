@@ -268,7 +268,9 @@ def changes(start, end):
         for key, before in result["windows"].items():
             after = end.get(seat,{}).get("windows",{}).get(key)
             diff, reason = None, None
-            if result.get("reader") != end.get(seat, {}).get("reader") and after:
+            if after and result.get("account","default") != end[seat].get("account","default"):
+                reason = "account changed"
+            elif result.get("reader") != end.get(seat, {}).get("reader") and after:
                 reason = "reader changed"
             elif not after:
                 reason = "missing end reading"

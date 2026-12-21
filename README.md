@@ -4,11 +4,15 @@
 
 Stackview gives your agent two skills. **Review with Jury** gets independent opinions and tests the disagreements. **Route Work** hands off separate tasks and brings the results back together. Use one provider or combine the ones you already have.
 
-[Download both skills](https://github.com/michaelblum/stackview/releases/download/v0.6.1/stackview.zip) · [Install](#install) · [Open Stackview](#verify-and-open-the-editor) · [Release notes](CHANGELOG.md) · [Privacy](SECURITY.md)
+[Download both skills](https://github.com/michaelblum/stackview/releases/download/v0.7.0/stackview.zip) · [Install](#install) · [Open Stackview](#verify-and-open-the-editor) · [Release notes](CHANGELOG.md) · [Privacy](SECURITY.md) · [Roadmap](ROADMAP.md)
 
 ![Stackview in dark mode showing three provider balances, a live assignment and completed work](docs/images/workspace.png)
 
 *Screenshots use fictional projects, balances and receipts. Provider coverage depends on your setup.*
+
+### Multiple accounts in v0.7.0
+
+Open [Connections](docs/stackview.md#connections) to keep personal and work accounts separate. Check each allowance, compare reset times and get suggestions for compatible new tasks. You choose the login and where work goes. Existing setups appear as **Default**.
 
 ### See who’s working and what’s left
 
@@ -22,10 +26,10 @@ In this sample accessibility review, Codex spent the most time on the initial wa
 
 **Try it offline** with [the included demo](#try-the-demo). The dashboard runs locally. Live assignments use the provider accounts you authorize and may incur charges.
 
-## Getting started · v0.6.1
+## Getting started · v0.7.0
 
 1. [Install](#install) one or both skills and check the detected providers.
-2. Open [Stackview](#verify-and-open-the-editor). Check remaining usage and reset times first. **Real work** opens by default. Switch to **Mock trials**, **Benchmarks** or **Unclassified** for other runs. **Filters** narrows the selection by project, provider or skill.
+2. Open [Stackview](#verify-and-open-the-editor). In **Connections**, verify the selected account matches each provider login before refreshing usage. Expand a reading to check its reset time. **Real work** opens by default. Switch to **Mock trials**, **Benchmarks** or **Unclassified** for other runs. **Filters** narrows the selection by project, provider or skill.
    For a simulated run, pass `--kind mock` to jury init or Route Work dispatch. Use `--kind benchmark` for benchmarks. To correct a label, open the run in **Breakdown** and change its category.
    Select worker time, tokens, API equivalent or tasks. A single jury compares stages. A tie gets a short summary.
 3. Compare providers side by side with grouped bars, follow changes with lines, check composition with stacked bars or read exact values in a table. Choose a style beside the chart or in Settings.
@@ -112,10 +116,10 @@ Use Python 3.10 or newer. Choose **one** installation method. If you already hav
 
 **ZIP installation**
 
-- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.6.1/stackview.zip) includes Review with Jury and Route Work.
-- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.6.1/review-with-jury.zip) is the standalone reviewer.
+- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.7.0/stackview.zip) includes Review with Jury and Route Work.
+- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.7.0/review-with-jury.zip) is the standalone reviewer.
 
-Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.6.1/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.7.0/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
 
 **Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
@@ -124,7 +128,7 @@ python3 tools/install.py --host codex --with-router --dry-run
 python3 tools/install.py --host codex --with-router
 ```
 
-[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.6.1 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.6.1.zip) includes the installer, tests and documentation.
+[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.7.0 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.7.0.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |

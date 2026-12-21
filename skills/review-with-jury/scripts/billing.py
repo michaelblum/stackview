@@ -133,7 +133,13 @@ def save(folder, name, data):
 
 def account_sample(seats):
     import onboarding
+    import connections
+    accounts = connections.selection()
     rows = meters.capture(seats)
+    connections.check(accounts,seats)
+    for seat,row in rows.items():
+        if accounts[PROVIDERS[seat]] != "default":
+            row["account"] = accounts[PROVIDERS[seat]]
     onboarding.remember(rows)
     return rows
 

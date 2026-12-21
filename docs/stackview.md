@@ -9,6 +9,23 @@ python3 skills/route-work/scripts/route.py dashboard --usage
 
 Add --no-browser to open the private URL in the host's in-app browser. Keep the process running. Use --refresh for public prices and plan samples. Pass a saved review directory after dashboard for stage costs and billing scenarios. The local editor works without a model call.
 
+## Connections
+
+Open **Connections** on the local dashboard. Existing provider records appear as **Default**. Older tasks have no account identifier, so Stackview groups them under Default without changing the original files. Rename Default if you know which account it represents. If your earlier usage mixed logins, the dashboard cannot separate it retroactively.
+
+1. Choose **Add account** under a provider. Give it a short alias and a balancing group. Use different groups for personal and work data. Turn off advice for any account you want to exclude. New accounts start unselected.
+2. Finish current work. Sign in through the provider's own tool, verify the login in the environment used for dispatch, then **Select** the matching account and confirm. Selection is shared across local sessions. Keep it fixed through completion, including for private work that has no live status.
+3. Use **Edit plans** to configure the selected account. Save any comparison drafts before managing connections. Refresh usage after switching and recheck model access. Other accounts retain their last readings. Expand the lowest recorded window for individual reset times.
+4. Use **Overview → By account** for historical activity. Archive unused accounts after selecting another one. Restore them to use their settings again. Provider enablement remains in Settings. A second alias never adds another jury seat.
+
+Both entry points also accept `connections` to print local summaries without starting models or refreshing the meters. Management requires the local default dashboard. An exported page or a custom billing file has no account editor. Close older dashboard processes before switching accounts. A pre-v0.7 editor cannot detect a changed selection.
+
+### How balancing works
+
+Stackview checks enabled, selected, opted-in accounts within the same group. It uses the lowest remaining percentage across saved CLI windows, including model-specific limits. All considered windows need readings no more than an hour old with future, interpretable resets. API-only profiles are excluded. Missing windows and model entitlements can limit comparisons. A percentage describes a share of each provider’s own allowance.
+
+A warning appears at 20% remaining or below, or when the 24-hour trend projects exhaustion before reset. An alternative needs at least 30% remaining, a 20 percentage point advantage and no projected depletion. These are advisory thresholds. Check task suitability, data permissions, access and session continuity before acting. Prices and token totals never determine assignment or quality.
+
 ## Separate real work from experiments
 
 The category menu shows the number of runs across all dates. **Real work** opens by default. **Filters** narrows the selected category by skill, project and provider. Account balances include all activity on a subscription, including mock trials and other sessions. Active runs show their own category independently of completed history.
