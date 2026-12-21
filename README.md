@@ -32,10 +32,12 @@ You’ll need Python 3.10+ and an agent that supports skills.
 
 ## Will my usage last until reset?
 
-Open **Trends** to compare providers. Drag the handles to zoom in on a busy period. Hover for exact readings or choose **To reset** to see where your current pace could take you.
+In **Trends**, select providers to compare their balances. Drag either handle to zoom, slide the shaded range to pan, or hover for exact readings. **To reset** projects how long your allowance could last.
 
-<a href="docs/images/trends.png"><img src="docs/images/range.png" width="560" alt="Weekly balances with a draggable time range and a reading for each provider. Open the full dashboard view."></a>
+<a href="docs/images/compare-usage.gif"><img src="docs/images/compare-usage.gif" width="560" alt="Stackview compares three weekly balances, narrows the time range, pans to a later period and shows each provider’s reading at the cursor."></a>
 
-*Screenshots use fictional data. Available readings vary by account. Forecasts include activity outside Stackview.*
+[Still image](docs/images/range.png) · [Full dashboard view](docs/images/trends.png)
+
+*All examples use fictional data. Available readings vary by account. Forecasts include activity outside Stackview.*
 
 [Dashboard guide](docs/stackview.md) · [Running reviews](docs/reviews.md) · [Privacy](SECURITY.md) · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Credits](docs/reviews.md#credits-and-license) · [MIT license](LICENSE)
