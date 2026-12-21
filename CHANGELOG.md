@@ -1,5 +1,10 @@
 # Release notes
 
+## v0.9.0 · Unreleased
+
+- Add Stackview Analyst, an optional third skill, and a live local dashboard tab for receipt coverage, stage time and checkpoints.
+- Inspect selected transcript events inside the browser. Prepare an optional aggregate brief for a user-approved model review.
+
 ## v0.8.2 · 2026-12-21
 
 **Recover missing prices from saved runs without starting a model session.** Open Compare plans and select **Recovered runs** to see the original work, the recovered subtotal and any remaining gaps.

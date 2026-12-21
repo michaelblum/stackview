@@ -9,6 +9,11 @@ python3 skills/route-work/scripts/route.py dashboard --usage
 
 Add --no-browser to open the private URL in the host's in-app browser. Keep the process running. Use --refresh for public prices and plan samples. Pass a saved review directory after dashboard for stage costs and billing scenarios. The local editor works without a model call.
 
+## Analyst · v0.9.0 preview
+
+[Review recorded work](analyst.md), compare local checkpoints and optionally inspect a selected transcript in your browser.
+
+
 ## Connections
 
 Open **Connections** on the local dashboard. Existing provider records appear as **Default**. Older tasks have no account identifier, so Stackview groups them under Default without changing the original files. Rename Default if you know which account it represents. If your earlier usage mixed logins, the dashboard cannot separate it retroactively.

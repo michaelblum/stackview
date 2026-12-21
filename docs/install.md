@@ -9,6 +9,17 @@ When asked to install Stackview, install both skills for the current user and ho
 3. Place the two skill folders side by side in the host directory. Run the [offline demo and setup checks](#verify-and-open-the-editor) from the installed copy. Report detected providers and missing dependencies.
 4. Open `dashboard` in the in-app browser if available. Leave provider usage probes and live assignments for a separate request. Verify skill discovery if possible, and mention if the host needs a new session.
 
+## Analyst preview
+
+The v0.8.2 downloads contain two skills. For the v0.9.0 preview, use a checkout containing `skills/stackview-analyst`. Preserve previous versions on upgrade. Install all three side by side with the commands below.
+
+```sh
+python3 tools/install.py --host codex --with-router --with-analyst --dry-run
+python3 tools/install.py --host codex --with-router --with-analyst
+```
+
+Restart the local dashboard and open [Analyst](analyst.md). A new host session may be needed for skill discovery. Transcript review starts off.
+
 ## Manual install
 
 Use Python 3.10 or newer. Choose **one** installation method. If you already have a copy, see [Upgrade](#upgrade-from-a-previous-version) first.

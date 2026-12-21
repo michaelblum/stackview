@@ -1,0 +1,28 @@
+#analyst .anLine {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#analyst .anGrid {display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:20px}
+#analyst .anGrid>div {min-width:0}
+#analyst .sheet {margin:0 0 16px;padding:20px;overflow-wrap:anywhere}
+#analyst :is(h1,h2) {margin:0}
+#analyst h2 {font-size:16px}
+#analyst p {color:var(--quiet);font-size:13px;line-height:1.5;margin:7px 0 14px}
+#analyst p:empty {display:none}
+#analyst .anLine p {margin-bottom:0}
+#analyst strong {color:var(--accent);font-size:13px}
+#analyst .anItem {margin-top:16px;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+#analyst .anItem:last-child p {margin-bottom:0}
+#analyst details {margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}
+#analyst summary {cursor:pointer;color:var(--accent);font-weight:600;font-size:13px}
+#analyst label {display:block;margin:12px 0}
+#analyst :is(input:not([type=checkbox]),textarea,form select) {width:100%;margin-top:5px}
+#analyst textarea {background:var(--layer);color:var(--ink);padding:10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+#analyst :is(#anPreview,#anCopy,#anClear) {margin-top:14px}
+#analyst .anTrack {height:6px;background:var(--track);border-radius:8px;overflow:hidden}
+#analyst .anTrack span {display:block;height:100%}
+#analyst .icon {vertical-align:middle;margin-right:6px}
+#analyst #anResults {font-size:13px;line-height:1.6}
+@media(max-width:780px){#analyst .anGrid {display:block} #analyst .sheet {padding:16px}}
+#analyst .anLine select {width:auto}
+#analyst .anLine button {flex:none}
+#analyst .anLine b {display:inline-flex;align-items:center}
+#analyst button:is(:hover,:focus-visible) {color:var(--ink);background:var(--focus);border-color:var(--accent)}
+#analyst input[type=checkbox] {width:auto;vertical-align:middle}

@@ -1,4 +1,4 @@
-"""Install one skill from the release tree without downloads, subprocesses or overwrites."""
+"""Install skills from the release tree without downloads, subprocesses or overwrites."""
 import argparse
 import shutil
 import sys
@@ -7,6 +7,7 @@ from pathlib import Path
 NAME = "review-with-jury"
 SOURCE = Path(__file__).resolve().parents[1] / "skills" / NAME
 FILES = (
+    "references/analyst.js", "references/analyst.css", "scripts/analyst.py",
     "references/uPlot.iife.min.js", "references/uPlot.min.css", "references/uPlot.LICENSE", "references/allowances.js",
     "scripts/connections.py", "scripts/verification.py", "scripts/activity.py", "scripts/onboarding.py", "references/onboarding.md", "SKILL.md", "LICENSE", "agents/openai.yaml", "references/assignments.md",
     "references/demo.csv", "references/evaluation.md", "references/routing.md",
@@ -22,6 +23,7 @@ def main():
     parser.add_argument("--directory", type=Path, help="Override the parent skills folder")
     parser.add_argument("--dry-run", action="store_true", help="Check and print destination only")
     parser.add_argument("--with-router", action="store_true", help="Include the companion route-work skill")
+    parser.add_argument("--with-analyst", action="store_true", help="Include Stackview Analyst")
     args = parser.parse_args()
     if args.with_router or not args.dry_run:
         found = [name for name,cmd in (("codex","codex"),("claude","claude"),("antigravity","agy"))
@@ -31,6 +33,8 @@ def main():
     packages = [(NAME, FILES)]
     if args.with_router:
         packages.append(("route-work", ("SKILL.md", "LICENSE", "agents/openai.yaml", "scripts/route.py")))
+    if args.with_analyst:
+        packages.append(("stackview-analyst", ("SKILL.md", "LICENSE", "agents/openai.yaml", "scripts/analyze.py")))
     for name, files in packages:
         install(parent, name, files, True, args.dry_run)
     if not args.dry_run:

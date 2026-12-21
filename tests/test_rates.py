@@ -107,15 +107,18 @@ class Rates(unittest.TestCase):
             self.addCleanup(server.shutdown)
             u = urlsplit(url)
 
-            def post(action, token=u.path[1:], **body):
+            def post(endpoint, token=u.path[1:], **body):
                 conn = http.client.HTTPConnection(u.netloc, timeout=5)
                 try:
-                    conn.request("POST", "/"+action, json.dumps(body),
+                    conn.request("POST", "/"+endpoint, json.dumps(body),
                                  {"Content-Type":"application/json", "Origin":"http://"+u.netloc, "X-Editor":token})
                     return conn.getresponse().status
                 finally:
                     conn.close()
 
+            self.assertEqual(post("analyst",token="wrong",action="pin"),403)
+            self.assertEqual(post("analyst",action="read",path="private"),400)
+            self.assertEqual(post("analyst",action="read"),200)
             self.assertEqual(post("remove-profile",token="wrong",provider="codex",before=before),403)
             self.assertEqual(post("remove-profile",provider="codex",before={}),409)
             self.assertEqual(post("remove-profile",provider="antigravity",before=before),400)

@@ -2270,6 +2270,7 @@
         #compare .intro .row {gap:6px}
         #compare #planRefresh {font-size:12px;padding:9px}
       }
+    __analyst.css__
     </style>
   </head>
   <body>
@@ -2308,6 +2309,7 @@
         <button role="tab" aria-controls="trends">Trends</button
         ><button role="tab" aria-controls="run">Run costs</button>
         <button role="tab" aria-controls="compare">Compare plans</button>
+        <button role="tab" aria-controls="analyst">Analyst</button>
         <button role="tab" aria-controls="research">Sources</button>
       </div>
       <section id="connections" role="tabpanel" hidden>
@@ -2591,6 +2593,54 @@
             </aside>
           </div>
         </details>
+      </section>
+      <section id="analyst" role="tabpanel" hidden>
+        <div class="anLine">
+          <div><h1>Analyst</h1><p id="anScope">Local review of recorded work</p></div>
+          <div class="row"><select id="anDays" aria-label="Review period"><option value="0">All time</option><option value="7">Past 7 days</option><option value="30">Past 30 days</option></select>
+          <button id="anRefresh">Refresh</button></div>
+        </div>
+        <p id="anStatus" role="status"></p>
+        <div class="anGrid">
+          <div>
+            <article class="sheet"><h2>What to investigate</h2><div id="anFind"></div></article>
+            <article class="sheet"><h2>Receipt coverage</h2><div id="anProviders"></div>
+              <details><summary>Time by stage</summary><div id="anStages"></div></details>
+            </article>
+          </div>
+          <div>
+            <article class="sheet">
+              <div class="anLine"><h2>Transcript review</h2><strong id="anOff">Off</strong></div>
+              <p>Check one file for repeated calls, errors and oversized results. It stays in this tab.</p>
+              <button id="anOpt">Enable for this visit</button>
+              <div hidden id="anUpload">
+                <label>Choose JSONL or a JSON array · 10 MiB max<input id="anFile" type="file" accept=".jsonl,.ndjson,.json"></label>
+                <div id="anResults" aria-live="polite"></div>
+                <button class="flat" id="anClear">Clear &amp; turn off</button>
+              </div>
+            </article>
+            <article class="sheet">
+              <h2>Notebook</h2><p id="anDelta">Keep a local checkpoint to compare later.</p>
+              <button id="anPin">Save checkpoint</button>
+              <details id="anHistory" hidden><summary>Checkpoints</summary><div id="anLog"></div><button class="flat" id="anDelete">Clear all checkpoints</button></details>
+            </article>
+            <article class="sheet">
+              <h2>Model review</h2><p>Prepare a brief for your agent. Nothing is sent automatically.</p>
+              <details id="anOptions"><summary>Review settings</summary>
+                <form id="anForm">
+                  <label>Provider<select id="anProvider"><option value="host">Current host</option></select></label>
+                  <label>Model<input id="anModel" maxlength="96" placeholder="Economy preset"></label>
+                  <label>Effort<input id="anEffort" maxlength="96" placeholder="Provider default"></label>
+                  <label>Time limit in minutes<input id="anMinutes" type="number" required min="1" max="60" value="5"></label>
+                  <button>Save preferences</button>
+                </form>
+              </details>
+              <label id="anShare" hidden><input type="checkbox" id="anCounts"> Include transcript counts</label>
+              <button id="anPreview">Preview brief</button>
+              <div id="anBrief" hidden><textarea readonly aria-label="Review brief" rows="9" id="anText"></textarea><button id="anCopy">Copy for agent</button></div>
+            </article>
+          </div>
+        </div>
       </section>
       <section id="research" role="tabpanel" hidden>
         <div class="topline">
@@ -3812,6 +3862,8 @@ __uPlot.iife.min.js__</script>
           $(key).hidden = !active;
         });
         if (location.hash==="#connections" && id!=="connections") history.replaceState(null,"",location.pathname);
+        if (id === "analyst") analystUI.refresh();
+        else analystUI.clear();
         if (id === "hub") hbRender();
         if (id === "compare") { display(); if(!ids.some(k=>D.saved[k])) $("scenario").open=true; }
         if (id === "connections") syncConnections();
@@ -5425,7 +5477,9 @@ __uPlot.iife.min.js__</script>
         if (prefs.poll && !document.hidden && !$("connections").hidden && !$("connDialog").open &&
           !$("connList").querySelector("details[open]")) syncConnections();
       },30000);
-      show(location.hash==="#connections"?"connections":"hub");
+      __analyst.js__
+      const analystUI = mountAnalyst();
+      show(location.hash==="#connections"?"connections":location.hash==="#analyst"?"analyst":"hub");
     </script>
   </body>
 </html>

@@ -2,6 +2,8 @@
 
 Coordinate AI agents and track your remaining usage in one local dashboard. Use **Codex**, **Claude Code**, or **Antigravity** on its own, or combine any two or all three.
 
+**Source preview** · [Stackview Analyst](docs/analyst.md) finds missing prices and reviews tool use in a transcript you choose. [Install from source](docs/install.md#analyst-preview) for v0.9.0.
+
 ## Install
 
 Paste this into Codex, Claude Code, or Antigravity with access to your computer.

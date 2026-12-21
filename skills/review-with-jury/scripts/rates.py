@@ -12,6 +12,7 @@ import webbrowser
 import settings
 import connections
 import activity
+import analyst
 import verification
 import onboarding
 import billing
@@ -158,7 +159,7 @@ def render(data, token=""):
     refs = Path(__file__).resolve().parents[1]/"references"
     template = (refs/"rates.html").read_text(encoding="utf-8")
     # Bundle local assets into both the loopback editor and portable HTML.
-    for filename in ("uPlot.LICENSE","uPlot.min.css","uPlot.iife.min.js","allowances.js"):
+    for filename in ("uPlot.LICENSE","uPlot.min.css","uPlot.iife.min.js","allowances.js","analyst.js","analyst.css"):
         template = template.replace("__"+filename+"__", (refs/filename).read_text(encoding="utf-8"))
     logo = (Path(__file__).resolve().parents[1]/"references/stackview.svg").read_bytes()
     template = template.replace("__STACKVIEW_ICON__","data:image/svg+xml;base64,"+base64.b64encode(logo).decode("ascii"))
@@ -208,7 +209,7 @@ def server(path, data):
                 self.post(revision)
 
         def post(self,revision):
-            if (self.headers.get("Host") != host or self.path not in ("/connections", "/manage", "/save", "/remove-profile", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
+            if (self.headers.get("Host") != host or self.path not in ("/analyst", "/connections", "/manage", "/save", "/remove-profile", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
                     or self.headers.get("Origin") != "http://"+host
                     or self.headers.get("X-Editor") != token
                     or self.headers.get("Content-Type") != "application/json"):
@@ -220,6 +221,10 @@ def server(path, data):
                 enabled = data.get("enabled", list(PROVIDERS.values()))
                 if local and str(revision) != self.headers.get("X-Revision","0"):
                     return self.reply(409)
+                if self.path == "/analyst":
+                    require(local, "Use the default dashboard")
+                    result = analyst.handle(body, enabled)
+                    return self.reply(200,json.dumps(result,allow_nan=False).encode(),"application/json")
                 if self.path in ("/manage","/connections"):
                     require(local, "Use the default dashboard")
                     if self.path == "/manage":

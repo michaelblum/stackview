@@ -1,0 +1,6 @@
+interface:
+  display_name: "Stackview Analyst"
+  short_description: "Review agent operations and investigate usage gaps"
+  default_prompt: "Use $stackview-analyst to review recent work and suggest one measurable improvement."
+policy:
+  allow_implicit_invocation: false
