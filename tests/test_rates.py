@@ -241,7 +241,7 @@ assert.doesNotMatch(nodes.trendRows.innerHTML,/89% left/);
         self.assertNotIn('__uPlot.', page)
         self.assertEqual(page.count('__allowances.js__'), 1)
         self.assertNotRegex(page, r'<script[^>]+src=')
-        self.assertIn('if (changed) drawSeries', page)
+        self.assertIn('const showPlot=changed && !partial && !baselineMissing', page)
         self.assertIn('priced===turns.length', page)
 
     def test_allowance_chart_math(self):
@@ -302,4 +302,55 @@ turns[2].usd=null;
 overview();
 assert.doesNotMatch(nodes.share.innerHTML,/donut/);
 assert.match(nodes.share.innerHTML,/Unknown/);
+""",encoding="utf-8",check=True)
+
+    def test_history_billing_and_scenarios(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required for dashboard logic")
+        page = rates.render({}).decode()
+        self.assertNotIn("Try all API",page)
+        self.assertNotIn("volume = 100",page)
+        logic = page[page.index("function billingHistory("):page.index("let bill;")]
+        logic += page[page.index("function group(k)"):page.index("function input(k,")]
+        subprocess.run([node,"-"],input=logic+"""
+const assert=require("node:assert/strict"), now=new Date(2026,2,10,12);
+const at=(m,d)=>new Date(2026,m,d,10).toISOString();
+const task={provider:"codex",kind:"work",issued:at(2,5),usd:12};
+const rows=[task,{...task,usd:0},{...task,usd:null},{...task,account:"other"},
+  ...["mock","benchmark","unclassified",null].map(kind=>({...task,kind})),
+  {...task,issued:at(2,11)},{...task,issued:at(1,1),usd:5},
+  {...task,provider:"claude",account:"other",usd:80},{...task,provider:"claude",usd:7}];
+const profiles=[{provider:"claude",id:"other",active:true}];
+const ids=["codex","claude","antigravity"];
+const bill=billingHistory(rows,profiles,ids,"recent",now), groups=bill.groups;
+assert.equal(groups.codex.total,3);
+assert.equal(groups.codex.priced,2);
+assert.equal(groups.codex.usd,12);
+assert.equal(groups.claude.usd,80);
+assert.equal(groups.antigravity.usd,null);
+assert.equal(billingHistory(rows,profiles,ids,"previous",now).groups.codex.usd,5);
+const plan={type:"subscription",monthly_usd:20}, mixed={...plan,type:"mixed",api_share_pct:50,api_rate_pct:80};
+assert.equal(evaluateBill(plan,groups.codex).difference,null);
+assert.equal(evaluateBill(plan,groups.antigravity).difference,null);
+assert.equal(evaluateBill(null,groups.claude).difference,null);
+assert.equal(evaluateBill(plan,groups.claude).difference,60);
+assert.equal(evaluateBill(mixed,groups.claude).difference,28);
+assert.equal(evaluateBill(mixed,groups.claude).threshold,20/.6);
+assert.equal(evaluateBill({type:"api"},groups.claude).difference,0);
+const source={value:"history"}, $=()=>source, manual={}, cap=()=>null;
+const D={costs:{codex:{total:1,priced:1,usd:8}}};
+let volume=1;
+assert.equal(amount("codex",{type:"api"}).unknown,true);
+assert.equal(amount("claude",mixed).usd,52);
+volume=2;
+assert.equal(amount("claude",mixed).usd,84);
+manual.codex=30;
+assert.equal(amount("codex",{type:"api"}).usd,60);
+assert.equal(groups.codex.usd,12);
+delete manual.codex;
+source.value="run";
+assert.equal(base("codex"),8);
 """,encoding="utf-8",check=True)

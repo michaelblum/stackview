@@ -36,7 +36,7 @@ A change in the reported tier, saved plan or a manually marked plan change start
 
 ## Manage providers
 
-Open **Compare plans** or **Usage** and select **•••** on a provider. These actions have different scopes.
+Open **Compare plans → What if I change plans?** or **Usage** and select **•••** on a provider. These actions have different scopes.
 
 | Action | Effect | How to reverse it |
 | --- | --- | --- |
@@ -80,6 +80,17 @@ python3 "$J" dashboard --recover "$RUN" --apply
 Repeat --recover for multiple directories. Add --price-run "$PRICED_RUN" to fill eligible estimates from a saved run's dated catalog up to 30 days old. Preserve your original run folders. Recovery updates the local activity index only. Re-indexing a run replaces its summary. Apply recovery again if needed.
 
 Recovery reads local files without calling a provider. It checks Codex rollout headers for the dispatch dates and adjacent days. A unique matching file, child path or CLI thread, exact assignment marker and completed turn are required. For Antigravity it checks the saved conversation ID and reconciles generation totals with every receipt. For custom locations specify --codex-log FILE or --agy-db FILE for one run. Unmatched and failed tasks remain unknown. Existing measurements stay in place. Inspect recovered tasks in Overview → Insights. The browser never receives the log paths or prompt text.
+
+## Compare plans
+
+Compare current monthly fees with the estimated API list price of recorded real work on the selected accounts. Choose the last 30 local calendar days including today, or the previous calendar month. The period uses dispatch time. Mock trials, benchmarks and unclassified runs are excluded. **Refresh history** rereads local activity without launching agents or contacting providers. Portable pages only include history when exported with `--include-history`. When account metadata is absent, the comparison uses Default.
+
+- **Monthly fees** sums saved fixed fees, excluding variable API charges. Changing the dates keeps today’s plan prices.
+- **API subtotal** covers priced tasks only. Click a task count to inspect the receipts. A missing price stays unknown. Look for missing counts or an unverified model before attempting [receipt recovery](#recover-missing-measurements).
+- **Cost difference** compares the saved setup, including variable charges, with API list pricing. It requires a saved profile and fully priced work for every included provider. It describes only the recorded tasks. Work outside Stackview, taxes, overages and future usage are excluded. A single active day stays a single day.
+- **Break-even** shows the additional API list value needed for the saved plan to match API pricing. For mixed billing the threshold is the fee divided by one minus the fraction of list cost paid through the API. With partial pricing, the remaining gap is an upper bound.
+
+Open **What if I change plans?** to try a different workload or billing mode. Start with 1× the selected work or choose an attached run. **Advanced assumptions** accepts temporary provider totals for both sides of the preview. Saving a profile requires confirmation and only updates local settings. No provider subscription changes.
 
 ## Forecast to reset
 

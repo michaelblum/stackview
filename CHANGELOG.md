@@ -1,5 +1,14 @@
 # Release notes
 
+## v0.8.1 · 2026-12-21
+
+**Compare plans** now starts with your saved fees and recorded work. Choose the last 30 days or the previous calendar month. Click a provider’s task count to inspect the receipts behind the estimate.
+
+- See how much more API usage would bring each subscription to break-even.
+- Check which tasks lack prices. Stackview shows the priced subtotal and withholds the overall savings estimate when coverage is incomplete.
+- Try a different plan, API rate or workload under **What if I change plans?** The preview starts with one copy of your selected work. Temporary cost overrides stay in the preview.
+- Keep mock trials, benchmarks, unclassified tasks and other accounts out of the comparison.
+
 ## v0.8.0 · 2026-12-20
 
 **Explore your usage over time.** Drag the range handles in Trends, pan across readings and compare providers with matching allowance windows. Hover or use the arrow keys to inspect a sample. **To reset** shows estimates as dashed lines and marks each provider’s reset separately.

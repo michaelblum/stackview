@@ -2221,6 +2221,55 @@
           background-position: right 16px center, right 11px center;
         }
       }
+      #compare .intro .row {align-items:center}
+      #compare .intro {align-items:center;gap:12px;flex-wrap:wrap}
+      #compare select {width:auto;max-width:100%}
+      #cards select {width:100%}
+      #planMetrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+      #planMetrics>div {border:1px solid var(--line);border-radius:15px;background:var(--paper);padding:19px}
+      #planMetrics>div:last-child {background:var(--focus)}
+      #planMetrics strong {font-size:clamp(23px,2.5vw,32px);display:block;letter-spacing:-.8px;line-height:1.25;margin:8px 0;overflow-wrap:anywhere}
+      #planMetrics b {font-size:14px}
+      #compare :is(#planMetrics,#billEvidence,#scenario>summary) small {display:block;font-size:13px;line-height:1.5;color:var(--quiet);font-weight:400}
+      #billEvidence {margin-bottom:14px}
+      #billRows {margin:15px 0 6px}
+      .billRow {display:grid;grid-template-columns:1.4fr .7fr .8fr .86fr 1fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+      .billRow>div {min-width:0;overflow-wrap:anywhere}
+      .billRow .identity {display:flex;align-items:center;gap:10px}
+      .billRow .identity .icon {flex-shrink:0}
+      .billRow:not(.billHead)>div:not(:first-child)::before {display:none;content:attr(data-label);font-size:12px;color:var(--quiet);margin-bottom:3px}
+      .billRow .flat {padding:5px 0;font-size:13px;text-align:left}
+      .billHead {color:var(--quiet);font-size:12px;font-weight:650;padding:3px 0 9px}
+      #billExplain summary,#scenario>summary {cursor:pointer;color:var(--accent);font-weight:600;padding:10px 0 0}
+      #billExplain {font-size:13px;color:var(--quiet)}
+      #billNotes p {line-height:1.55;margin:9px 0 0}
+      #scenario>summary {border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:17px 20px}
+      #scenario>summary:hover {background:var(--layer)}
+      #scenario>summary small {margin:4px 0 0 19px}
+      #scenarioControls {align-items:end;gap:12px;margin:16px 0}
+      #scenarioControls label {min-width:0}
+      #scenarioControls input {width:115px}
+      #scenarioControls :is(select,input) {display:block;margin-top:6px}
+      #compare :is(.edit,.info) {overflow-wrap:anywhere}
+      @media(max-width:820px) {
+        #planMetrics {gap:8px}
+        #planMetrics>div {padding:13px}
+        #billRows .billHead {display:none}
+        .billRow {grid-template-columns:1fr 1fr;gap:10px}
+        .billRow .identity {grid-column:1/-1}
+        .billRow:not(.billHead)>div:not(:first-child)::before {display:block}
+        #billRows .flat {padding:0}
+        #scenario .layout aside {display:block;grid-row:1}
+      }
+      @media(max-width:570px) {
+        #planMetrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+        #planMetrics>div:last-child {grid-column:1/-1}
+        #planMetrics>div:last-child strong {font-size:21px}
+        #compare #planMetrics small {font-size:12px}
+        #planMetrics b {font-size:13px}
+        #compare .intro .row {gap:6px}
+        #compare #planRefresh {font-size:12px;padding:9px}
+      }
     </style>
   </head>
   <body>
@@ -2504,35 +2553,42 @@
       <section id="compare" role="tabpanel" hidden>
         <div class="intro split">
           <div>
-            <h1>Compare billing setups</h1>
-            <p>Try different plans and API rates. Use ••• on a provider to manage it or leave it out of this comparison.</p>
+            <h1>Compare plans</h1>
+            <p>Current monthly fees versus the API cost of your recorded work.</p>
           </div>
-          <div class="row"><button id="reset">↺ Reset</button><button id="api">Try all API</button></div>
+          <div class="row">
+            <select id="planPeriod" aria-label="Work included in comparison">
+              <option value="recent">Last 30 days</option>
+              <option value="previous">Previous month</option>
+            </select>
+            <button id="planRefresh" title="Reload local task history">Refresh history</button>
+          </div>
         </div>
-        <div class="layout">
-          <section id="cards" aria-label="Provider settings"></section>
-          <aside>
-            <div class="dark" aria-live="polite" id="summary"></div>
-            <div class="panel">
-              <div class="split">
-                <h3>Monthly workload</h3>
-                <input
-                  id="runs"
-                  type="number"
-                  aria-label="Runs per month"
-                  min="1"
-                  max="1000000"
-                  step="1"
-                  value="100"
-                />
-              </div>
-              <p id="work" class="hint"></p>
-              <div class="rule"></div>
-              <div id="equiv"></div>
-            </div>
-            <div class="foot"><button id="save" class="primary"></button></div>
-          </aside>
+        <div id="planMetrics" aria-live="polite"></div>
+        <div class="sheet" id="billEvidence">
+          <div class="split"><h2>By provider</h2><small id="billScope"></small></div>
+          <div id="billRows"></div>
+          <details id="billExplain"><summary>How the comparison works</summary><div id="billNotes"></div></details>
         </div>
+        <details id="scenario">
+          <summary><span>What if I change plans?</span><small>Edit billing profiles or preview a different workload</small></summary>
+          <div class="row" id="scenarioControls">
+            <label>Use as one month of work
+              <select id="costSource"><option value="history">Selected history</option></select>
+            </label>
+            <label>Workload (×)
+              <input id="runs" type="number" min="0.01" max="1000000" step="any" value="1" required />
+            </label>
+            <button id="api">Preview API pricing for all</button><button id="reset">Reset</button>
+          </div>
+          <div class="layout">
+            <section id="cards" aria-label="Provider settings"></section>
+            <aside>
+              <div class="dark" aria-live="polite" id="summary"></div>
+              <div class="foot"><button id="save" class="primary"></button></div>
+            </aside>
+          </div>
+        </details>
       </section>
       <section id="research" role="tabpanel" hidden>
         <div class="topline">
@@ -2629,7 +2685,7 @@
       <p id="question"></p>
       <div id="changes"></div>
       <p>
-        Comparison volume and example usage stay in this page. Provider subscriptions and credentials are
+        Workload and temporary API costs stay in this page. Provider subscriptions and credentials are
         unchanged.
       </p>
       <div class="split">
@@ -2693,7 +2749,7 @@ __uPlot.iife.min.js__</script>
         draft = copy(saved),
         opened = {},
         manual = {},
-        volume = 100,
+        volume = 1,
         timer;
       function note(t) {
         $("notice").textContent = t;
@@ -2704,8 +2760,94 @@ __uPlot.iife.min.js__</script>
       const sample = (p) =>
         D.samples[p.reference]?.status === "community estimate" ? D.samples[p.reference] : null;
       const cap = (p) => p.weekly_usd ?? sample(p)?.weekly_equivalent_usd;
+      // Compare only indexed work belonging to the currently selected accounts.
+      function billingHistory(activity, profiles, providers, period, now=new Date()) {
+        const previous=period==="previous";
+        const start=new Date(now.getFullYear(),now.getMonth()-(previous?1:0),previous?1:now.getDate()-29);
+        const end=previous?new Date(now.getFullYear(),now.getMonth(),1):now;
+        const rows=Object.fromEntries(providers.map(k=>[k,[]]));
+        const active=Object.fromEntries(profiles.filter(p=>p.active).map(p=>[p.provider,p.id]));
+        for(const r of activity) {
+          const at=Date.parse(r.issued);
+          if(r.kind!=="work" || !Object.hasOwn(rows,r.provider) ||
+             (r.account||"default")!==(active[r.provider]||"default") ||
+             !(at>=start && (previous?at<end:at<=end))) continue;
+          rows[r.provider].push(r);
+        }
+        const groups={};
+        for(const [k,items] of Object.entries(rows)) {
+          const priced=items.filter(r=>Number.isFinite(r.usd)&&r.usd>=0);
+          groups[k]={items,total:items.length,priced:priced.length,
+            usd:priced.length?priced.reduce((sum,r)=>sum+r.usd,0):null};
+        }
+        return {groups,start,end:previous?new Date(end-1):end};
+      }
+      function evaluateBill(profile,g) {
+        const fee=profile?.type==="api"?0:profile?.monthly_usd;
+        const share=profile?.type==="api"?1:profile?.type==="mixed"?(profile.api_share_pct??50)/100:0;
+        const factor=share*((profile?.api_rate_pct??100)/100);
+        const complete=g.total>0 && g.total===g.priced;
+        const comparable=Number.isFinite(fee) && complete;
+        return {fee,complete,variable:factor>0,threshold:fee>0 && factor<1?fee/(1-factor):null,
+          difference:comparable?g.usd*(1-factor)-fee:null};
+      }
+      let bill;
+      function refreshBill(){
+        bill=billingHistory(D.activity||[],D.connections?.profiles||[],ids,$("planPeriod").value);
+      }
+      function renderBill(){
+        const keys=compared();
+        const stats=keys.map(k=>evaluateBill(D.saved[k],bill.groups[k]));
+        const items=keys.flatMap(k=>bill.groups[k].items);
+        const priced=keys.reduce((n,k)=>n+bill.groups[k].priced,0);
+        const api=keys.reduce((n,k)=>n+(bill.groups[k].usd??0),0);
+        const fees=stats.reduce((n,v)=>n+(v.fee??0),0);
+        const missing=stats.filter(v=>v.fee==null).length;
+        const ready=stats.every(v=>v.difference!=null);
+        const difference=stats.reduce((n,v)=>n+(v.difference??0),0);
+        const fmt=v=>v>0&&v<.005?"&lt;$0.01":money(Math.round(v*100)/100);
+        const metric=(key,value,note)=>'<div><b>'+key+'</b><strong>'+value+'</strong><small>'+note+'</small></div>';
+        const days=new Set(items.map(r=>new Date(r.issued).toDateString())).size;
+        const verdict=missing?"Setup needed":!items.length?"No work yet":!ready?"Incomplete":
+          Math.abs(difference)<.005?"About even":fmt(Math.abs(difference));
+        const reason=missing?"Set up billing for "+missing+" more "+(missing===1?"provider":"providers")+" below.":
+          !items.length?"Record a real task or choose another period.":
+          !ready?(items.length>priced?(items.length-priced)+" unpriced "+(items.length-priced===1?"task":"tasks")+". The API subtotal excludes them.":"Some providers have no recorded work.") :
+          Math.abs(difference)<.005?"Both options cost the same for this work.":
+          (difference>0?"Saved setup":"API list pricing")+" costs less for this work.";
+        $("planMetrics").innerHTML=metric("Monthly fees",missing===keys.length?"Not set":fmt(fees)+(missing?" + ?":""),
+          stats.some(v=>v.variable)?"Fixed fees only · API charges vary":"Saved subscriptions · USD")+
+          metric(priced<items.length?"API subtotal":"API equivalent",priced?fmt(api):items.length?"Unpriced":"—",items.length?priced+" of "+items.length+" tasks priced · "+days+" active "+(days===1?"day":"days"):"No real work recorded")+
+          metric("Cost difference",verdict,reason);
+        const date=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+        $("billScope").textContent="Real work · "+date(bill.start)+" – "+date(bill.end)+(excluded.size?" · "+excluded.size+" excluded":"");
+        const headers=["Provider","Monthly fee","API equivalent","Tasks priced","Break-even"];
+        $("billRows").innerHTML='<div class="billRow billHead">'+headers.map(h=>'<div>'+h+'</div>').join("")+'</div>'+
+          keys.map((k,i)=>{
+            const g=bill.groups[k],v=stats[i],p=D.saved[k];
+            const alias=D.connections?.profiles.find(a=>a.provider===k&&a.active)?.label;
+            const name=p?.type==="api"?"Pay as you go":(p?.plan||"No saved plan")+(p?.type==="mixed"?" + API":"");
+            const coverage=g.total?'<button class="flat" data-history="'+k+'">'+g.priced+' of '+g.total+' ↗</button>':"No tasks";
+            const gap=v.threshold-g.usd;
+            const threshold=!v.threshold?(v.fee==null?"Set up plan":v.fee===0?"No fixed fee":"No crossover"):
+              !v.complete && g.usd==null?"—<small>"+(g.total?"No prices":"No tasks")+"</small>":
+              !v.complete && gap>0?"Up to "+fmt(gap)+"<small>more API usage</small>":
+              Math.abs(gap)<.005?"Reached":fmt(Math.abs(gap))+"<small>"+(gap>0?"more API usage":"past break-even")+"</small>";
+            const values=[v.fee==null?"—":fmt(v.fee)+(v.variable?" + API":""),g.usd==null?"—":fmt(g.usd)+(v.complete?"":"<small>Partial</small>"),coverage,threshold];
+            return '<div class="billRow"><div class="identity">'+icon(k)+'<div><b>'+names[k]+'</b><small>'+
+              esc((alias&&alias!=="Default"?alias+" · ":"")+name)+'</small></div></div>'+
+              values.map((val,j)=>'<div data-label="'+headers[j+1]+'">'+val+'</div>').join("")+'</div>';
+          }).join("");
+        const gaps=items.filter(r=>!Number.isFinite(r.usd));
+        $("billExplain").querySelector("summary").textContent=gaps.length?"Why "+gaps.length+(gaps.length===1?" task has no price":" tasks lack prices"):"How the comparison works";
+        const noTokens=gaps.filter(r=>r.tokens==null).length;
+        $("billNotes").innerHTML=(gaps.length?'<p>'+[noTokens?noTokens+" without token counts":"",gaps.length>noTokens?(gaps.length-noTokens)+" with counts but no reliable model price":""].filter(Boolean).join(" · ")+
+          '. Select a task count to inspect receipts. Ask your agent to recover missing receipts from saved runs and check available prices, then refresh history.</p>':"")+
+          '<p>Only real Stackview work on selected accounts is included. Other account activity, taxes and overages are outside this comparison. Prices are estimates. No usage is extrapolated from active days.</p>'+
+          '<p>Break-even is the API list value where one month of your saved setup costs as much as API pricing. The table shows how much more API usage would reach that point. Mixed plans include your API share and price adjustment. A dash means no usable amount.</p>';
+      }
       function group(k) {
-        return D.costs[k] || { priced: 0, total: 0, usd: null };
+        return $("costSource").value==="run" ? D.costs[k] || {priced:0,total:0,usd:null} : bill.groups[k];
       }
       function base(k) {
         const c = group(k);
@@ -2837,25 +2979,14 @@ __uPlot.iife.min.js__</script>
         const usage = input(
           k,
           "manual",
-          "List API value per run ($)",
+          ($("costSource").value==="run"?"API cost for one run ($)":"API cost for this period ($)"),
           manual[k],
-          !cost.total || cost.priced !== cost.total ? "Unknown" : money(cost.usd),
+          !cost.total || cost.priced !== cost.total ? "Optional estimate" : money(cost.usd),
         );
         const rate = input(k, "api_rate_pct", "% of list API price", p.api_rate_pct ?? 100, "", 10000);
-        const fields = api
-          ? usage + rate
-          : plan + input(k, "monthly_usd", "Monthly fee ($)", p.monthly_usd);
-        const advanced = api
-          ? ""
-          : input(
-              k,
-              "weekly_usd",
-              "Weekly API equivalent ($)",
-              p.weekly_usd,
-              sample(p) ? money(sample(p).weekly_equivalent_usd) : "Unknown",
-              1e9,
-              0.000001,
-            ) + usage;
+        const fields = api ? rate : plan + input(k, "monthly_usd", "Monthly fee ($)", p.monthly_usd);
+        const advanced = usage + (api?"":input(k,"weekly_usd","Weekly plan capacity in API dollars ($)",
+          p.weekly_usd,sample(p)?money(sample(p).weekly_equivalent_usd):"Optional estimate",1e9,0.000001));
         const custom =
           !api && !a
             ? '<label>Custom plan name<input maxlength="100" data-field="plan" value="' +
@@ -2885,19 +3016,18 @@ __uPlot.iife.min.js__</script>
           '</div><div class="info"><span id="detail-' +
           k +
           '"></span>' +
-          (!api
-            ? '<button class="flat" data-more aria-expanded="' +
+          ('<button class="flat" data-more aria-expanded="' +
               !!opened[k] +
               '">' +
-              (opened[k] ? "Close settings −" : "Adjust rates +") +
-              "</button>"
-            : "") +
+              (opened[k] ? "Hide assumptions −" : "Advanced assumptions +") +
+              "</button>") +
           "</div>" +
-          (!api && opened[k]
+          (opened[k]
             ? '<div class="edit"><div class="fields">' +
               advanced +
               custom +
-              '</div><p class="hint">Leave blank to use available samples and receipt values. Weekly capacity is an estimate. Per-run overrides apply to both sides and are never saved.</p>' +
+              '</div><p class="hint">Enter the total API price before discounts to replace missing prices for this preview only. Leave blank to use complete receipts.'+
+              (api?"":" Weekly capacity is an optional estimate of what the included usage would cost at API rates. It only affects the limit warning.")+'</p>'+
               (k === "codex" && p.reference === "pro-100" && sample({ reference: "plus" })
                 ? '<button class="flat" data-multiple>Model 10× Plus as an assumption</button>'
                 : "") +
@@ -2907,6 +3037,8 @@ __uPlot.iife.min.js__</script>
         );
       }
       function display() {
+        refreshBill();
+        renderBill();
         $("cards").innerHTML = ids.map(card).join("");
         update();
       }
@@ -3297,25 +3429,26 @@ __uPlot.iife.min.js__</script>
         const included = compared();
         const b = total(saved),
           d = total(draft);
+        const baselineMissing=included.some(k=>!D.saved[k]);
         const delta = d.usd - b.usd,
           partial = d.unknown || b.unknown;
         const label = (x) =>
-          x.unknown && !x.usd ? "Unknown" : money(x.usd) + (x.unknown ? " + ?" : "");
+          x.unknown && !x.usd ? "Unpriced" : money(x.usd) + (x.unknown ? " + ?" : "");
         const missing = included
           .filter((k, i) => d.parts[i].unknown || b.parts[i].unknown)
           .map((k) => names[k]);
         const changed=d.parts.some((v,i)=>v.unknown!==b.parts[i].unknown || v.usd!==b.parts[i].usd);
         $("summary").innerHTML =
-          '<div class="kicker">SCENARIO · USD'+(excluded.size ? " · "+included.length+" OF "+ids.length+" INCLUDED" : "")+'</div><div class="big">' +
+          '<div class="kicker">PREVIEW · USD'+(excluded.size ? " · "+included.length+" OF "+ids.length+" INCLUDED" : "")+'</div><div class="big">' +
           label(d) +
           "<span> / month</span></div><small>" +
-          (partial
+          (baselineMissing ? "Set up all profiles to compare" : partial
             ? "Incomplete comparison"
             : delta === 0
-              ? "Same as saved setup"
+              ? "Same cost as saved setup"
               : money(Math.abs(delta)) + (delta > 0 ? " more" : " less") + " than saved") +
           '</small><div class="rule"></div>' +
-          (changed ? line("Saved setup", label(b)) : "") +
+          (changed && !baselineMissing ? line("Saved setup", label(b)) : "") +
           '<div id="summaryPlot"></div>' +
           included
             .map((k, i) =>
@@ -3326,15 +3459,18 @@ __uPlot.iife.min.js__</script>
             )
             .join("") +
           (partial
-            ? '<p class="hint">Missing API usage for ' +
+            ? '<p class="hint">Missing prices for ' +
               missing.join(", ") +
-              ". Enter a per-run estimate to compare.</p>"
+              ". Add a temporary estimate under Advanced assumptions.</p>"
             : "") +
+          '<p class="hint">'+volume+'× '+($("costSource").value==="run"?"the attached run":"the selected period’s work")+' per month'+
+            (included.some(k=>manual[k]!=null)?" · Includes temporary estimates":"")+'. Saving changes local profiles only.</p>'+
           (d.over || b.over
             ? '<p class="hint">Workload exceeds an estimated allowance. Extra charges or throttling are excluded.</p>'
             : "");
-        $("summaryPlot").hidden=!changed;
-        if (changed) drawSeries(
+        const showPlot=changed && !partial && !baselineMissing;
+        $("summaryPlot").hidden=!showPlot;
+        if (showPlot) drawSeries(
           "summaryPlot",
           [b, d].map((x, i) => ({
             label: i ? "Scenario" : "Saved",
@@ -3344,62 +3480,16 @@ __uPlot.iife.min.js__</script>
           included,
           "usd",
         );
-        let count = 0,
-          all = 0,
-          known = 0,
-          n = 0;
+
         included.forEach((k) => {
           const p = draft[k],
             r = group(k),
             c = cap(p),
-            s = sample(p),
             v = base(k);
-          count += r.priced;
-          all += r.total;
-          if (v != null) {
-            known += v;
-            n++;
-          }
-          const src = p.weekly_usd
-            ? "Your assumption"
-            : s
-              ? "Wokey" + (s.rechecking ? " · provisional" : "")
-              : "No matched sample";
-          $("detail-" + k).innerHTML =
-            p.type === "api"
-              ? (manual[k] != null
-                  ? "Your estimate"
-                  : v == null
-                    ? "Enter a per-run estimate"
-                    : "From saved receipts") +
-                " · " +
-                (v == null ? "Unpriced" : money((v * (p.api_rate_pct ?? 100)) / 100) + " / run")
-              : c
-                ? "<b>" + money(c) + "</b> / week · " + money((c * 52) / 12) + " / mo API value · " + src
-                : '<span class="muted">Weekly API value unavailable</span>';
+          const label=manual[k]!=null?"Manual estimate":$("costSource").value==="run"?"Attached run":"Real work";
+          $("detail-"+k).textContent=label+" · "+(v==null?(r.total?r.priced+" of "+r.total+" priced":"No priced tasks"):money(v)+" at list rates")+
+            (opened[k] && c && p.type!=="api"?" · "+money(c)+"/week capacity ("+(p.weekly_usd?"your estimate":"community sample")+")":"");
         });
-        $("work").textContent =
-          "Runs per month at the same usage. " +
-          (all
-            ? count + " of " + all + " assignments priced from receipts."
-            : "No run attached. Enter API values using Adjust rates.");
-        $("equiv").innerHTML =
-          line("API value per run", n ? money(known) + (n < included.length ? " + ?" : "") : "Unknown") +
-          line(
-            "List value / month",
-            n ? money(known * volume) + (n < included.length ? " + ?" : "") : "Unknown",
-          ) +
-          '<p class="hint">Estimated at list rates before discounts. Plan fees exclude overages and taxes.</p><details class="hint"><summary>Per-run values</summary>' +
-          included
-            .map((k) =>
-              line(
-                names[k],
-                base(k) == null ? "Unknown" : money(base(k)) + (manual[k] != null ? " *" : ""),
-              ),
-            )
-            .join("") +
-          (included.some(k=>manual[k]!=null) ? "* Temporary override for both setups." : "") +
-          "</details>";
         $("save").disabled =
           !!$("compare").querySelector("input:invalid") ||
           (D.token && !Object.keys(edits()).length);
@@ -3484,7 +3574,37 @@ __uPlot.iife.min.js__</script>
         else draft[k][f] = f === "plan" ? el.value : +el.value;
         update();
       };
-      $("runs").required = true;
+      if(Object.keys(D.costs||{}).length) {
+        $("costSource").add(new Option("One attached run","run"));
+        if(!D.activity?.length) $("costSource").value="run";
+      }
+      $("costSource").parentElement.hidden=$("costSource").options.length===1;
+      $("planRefresh").hidden=!D.token;
+      $("planRefresh").onclick=async()=>{
+        $("planRefresh").disabled=true;
+        try {
+          D.activity=await (await postSetting("activity")).json();
+          hbInit();
+          display();
+          note("Local task history updated.");
+        } catch {note("History unavailable. Previous readings are still shown.");}
+        finally {$("planRefresh").disabled=false;}
+      };
+      $("billRows").onclick=e=>{
+        const key=e.target.closest("[data-history]")?.dataset.history;
+        if(key) hbOpen(bill.groups[key].items);
+      };
+      $("costSource").onchange=$("planPeriod").onchange=()=>{
+        manual={};
+        display();
+      };
+      $("scenario").ontoggle=()=>{if($("scenario").open) update()};
+      function editPlans(){
+        $("scenario").open=true;
+        show("compare");
+        $("scenario").scrollIntoView({block:"start"});
+      }
+
       $("runs").oninput = (e) => {
         if (e.target.validity.valid) volume = +e.target.value;
         update();
@@ -3507,8 +3627,9 @@ __uPlot.iife.min.js__</script>
         draft = copy(saved);
         manual = {};
         opened = {};
-        volume = 100;
-        $("runs").value = 100;
+        volume = 1;
+        $("runs").value = 1;
+        $("costSource").value=D.activity?.length||!Object.keys(D.costs||{}).length?"history":"run";
         display();
       };
       $("api").onclick = () => {
@@ -3583,7 +3704,7 @@ __uPlot.iife.min.js__</script>
       };
       $("import").onclick = () => {
         $("selection").close();
-        show("compare");
+        editPlans();
         $("file").click();
       };
       $("file").onchange = async (e) => {
@@ -3681,6 +3802,7 @@ __uPlot.iife.min.js__</script>
         });
         if (location.hash==="#connections" && id!=="connections") history.replaceState(null,"",location.pathname);
         if (id === "hub") hbRender();
+        if (id === "compare") { display(); if(!ids.some(k=>D.saved[k])) $("scenario").open=true; }
         if (id === "connections") syncConnections();
         if (id === "trends") trends();
         else allowances.clear();
@@ -4205,7 +4327,7 @@ __uPlot.iife.min.js__</script>
         if (b.dataset.resets) showResets(b.dataset.resets);
         if (b.dataset.inspect) inspectMeter(b.dataset.inspect);
         if (b.dataset.planfor) {
-          show("compare");
+          editPlans();
           $(b.dataset.planfor).scrollIntoView({ block: "center" });
         }
       };
@@ -4307,7 +4429,7 @@ __uPlot.iife.min.js__</script>
       };
       $("plans").onclick = () => {
         $("selection").close();
-        show("compare");
+        editPlans();
       };
       $("scan").onclick = async () => {
         try {
@@ -4718,6 +4840,7 @@ __uPlot.iife.min.js__</script>
               await postSetting("category",{run:first.run,kind:select.value});
               for (const r of D.activity) if (r.run===first.run) r.kind=select.value;
               $("hbdetail").close();
+              if(!$("compare").hidden) display();
               hbInit();
               hbRender();
               note("Moved to "+categories[select.value]);
@@ -5247,7 +5370,7 @@ __uPlot.iife.min.js__</script>
         $("connBilling").disabled=$("connRefresh").disabled=stale;
       }
       $("connRetry").onclick=syncConnections;
-      $("connBilling").onclick = ()=>show("compare");
+      $("connBilling").onclick = editPlans;
       $("connRefresh").onclick = async ()=>{
         $("connRefresh").disabled=true;
         try { await $("refresh").onclick(); await syncConnections(); }

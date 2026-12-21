@@ -22,7 +22,7 @@ Run `python3 "$J" rates --refresh` to edit the private plan configuration. Optio
 
 See [Manage providers](onboarding.md#manage-providers) for temporary exclusions, disabling a provider and removing its saved rates. Save merges edited, included profiles only. A removed profile stays unset until configured again.
 
-Compare fixed fees and API shares with the same workload. The default 100 runs per month and mixed mode's initial 50% share are examples. The editable list-price percentage models discounts. Optional weekly API-equivalent capacity is a personal or community estimate. Treat a 10× scenario as a hypothesis. Receipt coverage, samples and price dates matter. Leave unpriced providers unknown unless the user supplies an assumption. Never use these settings to change provider logins or select jurors.
+Compare fixed fees and API shares with the same workload. Start with the active accounts’ indexed real work. The preview defaults to 1× that workload per month. Mixed mode starts at 50% API share unless configured. Inspect missing prices before drawing conclusions. The editable list-price percentage models discounts. Optional weekly API-equivalent capacity is a personal or community estimate. Treat a 10× scenario as a hypothesis. Receipt coverage, samples and price dates matter. Leave unpriced providers unknown unless the user supplies an assumption. Never use these settings to change provider logins or select jurors.
 
 ## Optional accounting
 

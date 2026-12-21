@@ -34,7 +34,7 @@ Use `--kind work` (default), `--kind mock`, `--kind benchmark` or `--kind unclas
 
 ## Manage providers
 
-Open **Compare plans** or **Usage** and select **•••** on a provider. These actions have different scopes.
+Open **Compare plans → What if I change plans?** or **Usage** and select **•••** on a provider. These actions have different scopes.
 
 | Action | Effect | How to reverse it |
 | --- | --- | --- |
@@ -103,6 +103,17 @@ Open **Run costs** with a saved jury run to see estimates by provider and stage.
 In **Compare plans**, **Reset** asks for confirmation before discarding draft rates and estimates. It restores saved profiles and includes all enabled providers. If **Connections** cannot refresh, the last saved accounts stay visible with editing disabled. Use **Retry** or reload after a change in another tab.
 
 For a single stage, **Run costs** shows a total and provider breakdown. With multiple stages, select one to inspect its receipts. The share chart appears only when every receipt is priced and at least two providers have positive costs. **Compare plans** hides the comparison chart until the scenario changes the projected costs.
+
+## Compare plans
+
+Compare current monthly fees with the estimated API list price of recorded real work on the selected accounts. Choose the last 30 local calendar days including today, or the previous calendar month. The period uses dispatch time. Mock trials, benchmarks and unclassified runs are excluded. **Refresh history** rereads local activity without launching agents or contacting providers. Portable pages only include history when exported with `--include-history`. When account metadata is absent, the comparison uses Default.
+
+- **Monthly fees** sums saved fixed fees, excluding variable API charges. Changing the dates keeps today’s plan prices.
+- **API subtotal** covers priced tasks only. Click a task count to inspect the receipts. A missing price stays unknown. Look for missing counts or an unverified model before attempting [receipt recovery](#recover-missing-measurements).
+- **Cost difference** compares the saved setup, including variable charges, with API list pricing. It requires a saved profile and fully priced work for every included provider. It describes only the recorded tasks. Work outside Stackview, taxes, overages and future usage are excluded. A single active day stays a single day.
+- **Break-even** shows the additional API list value needed for the saved plan to match API pricing. For mixed billing the threshold is the fee divided by one minus the fraction of list cost paid through the API. With partial pricing, the remaining gap is an upper bound.
+
+Open **What if I change plans?** to try a different workload or billing mode. Start with 1× the selected work or choose an attached run. **Advanced assumptions** accepts temporary provider totals for both sides of the preview. Saving a profile requires confirmation and only updates local settings. No provider subscription changes.
 
 ## Forecast to reset
 

@@ -36,6 +36,10 @@ In **Trends**, select providers to compare their balances. Drag either handle to
 
 [Still image](docs/images/range.png) · [Full dashboard view](docs/images/trends.png)
 
+## Are my subscriptions worth it?
+
+[Compare plans](docs/stackview.md#compare-plans) shows your monthly fees alongside the estimated API cost of recorded work. Select a task count to check the receipts. If prices are missing, Stackview shows what it could price and holds off on a savings estimate.
+
 *All examples use fictional data. Available readings vary by account. Forecasts include activity outside Stackview.*
 
 [Dashboard guide](docs/stackview.md) · [Running reviews](docs/reviews.md) · [Privacy](SECURITY.md) · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Credits](docs/reviews.md#credits-and-license) · [MIT license](LICENSE)
