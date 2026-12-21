@@ -1,5 +1,16 @@
 # Install Stackview
 
+## For the installing agent
+
+When asked to install Stackview, install both skills for the current user and host unless the user specifies otherwise.
+
+1. Check for Python 3.10+ and identify the host directory in the table below. Check for existing copies before writing. Preserve local changes, settings and history on [upgrade](#upgrade-from-a-previous-version).
+2. Download `stackview.zip` and `SHA256SUMS` from the same [latest stable release](https://github.com/michaelblum/stackview/releases/latest). Verify the archive’s SHA-256 digest against its entry before extracting into a temporary directory. Stop if it differs.
+3. Place the two skill folders side by side in the host directory. Run the [offline demo and setup checks](#verify-and-open-the-editor) from the installed copy. Report detected providers and missing dependencies.
+4. Open `dashboard` in the in-app browser if available. Leave provider usage probes and live assignments for a separate request. Verify skill discovery if possible, and mention if the host needs a new session.
+
+## Manual install
+
 Use Python 3.10 or newer. Choose **one** installation method. If you already have a copy, see [Upgrade](#upgrade-from-a-previous-version) first.
 
 **ZIP installation**

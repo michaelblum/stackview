@@ -2,7 +2,17 @@
 
 Coordinate AI agents and track your remaining usage in one local dashboard. Use **Codex**, **Claude Code**, or **Antigravity** on its own, or combine any two or all three.
 
-[Download Stackview v0.8.0](https://github.com/michaelblum/stackview/releases/download/v0.8.0/stackview.zip) · [Upgrade](docs/install.md#upgrade-from-a-previous-version) · [Try the offline demo](docs/install.md#try-the-demo)
+## Install
+
+Paste this into Codex, Claude Code, or Antigravity with access to your computer.
+
+```text
+Install Stackview from https://github.com/michaelblum/stackview
+```
+
+The [setup guide](docs/install.md) tells your agent how to install both skills, check the setup offline, and open the dashboard. You may need a fresh chat to use the skills.
+
+[Manual install](docs/install.md#manual-install) · [Upgrade](docs/install.md#upgrade-from-a-previous-version) · [Offline demo](docs/install.md#try-the-demo)
 
 <a href="docs/images/workspace.png"><img src="docs/images/balances.png" width="560" alt="Weekly balances and reset times for three fictional accounts. Open the full dashboard view."></a>
 
@@ -17,18 +27,6 @@ Coordinate AI agents and track your remaining usage in one local dashboard. Use 
 > Use $route-work to draft release notes and check the installation instructions in parallel. Flag anything we should fix before shipping.
 
 Live tasks share the assigned material with the selected providers and may incur charges.
-
-## Install
-
-You’ll need Python 3.10+ and an agent that supports skills.
-
-1. Download [both skills](https://github.com/michaelblum/stackview/releases/download/v0.8.0/stackview.zip) or [Review with Jury alone](https://github.com/michaelblum/stackview/releases/download/v0.8.0/review-with-jury.zip). Both include the dashboard.
-2. Extract the skill folders directly into `~/.agents/skills/` for Codex or Antigravity, or `~/.claude/skills/` for Claude Code.
-3. Start a new chat and ask your agent to check the setup.
-
-> Use $review-with-jury to show me which providers are available and open Stackview. Stop before sending any review tasks.
-
-[Windows, source installs and upgrades](docs/install.md) · [Download checksums](https://github.com/michaelblum/stackview/releases/download/v0.8.0/SHA256SUMS)
 
 ## Will my usage last until reset?
 
