@@ -1,6 +1,6 @@
 # Release notes
 
-## v0.9.0 · Unreleased
+## v0.9.0 · 2026-12-21
 
 - Add Stackview Analyst, an optional third skill, and a live local dashboard tab for receipt coverage, stage time and checkpoints.
 - Inspect selected transcript events inside the browser. Prepare an optional aggregate brief for a user-approved model review.

@@ -18,11 +18,14 @@ This file tracks product direction across sessions. Update it alongside the chan
 
 - [x] Reconcile matching Codex turns and pricing tiers offline. Preserve uncertain prices as unknown.
 
-## v0.9.0 · Stackview Analyst (source preview)
+## v0.9.0 · Stackview Analyst
 
 - [x] Review real work, stage timing and receipt gaps offline. Save scoped aggregate checkpoints.
 - [x] Inspect one selected transcript locally with separate consent to include counts in a model brief.
 - [x] Configure provider, model, effort and time for a manual host handoff.
+
+## Proposed · Analyst follow-ups
+
 - [ ] Evaluate recurring reviews with measured analyst overhead and outcome tracking before automating dispatch.
 
 ## Proposed · Provider adapters

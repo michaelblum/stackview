@@ -2,8 +2,6 @@
 
 Coordinate AI agents and track your remaining usage in one local dashboard. Use **Codex**, **Claude Code**, or **Antigravity** on its own, or combine any two or all three.
 
-**Source preview** · [Stackview Analyst](docs/analyst.md) finds missing prices and reviews tool use in a transcript you choose. [Install from source](docs/install.md#analyst-preview) for v0.9.0.
-
 ## Install
 
 Paste this into Codex, Claude Code, or Antigravity with access to your computer.
@@ -12,13 +10,13 @@ Paste this into Codex, Claude Code, or Antigravity with access to your computer.
 Install Stackview from https://github.com/michaelblum/stackview
 ```
 
-The [setup guide](docs/install.md) tells your agent how to install both skills, check the setup offline, and open the dashboard. You may need a fresh chat to use the skills.
+The [setup guide](docs/install.md) tells your agent how to install all three skills, check the setup offline, and open the dashboard. You may need a fresh chat to use the skills.
 
 [Manual install](docs/install.md#manual-install) · [Upgrade](docs/install.md#upgrade-from-a-previous-version) · [Offline demo](docs/install.md#try-the-demo)
 
 <a href="docs/images/workspace.png"><img src="docs/images/balances.png" width="560" alt="Weekly balances and reset times for three fictional accounts. Open the full dashboard view."></a>
 
-## Two ways to work
+## Three skills
 
 **Review with Jury** asks reviewers to examine the same work independently. Your lead agent checks disputed findings and explains which ones held up.
 
@@ -27,6 +25,10 @@ The [setup guide](docs/install.md) tells your agent how to install both skills, 
 **Route Work** divides a job into separate assignments. Your lead agent brings the results back together.
 
 > Use $route-work to draft release notes and check the installation instructions in parallel. Flag anything we should fix before shipping.
+
+**[Stackview Analyst](docs/analyst.md)** shows where worker time went and which receipts lack prices. Optionally check one transcript for repeated calls, errors and large outputs inside your browser.
+
+> Use $stackview-analyst to review the last seven days of work. Suggest one change I could test without sacrificing quality.
 
 Live tasks share the assigned material with the selected providers and may incur charges.
 

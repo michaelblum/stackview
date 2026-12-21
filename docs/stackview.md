@@ -9,7 +9,7 @@ python3 skills/route-work/scripts/route.py dashboard --usage
 
 Add --no-browser to open the private URL in the host's in-app browser. Keep the process running. Use --refresh for public prices and plan samples. Pass a saved review directory after dashboard for stage costs and billing scenarios. The local editor works without a model call.
 
-## Analyst · v0.9.0 preview
+## Analyst · v0.9.0
 
 [Review recorded work](analyst.md), compare local checkpoints and optionally inspect a selected transcript in your browser.
 
