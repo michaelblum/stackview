@@ -178,8 +178,10 @@
         box-shadow: 0 1px 4px #1a40351a;
         border-color: var(--line);
       }
-      .seg button:hover {
-        color: black;
+      .seg button:not([aria-pressed="true"]):is(:hover,:focus-visible),
+      #themes button:not([aria-pressed="true"]):is(:hover,:focus-visible) {
+        background:var(--paper);
+        color:var(--ink);
       }
       .fields {
         display: grid;
@@ -372,9 +374,6 @@
       }
       [hidden] {
         display: none !important;
-      }
-      .warm {
-        color: #925615;
       }
       .adv {
         width: 100%;
@@ -676,66 +675,6 @@
         line-height: 1.6;
         margin-top: 14px;
       }
-      .bars {
-        height: 175px;
-        display: flex;
-        gap: 4%;
-        justify-content: space-evenly;
-        align-items: flex-end;
-        margin: 14px 0 8px;
-        background: repeating-linear-gradient(to top, #e7ebf4 0px 1px, transparent 1px 40px);
-      }
-      .bars button {
-        padding: 0;
-        height: 100%;
-        width: 20%;
-        display: flex;
-        flex-direction: column;
-        justify-content: end;
-        align-items: center;
-        background: none;
-        font-size: 12px;
-        border: none;
-      }
-      .bars button:hover {
-        background: #4356d00b;
-      }
-      .bars b {
-        font-weight: 550;
-        background: var(--paper);
-        padding: 3px;
-        border-radius: 4px;
-      }
-      .stack {
-        width: 72%;
-        max-width: 78px;
-        display: flex;
-        flex-direction: column-reverse;
-        overflow: hidden;
-        border-radius: 6px 6px 0 0;
-      }
-      .stack i {
-        display: block;
-      }
-      .axis {
-        display: flex;
-        justify-content: space-evenly;
-        gap: 4%;
-        font-size: 13px;
-        color: var(--quiet);
-      }
-      .axis span {
-        width: 20%;
-        text-align: center;
-      }
-      .legend {
-        display: flex;
-        gap: 14px;
-        justify-content: center;
-        flex-wrap: wrap;
-        margin-top: 18px;
-        font-size: 12px;
-      }
       .donut {
         width: 142px;
         height: 142px;
@@ -854,9 +793,6 @@
         }
         #refresh {
           font-size: 13px;
-        }
-        .legend {
-          gap: 8px;
         }
         .sheet .seg button {
           white-space: nowrap;
@@ -1090,32 +1026,37 @@
           padding: 15px;
         }
       }
-      .stat {
-        display: grid;
-        width: 100%;
-        text-align: left;
-        grid-template-columns: 1fr auto;
-        gap: 7px;
-        font-size: 13px;
-        background: transparent;
-        border: 0;
-        padding: 11px 0;
-      }
-      .stat .track {
-        grid-column: 1/-1;
-        margin: 0;
-      }
-      .stat:hover {
-        background: #f4f6fa;
-      }
-      #intervals summary {
-        cursor: pointer;
-        padding: 12px 0;
-        font-size: 14px;
-      }
-      #intervals svg {
-        background: linear-gradient(#f2f5fa, white);
-        overflow: visible;
+      .trendGroup { padding:0 16px 6px; margin:12px 0 }
+      .trendGroup h2 { display:flex; align-items:center; gap:8px; margin:0; padding:14px 6px 10px }
+      .trendGroup .icon, .trendGroup img { width:21px; height:21px }
+      .trendGroup details { border-top:1px solid var(--line) }
+      .trendGroup summary { display:grid; grid-template-columns:minmax(120px,1fr) minmax(110px,1fr) 95px 16px;
+        align-items:center; gap:6px 16px; padding:12px 10px; margin:3px -4px; font-size:14px;
+        list-style:none; border-radius:9px; font-variant-numeric:tabular-nums; color:var(--ink) }
+      .trendGroup summary::-webkit-details-marker { display:none }
+      .trendGroup summary:is(:hover,:focus-visible), .trendGroup details[open] summary {
+        background:var(--layer); color:var(--ink) }
+      .trendGroup summary::after { content:""; width:6px; height:6px; border:solid var(--quiet);
+        border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:auto }
+      .trendGroup details[open] summary::after { transform:rotate(225deg) }
+      .trendGroup summary small { display:block; font-size:12px; margin-top:4px; color:var(--quiet); font-weight:450 }
+      .trendGroup .risk small { color:#995800; font-weight:600 }
+      [data-scheme="dark"] .trendGroup .risk small { color:#ffd48a }
+      .trendGroup .track { display:block; margin:6px 0 0 }
+      .trendGroup .fill { display:block }
+      .trendRate { text-align:right }
+      .trendDetail { padding:8px 8px 14px; font-size:13px }
+      .trendDetail p { line-height:1.55; margin:6px 0 }
+      .trendDetail svg { background:var(--layer); margin:10px 0; overflow:visible; display:block }
+      .trendSamples { max-height:165px; overflow:auto }
+      .trendSamples .split { padding:5px 0 }
+      @media(max-width:540px) {
+        #trends .topline { gap:10px }
+        .trendGroup { padding-inline:10px }
+        .trendGroup summary { grid-template-columns:minmax(0,1fr) auto 12px; gap:8px; font-size:13px }
+        .trendGroup summary::after { grid-column:3; grid-row:1 }
+        .trendGroup .trendLeft { grid-column:1/-1; grid-row:2 }
+        .trendLeft .track { display:inline-block; width:calc(100% - 84px); margin:0 0 2px 10px }
       }
       #trends select {
         width: auto;
@@ -1141,7 +1082,11 @@
       }
       :root {
         --ink: #18213b;
-        --soft: #64718a;
+        --soft: #53617a;
+        --wash: var(--layer);
+        --codex: #087d6b;
+        --claude: #bc542b;
+        --antigravity: #3663cb;
         --accent: #5147d9;
         --edge: #e0e5ee;
         --surface: var(--layer);
@@ -1561,12 +1506,14 @@
           border-radius: 8px;
         }
         #hub .hbfilters {
-          gap: 6px;
+          display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          gap:8px;
         }
         #hub .hbfilters select {
-          flex: 1;
-          padding: 6px 2px;
-          font-size: 11px;
+          width:100%;
+          padding:6px 10px;
+          font-size:12px;
         }
         #hub .hbfilters .flat {
           padding: 0;
@@ -1596,7 +1543,10 @@
         --surface: #10141e;
         --layer: #232b3c;
         --ink: #f0f3fa;
-        --soft: #a8b6cd;
+        --soft: #b6c3d9;
+        --codex: #32c5a5;
+        --claude: #f69463;
+        --antigravity: #7ca5ff;
         --accent: #aaa3ff;
         --edge: #30394b;
         --line: #364157;
@@ -1613,7 +1563,6 @@
           summary,
           .big,
           .line,
-          .stat,
           .dial,
           .ring,
           .edit,
@@ -1627,7 +1576,7 @@
         ) {
         color: var(--ink);
       }
-      [data-scheme="dark"] :is(p, small, .fine, .hint, .muted, .axis, .legend, label, .tabs button) {
+      [data-scheme="dark"] :is(p, small, .fine, .hint, .muted, label, .tabs button) {
         color: var(--soft);
       }
       [data-scheme="dark"] :is(.primary, .dark, .tip, #notice) {
@@ -1853,7 +1802,7 @@
       .ticks {
         flex: 0 0 58px;
         position: relative;
-        font-size: 10px;
+        font-size: 12px;
         color: var(--soft);
       }
       .ticks span {
@@ -2082,6 +2031,9 @@
         font-size:12px; padding:4px 7px; white-space:nowrap; font-weight:500; }
       .proofs .yes { color:#087454; background:#e4f8ed; }
       .proofs .partial { color:#875207; background:#fff2d8; }
+      [data-scheme="dark"] .proofs .conflict { color:#ffb8bc; background:#542733 }
+      [data-scheme="dark"] .exact button { color:var(--accent) }
+      #notice { border:1px solid #57847d }
       .proofs .conflict { color:#a12431; background:#ffe8ed; }
       [data-scheme="dark"] .proofs .yes { color:#7ee7bc; background:#133a35; }
       [data-scheme="dark"] .proofs .partial { color:#ffd38d; background:#403322; }
@@ -2119,7 +2071,6 @@
       #hub .hbfilters { margin:10px 0; flex-wrap:wrap }
       #hbkind { font-weight:650; color:var(--accent) }
       #hbmetrics button[aria-pressed="true"] { box-shadow:inset 0 -3px var(--accent) }
-      #hbmetrics button[aria-pressed="true"]::before { content:"✓ "; font-weight:700 }
       #hbmetrics button { cursor:pointer }
       #hbmetrics button small { font-size:11px }
       #hub #hbcontext { display:block; margin:6px 0 12px; overflow-wrap:anywhere }
@@ -2183,13 +2134,49 @@
       #connDialog { width:min(430px,92vw) }
       #connForm { display:grid; gap:14px }
       #connForm input[type=text] { display:block; width:100%; margin-top:6px }
-      #connForm input[type=checkbox] { width:auto }
-      #connError { color:#df7052 }
+      #connError, #meterError, #providerError { color:#a03123 }
+      [data-scheme="dark"] :is(#connError,#meterError,#providerError) { color:#ffb5a4 }
+      dialog { background:var(--paper); color:var(--ink) }
+      input::placeholder { color:var(--quiet); opacity:1 }
+      :is(a,summary,button,select,input):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+      #connForm input[type=checkbox] { height:16px; width:16px; margin:0 6px 0 0; vertical-align:middle }
+      #connForm label { display:block }
+      #connFields p { margin:10px 0 }
+      #connForm :is(h2,#connError:empty) { margin:0 }
+      #connError:empty { display:none }
+      #hbalerts summary { cursor:pointer; line-height:1.5 }
+      #hbalerts ul { margin:6px 0; padding-left:20px }
+      #hbalerts li { padding:3px 0 }
+      #runEmpty { text-align:center; padding:36px 18px }
+      #runEmpty p { max-width:46ch; margin:12px auto }
+      .tabs { position:relative }
+      .tabs button { padding-inline:6px }
+      .tabs button:focus-visible { outline-offset:-3px }
+      @media(max-width:760px) {
+        .tabs { scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+        .tabs button { min-height:38px }
+      }
       #balance { background:linear-gradient(110deg,var(--paper),var(--wash)) }
       #balance p { margin:6px 0; font-size:14px; color:var(--ink) }
       #connections button { font-size:13px }
       @media(max-width:750px){ .tabs { gap:10px } }
-      @media(max-width:680px){ .tabs { display:flex; overflow:auto; gap:15px } }
+      @media(max-width:680px) {
+        .tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:2px 4px; padding:4px 0 }
+        .tabs button { flex:1 0 auto; padding:4px 5px; font-size:12px; min-height:36px }
+      }
+      /* Reserve space on both sides of the arrow while retaining native option lists. */
+      @media (forced-colors: none) {
+        select:not([multiple]):not([size]), #hub select:not([multiple]):not([size]) {
+          appearance: none;
+          padding-inline-start: 10px;
+          padding-inline-end: 34px;
+          background-image: linear-gradient(45deg, transparent 43%, currentColor 44% 65%, transparent 66%),
+                            linear-gradient(-45deg, transparent 43%, currentColor 44% 65%, transparent 66%);
+          background-size: 5px 6px;
+          background-repeat: no-repeat;
+          background-position: right 16px center, right 11px center;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2237,6 +2224,10 @@
         </div>
         <p id="connIntro">Select one account per provider. Match your CLI login before switching.</p>
         <div class="hbpanel" id="balance" aria-live="polite"></div>
+        <div id="connFailure" hidden role="alert">
+          <p>Showing saved connections. Reload if another tab changed your accounts.</p>
+          <button id="connRetry">Retry</button>
+        </div>
         <div id="connList"></div>
         <small>Aliases stay local. Stackview never signs in, switches credentials or moves work.</small>
       </section>
@@ -2419,31 +2410,16 @@
             </select>
           </div>
         </div>
-        <div class="twocol">
-          <div class="sheet">
-            <h2>Remaining</h2>
-            <div id="balances"></div>
-          </div>
-          <div class="sheet">
-            <h2>Average burn</h2>
-            <div id="speed"></div>
-          </div>
-        </div>
-        <p class="fine">
-          Percentage points of each allowance used per hour. Includes other account activity. A dash
-          means fewer than five minutes of comparable readings. Rounded balances can mask small changes.
-        </p>
-        <div class="sheet">
-          <h2>Forecast to reset</h2>
-          <p class="fine">Account-wide estimate at the last reading. Expand a window for its pace and reset. Other activity and rounded readings can shift this forecast.</p>
-          <div id="forecast"></div>
-        </div>
-        <div class="sheet">
-          <h2>Balance history</h2>
-          <div id="intervals"></div>
-        </div>
+        <p class="fine">Expand an allowance for its reset, forecast and history. Burn includes all account activity.</p>
+        <div id="trendRows"></div>
       </section>
       <section id="run" role="tabpanel" hidden>
+        <div id="runEmpty" class="sheet" hidden>
+          <h1>Run costs</h1>
+          <p>Open Stackview with a saved jury run to see costs by stage and provider. For costs across tasks, choose API equivalent in Overview.</p>
+          <button id="costOverview">View API equivalent →</button>
+        </div>
+        <div id="runData">
         <div class="topline split">
           <div>
             <h1>Run costs</h1>
@@ -2478,6 +2454,7 @@
         </div>
         <div class="sheet" id="receipts"></div>
         <div class="sheet" id="basis"></div>
+        </div>
       </section>
       <section id="compare" role="tabpanel" hidden>
         <div class="intro split">
@@ -2513,13 +2490,6 @@
         </div>
       </section>
       <section id="research" role="tabpanel" hidden>
-        <div class="sheet">
-          Brand artwork by
-          <a href="https://github.com/lobehub/lobe-icons" rel="noreferrer" target="_blank">Lobe Icons</a
-          >. Reporting inspired by
-          <a href="https://github.com/ccusage/ccusage" rel="noreferrer" target="_blank">ccusage</a> and
-          <a href="https://github.com/steipete/CodexBar" rel="noreferrer" target="_blank">CodexBar</a>.
-        </div>
         <div class="topline">
           <h1>Sources &amp; assumptions</h1>
           <p>Use external benchmarks to compare plans. Your account data stays local.</p>
@@ -2539,6 +2509,14 @@
           <summary>Plan estimates, public rates &amp; assumptions</summary>
           <div id="refs"></div>
         </details>
+        <div class="fine">
+          Brand artwork by
+          <a href="https://github.com/lobehub/lobe-icons" rel="noreferrer" target="_blank">Lobe Icons</a
+          >. Reporting inspired by
+          <a href="https://github.com/ccusage/ccusage" rel="noreferrer" target="_blank">ccusage</a> and
+          <a href="https://github.com/steipete/CodexBar" rel="noreferrer" target="_blank">CodexBar</a>.
+        </div>
+
       </section>
     </main>
     <dialog id="inspect">
@@ -2613,6 +2591,14 @@
         <button id="cancel">Cancel</button><button class="primary" id="yes">Save setup</button>
       </div>
     </dialog>
+    <dialog id="decision" aria-labelledby="decisionTitle">
+      <form method="dialog">
+        <h2 id="decisionTitle"></h2>
+        <p id="decisionText"></p>
+        <div class="split"><button value="cancel" autofocus>Cancel</button>
+          <button value="accept" class="primary" id="decisionAccept"></button></div>
+      </form>
+    </dialog>
     <div id="notice" role="status" hidden></div>
     <script>
       "use strict";
@@ -2624,7 +2610,7 @@
           "Compare against the saved snapshot. Download your draft to use it as a billing profile.";
       const names = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity" },
         ids = Object.keys(names).filter((k) => D.enabled.includes(k));
-      const colors = { codex: "#0c947e", claude: "#d46b45", antigravity: "#4477df" };
+      const colors = { codex: "var(--codex)", claude: "var(--claude)", antigravity: "var(--antigravity)" };
       const logos = {
         codex:
           "data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNvZGV4PC90aXRsZT48cGF0aCBkPSJNMTkuNTAzIDBINC40OTZBNC40OTYgNC40OTYgMCAwMDAgNC40OTZ2MTUuMDA3QTQuNDk2IDQuNDk2IDAgMDA0LjQ5NiAyNGgxNS4wMDdBNC40OTYgNC40OTYgMCAwMDI0IDE5LjUwM1Y0LjQ5NkE0LjQ5NiA0LjQ5NiAwIDAwMTkuNTAzIDB6IiBmaWxsPSIjZmZmIj48L3BhdGg+PHBhdGggZD0iTTkuMDY0IDMuMzQ0YTQuNTc4IDQuNTc4IDAgMDEyLjI4NS0uMzEyYzEgLjExNSAxLjg5MS41NCAyLjY3MyAxLjI3NS4wMS4wMS4wMjQuMDE3LjAzNy4wMjFhLjA5LjA5IDAgMDAuMDQzIDAgNC41NSA0LjU1IDAgMDEzLjA0Ni4yNzVsLjA0Ny4wMjIuMTE2LjA1N2E0LjU4MSA0LjU4MSAwIDAxMi4xODggMi4zOTljLjIwOS41MS4zMTMgMS4wNDEuMzE1IDEuNTk1YTQuMjQgNC4yNCAwIDAxLS4xMzQgMS4yMjMuMTIzLjEyMyAwIDAwLjAzLjExNWMuNTk0LjYwNy45ODggMS4zMyAxLjE4MyAyLjE3LjI4OSAxLjQyNS0uMDA3IDIuNzEtLjg4NyAzLjg1NGwtLjEzNi4xNjZhNC41NDggNC41NDggMCAwMS0yLjIwMSAxLjM4OC4xMjMuMTIzIDAgMDAtLjA4MS4wNzZjLS4xOTEuNTUxLS4zODMgMS4wMjMtLjc0IDEuNDk0LS45IDEuMTg3LTIuMjIyIDEuODQ2LTMuNzExIDEuODM4LTEuMTg3LS4wMDYtMi4yMzktLjQ0LTMuMTU3LTEuMzAyYS4xMDcuMTA3IDAgMDAtLjEwNS0uMDI0Yy0uMzg4LjEyNS0uNzguMTQzLTEuMjA0LjEzOGE0LjQ0MSA0LjQ0MSAwIDAxLTEuOTQ1LS40NjYgNC41NDQgNC41NDQgMCAwMS0xLjYxLTEuMzM1Yy0uMTUyLS4yMDItLjMwMy0uMzkyLS40MTQtLjYxN2E1LjgxIDUuODEgMCAwMS0uMzctLjk2MSA0LjU4MiA0LjU4MiAwIDAxLS4wMTQtMi4yOTguMTI0LjEyNCAwIDAwLjAwNi0uMDU2LjA4NS4wODUgMCAwMC0uMDI3LS4wNDggNC40NjcgNC40NjcgMCAwMS0xLjAzNC0xLjY1MSAzLjg5NiAzLjg5NiAwIDAxLS4yNTEtMS4xOTIgNS4xODkgNS4xODkgMCAwMS4xNDEtMS42Yy4zMzctMS4xMTIuOTgyLTEuOTg1IDEuOTMzLTIuNjE4LjIxMi0uMTQxLjQxMy0uMjUxLjYwMS0uMzMuMjE1LS4wODkuNDMtLjE2NC42NDYtLjIyN2EuMDk4LjA5OCAwIDAwLjA2NS0uMDY2IDQuNTEgNC41MSAwIDAxLjgyOS0xLjYxNSA0LjUzNSA0LjUzNSAwIDAxMS44MzctMS4zODh6bTMuNDgyIDEwLjU2NWEuNjM3LjYzNyAwIDAwMCAxLjI3MmgzLjYzNmEuNjM3LjYzNyAwIDEwMC0xLjI3MmgtMy42MzZ6TTguNDYyIDkuMjNhLjYzNy42MzcgMCAwMC0xLjEwNi42MzFsMS4yNzIgMi4yMjQtMS4yNjYgMi4xMzZhLjYzNi42MzYgMCAxMDEuMDk1LjY0OWwxLjQ1NC0yLjQ1NWEuNjM2LjYzNiAwIDAwLjAwNS0uNjRMOC40NjIgOS4yM3oiIGZpbGw9InVybCgjbG9iZS1pY29ucy1jb2RleC1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWNvZGV4LV9SXzBfIiB4MT0iMTIiIHgyPSIxMiIgeTE9IjMiIHkyPSIyMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0IxQTdGRiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM3QTlERkYiPjwvc3RvcD48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOTQxRkYiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48L3N2Zz4=",
@@ -3364,7 +3350,7 @@
           (included.some(k=>manual[k]!=null) ? "* Temporary override for both setups." : "") +
           "</details>";
         $("save").disabled =
-          !!document.querySelector("input:invalid") ||
+          !!$("compare").querySelector("input:invalid") ||
           (D.token && !Object.keys(edits()).length);
       }
 
@@ -3452,7 +3438,19 @@
         if (e.target.validity.valid) volume = +e.target.value;
         update();
       };
-      $("reset").onclick = () => {
+      function ask(title, description, action) {
+        const dialog=$("decision");
+        $("decisionTitle").textContent=title;
+        $("decisionText").textContent=description;
+        $("decisionAccept").textContent=action;
+        dialog.returnValue="";
+        return new Promise(resolve=>{
+          dialog.onclose=()=>resolve(dialog.returnValue==="accept");
+          dialog.showModal();
+        });
+      }
+      $("reset").onclick = async () => {
+        if (!await ask("Reset comparison?", "Restore saved profiles, include all enabled providers and clear draft estimates. Saved rates stay unchanged.", "Reset comparison")) return;
         excluded.clear();
         configured.clear();
         draft = copy(saved);
@@ -3467,7 +3465,7 @@
         display();
       };
       function download() {
-        if (document.querySelector("input:invalid"))
+        if ($("compare").querySelector("input:invalid"))
           return note("Correct the highlighted amounts first.");
         const selected = Object.fromEntries(compared().map(k=>[k,draft[k]]));
         validate(selected);
@@ -3623,6 +3621,11 @@
             active = key === id;
           t.setAttribute("aria-selected", active);
           t.tabIndex = active ? 0 : -1;
+          if (active) {
+            const rail=t.parentElement;
+            if (t.offsetLeft < rail.scrollLeft || t.offsetLeft+t.offsetWidth > rail.scrollLeft+rail.clientWidth)
+              rail.scrollLeft=t.offsetLeft-(rail.clientWidth-t.offsetWidth)/2;
+          }
           $(key).hidden = !active;
         });
         if (location.hash==="#connections" && id!=="connections") history.replaceState(null,"",location.pathname);
@@ -3679,42 +3682,8 @@
             });
           })
           .filter((r) => !$("period").value || pretty(r.n).toLowerCase().includes($("period").value));
-        const max = Math.max(0.001, ...rows.map((r) => r.rate || 0));
         const fmt = (v) => (v > 0 && v < 0.01 ? "<0.01" : String(+v.toFixed(2)));
-        const chart = (burn) =>
-          rows
-            .map(({ k, n, w, rate, hours, drop, samples }) => {
-              const v = burn ? rate : percent(w);
-              const hint = burn
-                ? rate == null
-                  ? "Needs two comparable readings at least five minutes apart"
-                  : fmt(drop) +
-                    " points used over " +
-                    Math.round(hours * 60) +
-                    " min · " +
-                    samples.length +
-                    " readings"
-                : resetTime(w.reset);
-              return (
-                '<button class="stat" data-k="' +
-                k +
-                '" title="' +
-                esc(hint) +
-                '"><span>' +
-                dot(k) +
-                " · " +
-                esc(pretty(n)) +
-                "</span><b>" +
-                (v == null ? "—" : esc(fmt(v)) + (burn ? " pt/h" : "%")) +
-                "</b>" +
-                track(v == null ? 0 : burn ? (100 * v) / max : v, colors[k]) +
-                "</button>"
-              );
-            })
-            .join("") || "<p>No matching readings.</p>";
-        $("balances").innerHTML = chart(false);
-        $("speed").innerHTML = chart(true);
-        $("forecast").innerHTML = rows.map(({k,n,w,drop}) => {
+        const renderWindow = ({k,n,w,drop,rate,samples,hours}) => {
           const row = getRow(k), f = row.forecast?.[n]?.[horizon] || {};
           const age = Date.now() - Date.parse(row.at);
           const expired = Date.parse(f.reset) <= Date.now() || age > 3600000;
@@ -3727,49 +3696,32 @@
             : "≈ " + Math.round(f.left) + "% left at reset";
           const pace = !f.reset || expired ? "" : " · " + fmt(f.pace) + " pt/h available until reset";
           const detail = f.samples
-            ? f.samples + " readings over " + f.minutes + " min · " + fmt(f.rate) + " pt/h used" +
-              (drop < 2 ? " · Rounded readings may mask changes." : "")
-            : "Needs a verified reset and at least three readings over 15 minutes since the last plan change or refill.";
-          return '<details><summary>' + dot(k) + " · " + esc(pretty(n)) + " · <b>" + esc(verdict + (!expired && f.rate && drop < 2 ? " · Low confidence" : "")) +
-            "</b></summary><p>" + esc(detail + pace) + "</p><small>" + resetTime(w.reset) +
-            " · As of " + esc(time(row.at)) + "</small></details>";
-        }).join("") || "<p>No matching readings.</p>";
-        $("intervals").innerHTML =
-          rows
-            .map(({ k, n, samples, hours, drop }) => {
-              if (!hours) return "";
-              const points = samples.map(([at, used]) => [
-                (Date.parse(at) - Date.parse(samples[0][0])) / 36000 / hours,
-                used,
-              ]);
-              return (
-                "<details><summary>" +
-                dot(k) +
-                " · " +
-                esc(pretty(n)) +
-                " · " +
-                esc(fmt(drop)) +
-                " pt used in " +
-                Math.round(hours * 60) +
-                ' min</summary><svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="84" aria-label="Remaining balance from 100% to 0%"><polyline vector-effect="non-scaling-stroke" fill="none" stroke="' +
-                colors[k] +
-                '" stroke-width="2" points="' +
-                esc(points.join(" ")) +
-                '"/></svg>' +
-                samples
-                  .map(
-                    ([at, used]) =>
-                      '<div class="split"><small>' +
-                      esc(time(at)) +
-                      "</small><b>" +
-                      percent({ used_pct: used }) +
-                      "%</b></div>",
-                  )
-                  .join("") +
-                "</details>"
-              );
-            })
-            .join("") || "<p>Refresh usage to build a history.</p>";
+            ? (drop < 2 ? " Rounding may mask small changes." : "")
+            : " Forecast needs a verified reset and three readings spanning at least 15 minutes.";
+          const points = hours ? samples.map(([at,used])=>
+            [(Date.parse(at)-Date.parse(samples[0][0]))/36000/hours,used]) : [];
+          const history = points.length>1 ?
+            (drop>0 ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="84" role="img" aria-label="Remaining balance over time">'+
+            '<polyline vector-effect="non-scaling-stroke" fill="none" stroke="'+colors[k]+
+            '" stroke-width="2" points="'+esc(points.join(" "))+'"/></svg>' : "")+
+            '<div class="trendSamples">'+samples.slice().reverse().map(([at,used])=>
+              '<div class="split"><small>'+esc(time(at))+'</small><b>'+percent({used_pct:used})+'%</b></div>').join("")+'</div>' : "";
+          const burn = rate==null ? "—" : esc(fmt(rate))+" pt/h";
+          const evidence = rate==null ? "Burn needs two readings at least five minutes apart." :
+            fmt(drop)+" points used in "+Math.round(hours*60)+" min across "+samples.length+" readings.";
+          return '<details><summary><span class="'+(!expired && (f.empty || w.used_pct>=100)?"risk":"")+'"><b>'+
+            esc(pretty(n))+'</b><small>'+esc(verdict+(!expired && f.rate && drop<2 ? " · Low confidence" : ""))+'</small></span><span class="trendLeft">'+
+            percent(w)+'% left<span class="track"><span class="fill" style="width:'+percent(w)+'%;background:'+
+            colors[k]+'"></span></span></span><span class="trendRate">'+burn+'<small>Avg. burn</small></span></summary>'+
+            '<div class="trendDetail"><b>'+resetTime(f.reset || w.reset)+'</b><small> · As of '+esc(time(row.at))+'</small>'+
+            '<p>'+esc(evidence+detail+pace)+'</p>'+history+
+            '<button class="flat" data-k="'+k+'">Inspect '+names[k]+' →</button></div></details>';
+        };
+        $("trendRows").innerHTML=ids.map(k=>{
+          const group=rows.filter(r=>r.k===k);
+          return group.length ? '<section class="sheet trendGroup"><h2>'+icon(k)+names[k]+
+            '</h2>'+group.map(renderWindow).join("")+'</section>' : "";
+        }).join("") || '<p>No matching readings. Check Usage or select another window.</p>';
       }
       $("period").onchange = $("range").onchange = trends;
       $("trends").onclick = (e) => {
@@ -3941,7 +3893,7 @@
           "<h2>" +
           names[k] +
           "</h2></div>" +
-          resetPanel(k) +
+          resetPanel(k) + '<p id="meterError" role="alert"></p>' +
           "<p>" +
           link(docs[k], k === "antigravity" ? "Quota guide" : "Account usage") +
           "</p>";
@@ -3952,7 +3904,7 @@
             const count = +$("bankcount").value,
               expires = $("expiry").value ? new Date($("expiry").value).getTime() : null;
             if (expires && expires <= Date.now()) {
-              alert("Choose a future expiry.");
+              $("meterError").textContent="Choose a future expiry.";
               return;
             }
             try {
@@ -3970,7 +3922,7 @@
               getRow(k).bank_observation = await res.json();
               quotas();
             } catch {
-              alert("Check the count and expiry, then refresh usage.");
+              $("meterError").textContent="Check the count and expiry, then refresh usage.";
               return;
             }
             showResets(k);
@@ -3978,16 +3930,8 @@
         if ($("mark"))
           $("mark").onclick = async () => {
             const window = $("boundary").value || null;
-            if (
-              !confirm(
-                "Start a new local trend for " +
-                  names[k] +
-                  " · " +
-                  (window ? pretty(window) : "all windows") +
-                  "?",
-              )
-            )
-              return;
+            if (!await ask("Start a new trend?", names[k]+" · "+(window ? pretty(window) : "all windows")+
+              ". This clears the local trend without redeeming a provider reset.", "Start trend")) return;
             try {
               const res = await fetch("/boundary", {
                 method: "POST",
@@ -4003,7 +3947,7 @@
               quotas();
               $("refresh").click();
             } catch {
-              alert("Refresh usage and try again.");
+              $("meterError").textContent="Refresh usage and try again.";
             }
           };
       }
@@ -4241,12 +4185,12 @@
       $("poll").onchange = (e) => changePref("poll", e.target.checked);
       $("discovery").hidden = $("pollrow").hidden = !D.token;
       function refreshChoices() {
-        const scan = D.discovery || { cli: [], host: [] },
+        const scan = D.discovery || {},
           auto = $("auto").checked;
         $("choices").innerHTML = Object.keys(names)
           .map((k) => {
-            const cli = scan.cli.includes(k),
-              host = scan.host.includes(k),
+            const cli = scan.cli?.includes(k),
+              host = scan.host?.includes(k),
               detected = cli || host,
               checked = auto ? detected : ids.includes(k);
             const state =
@@ -4308,12 +4252,7 @@
           $("selection-msg").textContent = "Select at least one provider.";
           return;
         }
-        if (
-          !confirm(
-            "Apply provider settings and reload? Unsaved drafts will be lost. Billing profiles stay on disk.",
-          )
-        )
-          return;
+        if (!await ask("Apply provider settings?", "The dashboard will reload and discard unsaved comparisons. Saved billing profiles stay on this device.", "Apply settings")) return;
         try {
           const response = await fetch("/providers", {
             method: "POST",
@@ -4350,12 +4289,8 @@
       const sum = (rows) => rows.reduce((a, r) => a + (r.usd ?? 0), 0);
       const price = (n) => "$" + n.toFixed(5);
       const dot = (k) => '<i class="dot" style="background:' + tint[k] + '"></i>' + names[k];
-      const empty = "<p>Open the editor with a saved run to inspect its receipts.</p>";
       function overview() {
-        if (!turns.length) {
-          $("share").innerHTML = $("stages").innerHTML = empty;
-          return;
-        }
+        if (!turns.length) return;
         const total = sum(turns),
           priced = turns.filter((r) => r.usd != null).length;
         drawSeries(
@@ -4388,7 +4323,7 @@
           .join(",");
         $("share").innerHTML =
           '<div class="donut" style="background:' +
-          (total ? "conic-gradient(" + stops + ")" : "#edf0f6") +
+          (total ? "conic-gradient(" + stops + ")" : "var(--track)") +
           '"><div>' +
           (priced ? price(total) : "—") +
           "<small>" +
@@ -4409,11 +4344,10 @@
       }
       let byToken = false;
       function reportRun() {
+        $("runEmpty").hidden = !!turns.length;
+        $("runData").hidden = !turns.length;
         const filter = $("stagefilter").value;
-        if (!turns.length) {
-          $("providerchart").innerHTML = empty;
-          return;
-        }
+        if (!turns.length) return;
         const data = turns.filter((r) => filter === "all" || r.stage === filter);
         const counts = ids.map((k) => {
           let rows = data.filter((r) => r.provider === k),
@@ -4469,10 +4403,10 @@
             .join("") +
           "</table></div><p>Output includes reasoning. Codex cache hits are removed from input before adding the cache column. Unknown token scopes stay blank.</p>";
         $("receipts").innerHTML += data.map(r=>proof(r.provider,r.verification,r.stage+" · ")).join("");
-        const rates = data.find((r) => r.rates)?.rates,
+        const rates = data.find((r) => r.provider === "antigravity" && r.rates)?.rates,
           agy = counts.find((r) => r.k === "antigravity");
         const math =
-          rates && agy.usd != null && agy.tokens != null
+          rates && agy?.usd != null && agy.tokens != null
             ? "<p><strong>Antigravity estimate</strong> · " +
               [0, 1, 3]
                 .map(
@@ -4507,6 +4441,11 @@
         show("run");
         window.scrollTo(0, 0);
       }
+      $("costOverview").onclick = () => {
+        hbMetric="usd";
+        show("hub");
+        $("hbmetrics").scrollIntoView({block:"center"});
+      };
       $("drill").onclick = () => drill("all");
       if (turns.length) {
         $("costlink").hidden = false;
@@ -4788,7 +4727,7 @@
               if (!f?.empty || f.rate*f.minutes/60<2) return [];
               return [pretty(name)+" may run out "+time(f.empty)+" at the recent pace"];
             });
-            if (warnings.length) alerts.push(names[k]+" · "+warnings[0]);
+            for (const warning of warnings) alerts.push(names[k]+" · "+warning);
             const parsedReset = data?.forecast?.[primary?.[0]]?.[24]?.reset;
             const reset = primary ? resetTime(parsedReset || primary[1].reset) : "";
             const short = entries.find(([name])=>/5-hour/.test(pretty(name)) && name!==primary?.[0]);
@@ -4800,9 +4739,7 @@
               k +
               '" style="--tone:' +
               colors[k] +
-              ";--wash:" +
-              colors[k] +
-              '10" title="' +
+              ';--wash:color-mix(in srgb,var(--tone) 8%,var(--paper))" title="' +
               esc(tip || "Check provider access") +
               '"><span><span class="row">' +
               icon(k) +
@@ -4830,7 +4767,12 @@
           .join("");
         if (D.connections?.advice.length) alerts.push(...D.connections.advice.filter(t=>t.includes(" Consider ")));
         $("hbalerts").hidden = !alerts.length;
-        $("hbalerts").textContent = alerts.join(" • ");
+        const alertBox=$("hbalerts");
+        const expanded=alertBox.querySelector("details")?.open;
+        if (alerts.length<2) alertBox.textContent=alerts[0] || "";
+        else alertBox.innerHTML='<details'+(expanded?' open':'')+'><summary>'+esc(alerts[0])+
+          ' · <b>+'+(alerts.length-1)+' more</b></summary><ul>'+
+          alerts.slice(1).map(a=>'<li>'+esc(a)+'</li>').join("")+'</ul></details>';
         $("hbaccounts").onclick = (e) => {
           const b = e.target.closest("[data-id]");
           if (b) {
@@ -5194,19 +5136,32 @@
       }
       async function syncConnections(){
         if (!D.connections) return drawConnections();
+        const list=$("connList");
         try {
-          D.connections = await (await postSetting("connections")).json();
-          drawConnections();
+          const next=await (await postSetting("connections")).json();
+          if (!$("connFailure").hidden || !list.children.length || JSON.stringify(next)!==JSON.stringify(D.connections)) {
+            const focused=list.contains(document.activeElement) ? document.activeElement : null;
+            const index=Array.from(list.querySelectorAll("button,summary")).indexOf(focused);
+            D.connections=next;
+            drawConnections();
+            if(index>=0) list.querySelectorAll("button,summary")[index]?.focus({preventScroll:true});
+          }
+          $("connFailure").hidden=true;
         } catch {
-          $("balance").textContent = "Connection settings may have changed. Reload before editing.";
-          $("connList").replaceChildren();
+          if(!list.children.length) drawConnections();
+          $("connFailure").hidden=false;
+          $("balance").textContent="Balancing paused until readings are available.";
         }
+        const stale=!$("connFailure").hidden;
+        for(const b of list.querySelectorAll("button")) b.disabled=stale;
+        $("connBilling").disabled=$("connRefresh").disabled=stale;
       }
+      $("connRetry").onclick=syncConnections;
       $("connBilling").onclick = ()=>show("compare");
       $("connRefresh").onclick = async ()=>{
         $("connRefresh").disabled=true;
         try { await $("refresh").onclick(); await syncConnections(); }
-        finally { $("connRefresh").disabled=false; }
+        finally { $("connRefresh").disabled=!$("connFailure").hidden; }
       };
       $("connCancel").onclick = ()=>$("connDialog").close();
       $("connList").onclick = e=>{

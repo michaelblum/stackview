@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.7.1 · 2026-12-20
+
+- Fix low-contrast hover states in Trends, Compare plans and Run costs. Inset dropdown chevrons and improve chart colors, keyboard focus and dialog contrast in both themes.
+- Group balance, burn rate and forecast by allowance. Expand a row to see its reset time and sample history.
+- Simplify usage warnings and empty Run costs views. Keep navigation visible on narrow screens.
+- Keep saved connections visible during refresh failures, with a retry action. Ask before resetting comparison drafts.
+- Support priced runs that omit Antigravity. Add regression tests for theme contrast and trend disclosures.
+
 ## v0.7.0 · 2026-12-20
 
 - Add Connections to both skills and the local dashboard. Each provider can have multiple aliases with one selected for work.

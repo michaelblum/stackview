@@ -55,7 +55,7 @@ The sliders at top right open Settings. System follows the device appearance. Da
 | Stacked bars | Inspect provider contributions to measured totals |
 | Table | Inspect individual values and totals without comparing heights |
 
-Start with the provider gauges. Select one for its limits and reset details. Forecast opens Trends. The alert strip highlights low windows or potential depletion based on recent account activity. Check the sample period before acting. Expand model verification for preflight details. Mismatches open automatically.
+Start with the provider gauges. Select one for its limits and reset details. Forecast opens Trends. The alert strip highlights low windows or potential depletion based on recent account activity. Expand the alert strip to see additional warnings. Check the sample period before acting. Expand model verification for preflight details. Mismatches open automatically.
 
 Overview starts with worker time, which adds parallel durations. Select a metric to compare stages within one jury, runs in one time bucket or multiple active periods. A single group gets a provider comparison. Equal values can collapse to one sentence. Disconnected observations fall back to a table when the selected line chart cannot draw a segment. Select any stage or point for receipts. A skill comparison appears only when both skills have activity. Token and price totals include measured tasks only. Missing measurements are identified below the selected chart. Dates use local dispatch time. Only active periods appear. Click a period or breakdown row for task details. In Run costs, select a stage to filter the receipt list. Compare plans uses saved and draft scenarios on the same workload. Lines across stages or scenarios show ordered comparisons, not elapsed time.
 
@@ -94,9 +94,15 @@ Repeat --recover for multiple directories. Add --price-run "$PRICED_RUN" to fill
 
 Recovery reads local files without calling a provider. It checks Codex rollout headers for the dispatch dates and adjacent days. A unique matching file, child path or CLI thread, exact assignment marker and completed turn are required. For Antigravity it checks the saved conversation ID and reconciles generation totals with every receipt. For custom locations specify --codex-log FILE or --agy-db FILE for one run. Unmatched and failed tasks remain unknown. Existing measurements stay in place. Inspect recovered tasks in Overview → Insights. The browser never receives the log paths or prompt text.
 
+## Run costs and comparisons
+
+Open **Run costs** with a saved jury run to see estimates by provider and stage. Without a saved run, **View API equivalent** opens the corresponding metric in Overview for the current activity filters.
+
+In **Compare plans**, **Reset** asks for confirmation before discarding draft rates and estimates. It restores saved profiles and includes all enabled providers. If **Connections** cannot refresh, the last saved accounts stay visible with editing disabled. Use **Retry** or reload after a change in another tab.
+
 ## Forecast to reset
 
-Open **Trends → Forecast to reset** after collecting usage readings with `python3 "$J" dashboard --usage` and refreshing the dashboard over time. Each provider window uses its own verified reset and uninterrupted history. Select a lookback and expand a window to compare percentage points used per hour with the pace available until reset. The estimate extends the observed average from the most recent reading. It requires three readings spanning at least 15 minutes. A change below two points gives low confidence. Flat readings, unknown reset times and readings older than one hour do not yield a depletion prediction. A named time zone requires local time zone data.
+Open **Trends** after collecting usage readings with `python3 "$J" dashboard --usage` and refreshing the dashboard over time. Each provider window uses its own verified reset and uninterrupted history. Each row pairs remaining balance with average burn and a forecast. Choose a lookback period, then click a row or press Enter on it to see the reset time and sample history. Compare average burn in percentage points per hour with the pace available until reset. A dash means the window lacks two comparable readings at least five minutes apart. The estimate extends the observed average from the most recent reading. It requires three readings spanning at least 15 minutes. A change below two points gives low confidence. Flat readings, unknown reset times and readings older than one hour do not yield a depletion prediction. A named time zone requires local time zone data.
 
 Allowances are shared across account activity. A plan change, unexpected refill, changed reset or reader can restart the sample period. Unused banked resets are excluded. No reset is redeemed automatically.
 

@@ -182,3 +182,54 @@ assert.deepEqual(D.saved,{claude:{fee:20},codex:{fee:40}});
         self.assertIn('rel="icon" href="data:image/svg+xml;base64,',html)
         self.assertIn('id="insights"',html)
         self.assertIn('id="summaryPlot"',html)
+
+    def test_theme_states_and_chart_contrast(self):
+        import re
+        page = rates.render({}).decode()
+        self.assertNotIn("color: black;", page)
+        self.assertNotIn(".stat:hover", page)
+        self.assertIn(".trendGroup summary:is(:hover,:focus-visible)",page)
+        self.assertIn('#themes button:not([aria-pressed="true"])',page)
+        self.assertNotIn('document.querySelector("input:invalid")',page)
+        def luminance(color):
+            if len(color)==4:
+                color = "#"+"".join(c*2 for c in color[1:])
+            channels = [int(color[n:n+2],16)/255 for n in (1,3,5)]
+            return sum(w*(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4)
+                       for w,x in zip((.2126,.7152,.0722),channels))
+        for selector in (":root",':root[data-scheme="dark"]'):
+            tokens = {}
+            for block in re.findall(re.escape(selector)+r"\s*\{([^}]*)\}",page):
+                tokens.update(re.findall(r"--([\w-]+):\s*(#[\da-fA-F]{3}(?:[\da-fA-F]{3})?)",block))
+            for fg in ("ink","quiet","accent","codex","claude","antigravity"):
+                text=fg in ("ink","quiet","accent")
+                for bg in (("paper","layer") if text else ("paper","track")):
+                    x,y=sorted(luminance(tokens[k]) for k in (fg,bg))
+                    self.assertGreaterEqual((y+.05)/(x+.05),4.5 if text else 3,(selector,fg,bg))
+
+    def test_trend_disclosure(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required for browser logic")
+        page = rates.render({}).decode()
+        logic = page[page.index("function trends()"):page.index('$("period").onchange')]
+        subprocess.run([node,"-"],input=logic+"""
+const assert=require("node:assert/strict"), ids=["codex"], names={codex:"Codex"},
+  colors={codex:"var(--codex)"}, pretty=String, percent=w=>100-w.used_pct,
+  esc=String, icon=()=>"", time=String, resetTime=String;
+const nodes={period:{value:""},range:{value:"24"},trendRows:{}}, $=id=>nodes[id];
+const now=Date.now(), at=new Date(now).toISOString(), getRow=()=>({
+  at, windows:{weekly:{used_pct:25},session:{used_pct:11}},
+  history:{weekly:[[new Date(now-3600000).toISOString(),21],[at,25]]}
+});
+trends();
+assert.equal(nodes.trendRows.innerHTML.match(/<summary>/g).length,2);
+assert.match(nodes.trendRows.innerHTML,/75% left/);
+assert.ok(nodes.trendRows.innerHTML.includes("4 pt/h"));
+assert.match(nodes.trendRows.innerHTML,/trendSamples/);
+nodes.period.value="weekly";
+trends();
+assert.doesNotMatch(nodes.trendRows.innerHTML,/89% left/);
+""", encoding="utf-8",check=True)
