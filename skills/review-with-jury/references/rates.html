@@ -2377,8 +2377,8 @@
           </div>
         </div>
         <div class="hbfilters" id="filters" hidden>
-          <select id="hbskill" aria-label="Skill">
-            <option value="">Both skills</option>
+          <select id="hbskill" aria-label="Execution skill">
+            <option value="">All activity</option>
             <option>Review with Jury</option>
             <option>Route Work</option>
           </select>
@@ -2968,7 +2968,7 @@ __uPlot.iife.min.js__</script>
           opened[k] = true;
         }
       }
-      // The comparison is local to this tab. Provider selection belongs to both skills.
+      // The comparison is local to this tab. Provider selection applies across Stackview.
       const excluded = new Set(), configured = new Set();
       const compared = () => ids.filter(k => !excluded.has(k));
       const edits = () => Object.fromEntries(compared().filter(k =>
@@ -2988,7 +2988,7 @@ __uPlot.iife.min.js__</script>
           last ? "Keep one provider in the comparison" : "This tab only", last);
         if (!D.token) return toggle;
         return toggle + item("disableProvider","Disable provider",
-            ids.length===1 ? "Keep one provider active" : "Both skills · keep billing and history", ids.length===1) +
+            ids.length===1 ? "Keep one provider active" : "Stackview-wide · keep billing and history", ids.length===1) +
           item("removeProfile","Remove billing profile",
             D.saved[k] ? "Forget local rates · keep provider" : "No saved profile", !D.saved[k]);
       }
@@ -4348,7 +4348,7 @@ __uPlot.iife.min.js__</script>
         $("actionTitle").textContent = remove ? "Remove "+names[k]+" billing profile?" : "Disable "+names[k]+"?";
         $("actionText").textContent = remove
           ? "Delete the saved plan and rates for "+names[k]+" from this local billing file. Its draft will reset. The provider stays enabled. Your subscription, usage history and other profiles stay unchanged."
-          : "Use only "+remaining.map(id=>names[id]).join(" and ")+" for future runs of both skills. Automatic detection will turn off. Billing and usage history stay saved. The dashboard will reload and discard unsaved drafts. Re-enable in Settings → Providers.";
+          : "Use only "+remaining.map(id=>names[id]).join(" and ")+" for future tasks and Analyst reports. Automatic detection will turn off. Billing and usage history stay saved. The dashboard will reload and discard unsaved drafts. Re-enable in Settings → Providers.";
         apply.textContent = remove ? "Remove billing profile" : "Disable provider";
         apply.onclick = async () => {
           apply.disabled = $("actionCancel").disabled = true;
@@ -4478,7 +4478,7 @@ __uPlot.iife.min.js__</script>
           .join("");
         $("auto-note").textContent = auto
           ? "Checks local commands and registered host tools. Sign-in and permissions are verified separately."
-          : "Choose a fixed set for both skills. Inactive billing profiles stay on disk.";
+          : "Choose providers for tasks and Analyst reports. Inactive billing profiles stay on disk.";
         $("enable").disabled = !$("choices").querySelector("input:checked");
       }
       $("choices").onchange = () =>

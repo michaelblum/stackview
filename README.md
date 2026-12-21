@@ -18,6 +18,8 @@ The [setup guide](docs/install.md) tells your agent how to install all three ski
 
 ## Three skills
 
+Review with Jury and Route Work run tasks. Analyst examines the receipts they leave behind.
+
 **Review with Jury** asks reviewers to examine the same work independently. Your lead agent checks disputed findings and explains which ones held up.
 
 > Use $review-with-jury to review this checkout flow. Where could a customer be charged twice? Test the strongest claims before recommending changes.

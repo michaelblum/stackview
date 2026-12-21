@@ -15,10 +15,10 @@ Use Python 3.10 or newer. Choose **one** installation method. If you already hav
 
 **ZIP installation**
 
-- [All three skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.9.0/stackview.zip) includes Review with Jury, Route Work and [Stackview Analyst](analyst.md).
-- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.9.0/review-with-jury.zip) is the standalone reviewer.
+- [All three skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.9.1/stackview.zip) includes Review with Jury, Route Work and [Stackview Analyst](analyst.md).
+- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.9.1/review-with-jury.zip) is the standalone reviewer.
 
-Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.9.0/SHA256SUMS) and extract one ZIP into the host directory below. For the full bundle, keep `review-with-jury`, `route-work` and `stackview-analyst` side by side. Each directory must directly contain its own `SKILL.md`. Route Work and Analyst use the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.9.1/SHA256SUMS) and extract one ZIP into the host directory below. For the full bundle, keep `review-with-jury`, `route-work` and `stackview-analyst` side by side. Each directory must directly contain its own `SKILL.md`. Route Work and Analyst use the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
 
 **Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router --with-analyst` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
@@ -27,7 +27,7 @@ python3 tools/install.py --host codex --with-router --with-analyst --dry-run
 python3 tools/install.py --host codex --with-router --with-analyst
 ```
 
-[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.9.0 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.9.0.zip) includes the installer, tests and documentation.
+[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.9.1 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.9.1.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |

@@ -377,7 +377,7 @@ def main():
         ("advance", "Seal this step and move to the next one"),
         ("close", "Stop accepting work and signal owned CLI jobs to exit"),
         ("usage", "Show private account windows and start/end changes"),
-        ("rates", "Open Stackview for both skills (alias dashboard)"),
+        ("rates", "Open the Stackview dashboard (alias dashboard)"),
         ("accounting", "Inspect usage and prices separately from the benchmark"),
         ("benchmark", "Read local timing and model evidence without dispatch"),
         ("score", "Compare independently adjudicated claims"),

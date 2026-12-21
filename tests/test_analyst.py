@@ -85,3 +85,27 @@ assert(!JSON.stringify(a).includes('secret'));
 assert.deepEqual(a.evidence.repeats,[2]);
 assert.equal(inspectEvents(rows.map(x=>JSON.stringify(x)).join('\\n')+'\\nbad').skipped,1);
 """, text=True, check=True)
+
+
+class SkillScope(unittest.TestCase):
+    def test_current_guidance_names_execution_skills(self):
+        import re
+        pattern = re.compile(r"\b(?:both|either|two)\s+(?:agent\s+)?skills?\b", re.I)
+        current = [ROOT/"README.md", ROOT/"VALIDATION.md", CORE/"scripts/jury.py",
+                   CORE/"references/rates.html", *ROOT.glob("docs/**/*.md"),
+                   *ROOT.glob("skills/**/*.md")]
+        for path in current:
+            with self.subTest(path=path):
+                self.assertIsNone(pattern.search(path.read_text(encoding="utf-8")))
+        readme = (ROOT/"README.md").read_text(encoding="utf-8")
+        for name in ("review-with-jury", "route-work", "stackview-analyst"):
+            self.assertIn("$"+name, readme)
+
+    def test_filter_only_offers_execution_skills(self):
+        import re
+        html = (CORE/"references/rates.html").read_text(encoding="utf-8")
+        control = html.split('id="hbskill"', 1)[1].split("</select>", 1)[0]
+        self.assertIn('aria-label="Execution skill"', control)
+        self.assertEqual(re.findall(r"<option[^>]*>([^<]*)</option>", control),
+                         ["All activity", "Review with Jury", "Route Work"])
+        self.assertIn("for future tasks and Analyst reports", html)

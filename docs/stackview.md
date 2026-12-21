@@ -1,6 +1,6 @@
 # Stackview
 
-[Install the skills](../README.md#install) with Python 3.10 or newer. Both entry points open the same dashboard. Run one of them from the source root.
+[Install the skills](../README.md#install) with Python 3.10 or newer. Review with Jury and Route Work open the same dashboard. Run one of them from the source root.
 
 ```sh
 python3 skills/review-with-jury/scripts/jury.py dashboard --usage
@@ -9,7 +9,7 @@ python3 skills/route-work/scripts/route.py dashboard --usage
 
 Add --no-browser to open the private URL in the host's in-app browser. Keep the process running. Use --refresh for public prices and plan samples. Pass a saved review directory after dashboard for stage costs and billing scenarios. The local editor works without a model call.
 
-## Analyst · v0.9.0
+## Analyst · v0.9.1
 
 [Review recorded work](analyst.md), compare local checkpoints and optionally inspect a selected transcript in your browser.
 
@@ -23,7 +23,7 @@ Open **Connections** on the local dashboard. Existing provider records appear as
 3. Use **Edit plans** to configure the selected account. Save any comparison drafts before managing connections. Refresh usage after switching and recheck model access. Other accounts retain their last readings. Expand the lowest recorded window for individual reset times.
 4. Use **Overview → By account** for historical activity. Archive unused accounts after selecting another one. Restore them to use their settings again. Provider enablement remains in Settings. A second alias never adds another jury seat.
 
-Both entry points also accept `connections` to print local summaries without starting models or refreshing the meters. Management requires the local default dashboard. An exported page or a custom billing file has no account editor. Close older dashboard processes before switching accounts. A pre-v0.7 editor cannot detect a changed selection.
+The Review with Jury and Route Work commands also accept `connections` to print local summaries without starting models or refreshing the meters. Management requires the local default dashboard. An exported page or a custom billing file has no account editor. Close older dashboard processes before switching accounts. A pre-v0.7 editor cannot detect a changed selection.
 
 ### How balancing works
 
@@ -44,7 +44,7 @@ Open **Compare plans → What if I change plans?** or **Usage** and select **•
 | Action | Effect | How to reverse it |
 | --- | --- | --- |
 | Exclude from comparison | Temporarily omit the provider from both comparison totals, charts, workload estimates and draft exports. Its rates stay saved. Other tabs and routing are unaffected. | **Include again** restores the draft. **Reset** or reload restores all providers and discards draft edits. |
-| Disable provider | Confirm a fixed selection for both skills. The dashboard reloads and discards unsaved drafts. The provider’s billing profile, readings and history remain on disk. | Open **Settings → Providers** and reselect it or enable automatic detection, then **Apply providers**. |
+| Disable provider | Choose a fixed provider list for Stackview. Analyst includes only enabled providers in new reports. The dashboard reloads and discards unsaved drafts. The provider’s billing profile, readings and history remain on disk. | Open **Settings → Providers** and reselect it or enable automatic detection, then **Apply providers**. |
 | Remove billing profile | Confirm deletion of this provider’s saved plan and rates in the current billing file. Its draft resets. The provider remains available, with usage history intact. | Choose a billing mode and save again, or import a previously exported profile. |
 
 Keep at least one provider enabled and one included in a comparison. **Save setup** applies only changed, included profiles. An unconfigured provider starts with an API example. Choose a mode explicitly to save the default. A portable HTML snapshot supports temporary comparisons only. None of these actions change subscriptions, credentials or historical receipts.
@@ -62,7 +62,7 @@ The sliders at top right open Settings. System follows the device appearance. Da
 
 Start with the provider gauges. Select one for its limits and reset details. Forecast opens Trends. The alert strip highlights low windows or potential depletion based on recent account activity. Expand the alert strip to see additional warnings. Check the sample period before acting. Expand model verification for preflight details. Mismatches open automatically.
 
-Overview starts with worker time, which adds parallel durations. Select a metric to compare stages within one jury, runs in one time bucket or multiple active periods. A single group gets a provider comparison. Equal values can collapse to one sentence. Disconnected observations fall back to a table when the selected line chart cannot draw a segment. Select any stage or point for receipts. A skill comparison appears only when both skills have activity. Token and price totals include measured tasks only. Missing measurements are identified below the selected chart. Dates use local dispatch time. Only active periods appear. Click a period or breakdown row for task details. In Run costs, select a stage to filter the receipt list. Compare plans uses saved and draft scenarios on the same workload. Lines across stages or scenarios show ordered comparisons, not elapsed time.
+Overview starts with worker time, which adds parallel durations. Select a metric to compare stages within one jury, runs in one time bucket or multiple active periods. A single group gets a provider comparison. Equal values can collapse to one sentence. Disconnected observations fall back to a table when the selected line chart cannot draw a segment. Select any stage or point for receipts. The execution skill filter covers Review with Jury and Route Work. A comparison appears when each has activity. Analyst reads these receipts without adding a third task series. Token and price totals include measured tasks only. Missing measurements are identified below the selected chart. Dates use local dispatch time. Only active periods appear. Click a period or breakdown row for task details. In Run costs, select a stage to filter the receipt list. Compare plans uses saved and draft scenarios on the same workload. Lines across stages or scenarios show ordered comparisons, not elapsed time.
 
 ![Worker time by provider across four stages of a fictional accessibility review](images/stages.png)
 

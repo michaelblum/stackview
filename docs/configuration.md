@@ -17,11 +17,11 @@ Check paths before the second command. Plain plan performs local discovery. Prob
 
 ## Verification
 
-Use --probe --verify with either skill to check CLI, public documentation and account evidence. Set a preset or pin model and effort. Repeat the options on init or authorized live work. Verification is independent of the jury's --mode verify. [Read the indicators and privacy controls](stackview.md#model-verification).
+Use --probe --verify with Review with Jury or Route Work to check CLI, public documentation and account evidence. Set a preset or pin model and effort. Repeat the options on init or authorized live work. Verification is independent of the jury's --mode verify. [Read the indicators and privacy controls](stackview.md#model-verification).
 
 ## Quality presets
 
-Pass `--quality economy`, `--quality balanced` or `--quality maximum` to either skill. Jury JSON also accepts a top-level `"quality": "balanced"`. A preset affects entry dispatch only. It leaves the panel, mode, timing, permissions and harness unchanged. Without a preset the provider supplies any unspecified defaults.
+Pass `--quality economy`, `--quality balanced` or `--quality maximum` to Review with Jury or Route Work. Jury JSON also accepts a top-level `"quality": "balanced"`. A preset affects entry dispatch only. It leaves the panel, mode, timing, permissions and harness unchanged. Without a preset the provider supplies any unspecified defaults.
 
 | Preference | Model selection heuristic | Effort preference |
 | --- | --- | --- |

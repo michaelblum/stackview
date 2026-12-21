@@ -1,5 +1,9 @@
 # Release notes
 
+## v0.9.1 · 2026-12-21
+
+- Clarify which skills run tasks and how Analyst uses their receipts. Update provider controls, the activity filter, CLI help and setup guides.
+
 ## v0.9.0 · 2026-12-21
 
 - Add Stackview Analyst, an optional third skill, and a live local dashboard tab for receipt coverage, stage time and checkpoints.

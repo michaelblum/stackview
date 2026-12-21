@@ -1,4 +1,4 @@
-# Stackview Analyst · v0.9.0
+# Stackview Analyst · v0.9.1
 
 Open **Analyst** in the live local dashboard or ask **$stackview-analyst** to review the last seven days. The dashboard and CLI run offline. Invoking a model through your agent can use credits.
 

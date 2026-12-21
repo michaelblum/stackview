@@ -22,7 +22,7 @@ Report which views and states each person or agent actually saw and what remains
 
 ## Connections and balancing
 
-Use `python3 "$R" connections` for a private, offline summary when planning capacity. One account per provider is selected across both skills. Match the actual host and CLI logins before reading meters or dispatching. If uncertain, have the user confirm the login privately in Connections. Keep it fixed throughout the run. Treat same-group suggestions as guidance for new work after checking permissions, task fit and model availability. Never change credentials or transfer an ongoing session to balance usage.
+Use `python3 "$R" connections` for a private, offline summary when planning capacity. Review with Jury and Route Work share one selected account per provider. Match the actual host and CLI logins before reading meters or dispatching. If uncertain, have the user confirm the login privately in Connections. Keep it fixed throughout the run. Treat same-group suggestions as guidance for new work after checking permissions, task fit and model availability. Never change credentials or transfer an ongoing session to balance usage.
 
 ## Show Stackview during live work
 
@@ -34,7 +34,7 @@ Overview follows local progress automatically. Respect the refresh preference. I
 
 ## Choose a route
 
-Use the sibling review-with-jury skill's references/onboarding.md on first use. Both skills share its private provider selection, probes and meters. Set R to the absolute path of scripts/route.py beside this file.
+Use the sibling review-with-jury skill's references/onboarding.md on first use. Route Work shares provider selection, probes and meters with Review with Jury. Set R to the absolute path of scripts/route.py beside this file.
 
     python3 "$R" --probe --usage
 
@@ -60,4 +60,4 @@ Check partial outputs and failures before retrying. Treat returned code as a pro
 
 ## Shared dashboard
 
-For usage, billing or activity across both skills, run `python3 "$R" dashboard --usage --no-browser` and open the local URL in the in-app browser where available. See the sibling onboarding guide for public pricing, indexing and privacy. For live work choose concise non-sensitive --project and --title labels or use --no-history to skip the local dashboard summary. Only CLI dispatches through this helper produce automated Route Work entries.
+For usage, billing or activity across Route Work and Review with Jury, run `python3 "$R" dashboard --usage --no-browser` and open the local URL in the in-app browser where available. See the sibling onboarding guide for public pricing, indexing and privacy. For live work choose concise non-sensitive --project and --title labels or use --no-history to skip the local dashboard summary. Only CLI dispatches through this helper produce automated Route Work entries.

@@ -48,7 +48,7 @@ The picker uses current CLI options and checks public provider references. Catal
 
 ## Verify models and effort without submitting a task
 
-After inspecting executable paths, add `--probe --verify` to a quality preview. Both tools can check public references and signed-in account metadata. Open **Overview → Model verification** for the timestamped preflight. Expand a provider for evidence and inspect completed tasks for receipt-level results.
+After inspecting executable paths, add `--probe --verify` to a quality preview. Review with Jury and Route Work can check public references and signed-in account metadata. Open **Overview → Model verification** for the timestamped preflight. Expand a provider for evidence and inspect completed tasks for receipt-level results.
 
 ```sh
 python3 skills/review-with-jury/scripts/jury.py plan --host codex --quality maximum --probe --verify
@@ -60,7 +60,7 @@ python3 skills/review-with-jury/scripts/jury.py dashboard
 
 ## Choose the quality for a run
 
-Use **Economy** for quick exploration, **Balanced** for everyday work or **Maximum quality** for consequential decisions. Both skills accept the same optional preset. After checking executable paths, preview the choices without starting model sessions.
+Use **Economy** for quick exploration, **Balanced** for everyday work or **Maximum quality** for consequential decisions. Review with Jury and Route Work accept the same optional preset. After checking executable paths, preview the choices without starting model sessions.
 
 ```sh
 python3 skills/review-with-jury/scripts/jury.py plan --host codex --quality maximum --probe

@@ -22,7 +22,7 @@ Report which views and states each person or agent actually saw and what remains
 
 ## Connections and balancing
 
-Use `python3 "$J" connections` for a private, offline summary when planning capacity. One account per provider is selected across both skills. Match the actual host and CLI logins before reading meters or dispatching. If uncertain, have the user confirm the login privately in Connections. Keep it fixed throughout the run. Treat same-group suggestions as guidance for new work after checking permissions, task fit and model availability. Never change credentials or transfer an ongoing session to balance usage.
+Use `python3 "$J" connections` for a private, offline summary when planning capacity. Review with Jury and Route Work share one selected account per provider. Match the actual host and CLI logins before reading meters or dispatching. If uncertain, have the user confirm the login privately in Connections. Keep it fixed throughout the run. Treat same-group suggestions as guidance for new work after checking permissions, task fit and model availability. Never change credentials or transfer an ongoing session to balance usage.
 
 ## Show Stackview during live work
 
