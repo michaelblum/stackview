@@ -1,25 +1,41 @@
 # <img src="skills/review-with-jury/references/stackview.svg" width="40" alt=""> Stackview
 
-**One local dashboard for two agent skills.** Coordinate Codex, Claude Code and Antigravity across reviews and delegated work. See which model and effort each provider reports, compare usage and forecast remaining allowances.
+**Run a review across Codex, Claude Code and Antigravity. Watch it unfold in one local dashboard.**
 
-[Download both skills](https://github.com/michaelblum/stackview/releases/download/v0.5.3/stackview.zip) · [Install](#install) · [Open Stackview](#verify-and-open-the-editor) · [Release notes](CHANGELOG.md) · [Privacy](SECURITY.md)
+Stackview gives your agent two skills. **Review with Jury** gets independent opinions and tests the disagreements. **Route Work** hands off separate tasks and brings the results back together. Use one provider or combine the ones you already have.
 
-| Component | Use it to |
-| --- | --- |
-| [Stackview dashboard](docs/stackview.md) | Inspect model verification, account balances, task history, usage forecasts and API-equivalent estimates. |
-| [Review with Jury](skills/review-with-jury/SKILL.md) | Collect independent judgments, test competing claims and preserve dissent. [Try the offline demo](#try-the-demo). |
-| [Route Work](skills/route-work/SKILL.md) | Delegate scoped tasks and integrate the returned work. |
+[Download both skills](https://github.com/michaelblum/stackview/releases/download/v0.6.0/stackview.zip) · [Install](#install) · [Open Stackview](#verify-and-open-the-editor) · [Release notes](CHANGELOG.md) · [Privacy](SECURITY.md)
 
-## Getting started · v0.5.3
+![Stackview in dark mode showing three provider balances, a live assignment and completed work](docs/images/workspace.png)
 
-The repository moved from `review-with-jury` to [`michaelblum/stackview`](https://github.com/michaelblum/stackview). The skill names and installation folders remain unchanged. In an existing clone, update the remote with `git remote set-url origin https://github.com/michaelblum/stackview.git`.
+*Screenshots use fictional projects, balances and receipts. Provider coverage depends on your setup.*
+
+### See who’s working and what’s left
+
+Check available allowances and reset times before a long review. Follow each worker as results arrive. If your recent pace could exhaust a limit before it resets, open **Forecast** to see the readings behind the estimate.
+
+### Find out where the time went
+
+In this sample accessibility review, Codex spent the most time on the initial walkthrough. Claude Code took the longest in the review stage. Select a stage to inspect the underlying tasks, or switch to tokens and API-equivalent estimates to see where the evidence is incomplete.
+
+![Light mode comparison of worker time for the walk, review, check and decide stages](docs/images/stages.png)
+
+**Try it offline** with [the included demo](#try-the-demo). The dashboard runs locally. Live assignments use the provider accounts you authorize and may incur charges.
+
+## Getting started · v0.6.0
 
 1. [Install](#install) one or both skills and check the detected providers.
-2. Open [Stackview](#verify-and-open-the-editor). Choose a project or skill, then select tasks, worker time, tokens or API equivalent.
+2. Open [Stackview](#verify-and-open-the-editor). Check remaining usage and reset times first. **Real work** opens by default. Switch to **Mock trials**, **Benchmarks** or **Unclassified** for other runs. **Filters** narrows the selection by project, provider or skill.
+   For a simulated run, pass `--kind mock` to jury init or Route Work dispatch. Use `--kind benchmark` for benchmarks. To correct a label, open the run in **Breakdown** and change its category.
+   Select worker time, tokens, API equivalent or tasks. A single jury compares stages. A tie gets a short summary.
 3. Compare providers side by side with grouped bars, follow changes with lines, check composition with stacked bars or read exact values in a table. Choose a style beside the chart or in Settings.
 4. Expand **Insights** for observations about your filtered tasks. Follow a link to inspect the evidence before acting on a suggestion.
 
 [Dashboard guide](docs/stackview.md) · [Release notes](CHANGELOG.md) · [Provider onboarding](skills/review-with-jury/references/onboarding.md)
+
+### Follow live work
+
+For live runs, both skills ask the coordinating host to open or reuse a private Stackview tab in the in-app browser. Overview shows the current stage and each provider’s latest status across sessions. Progress refreshes locally every five seconds while visible. Finished runs move into history. Provider balances refresh separately. Pause automatic updates in Settings or use `--no-history` to keep a run off the dashboard. See [dashboard setup](skills/review-with-jury/references/onboarding.md#stackview-shared-dashboard) for manual launch and privacy details.
 
 ### Verify models and effort without submitting a task
 
@@ -92,10 +108,10 @@ Use Python 3.10 or newer. Choose **one** installation method. If you already hav
 
 **ZIP installation**
 
-- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.5.3/stackview.zip) includes Review with Jury and Route Work.
-- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.5.3/review-with-jury.zip) is the standalone reviewer.
+- [Both skills with Stackview](https://github.com/michaelblum/stackview/releases/download/v0.6.0/stackview.zip) includes Review with Jury and Route Work.
+- [Review with Jury + Stackview](https://github.com/michaelblum/stackview/releases/download/v0.6.0/review-with-jury.zip) is the standalone reviewer.
 
-Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.5.3/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
+Check the download against [SHA256SUMS](https://github.com/michaelblum/stackview/releases/download/v0.6.0/SHA256SUMS) and extract one ZIP into the host directory below. Keep `review-with-jury` and `route-work` side by side. Each directory must directly contain its own `SKILL.md`. Route Work uses the matching reviewer's shared scripts. ZIPs contain the skills and their licenses. The repository installer ships in the source tree.
 
 **Source installation** — From a checkout containing this version, preview the destinations and install. Omit `--with-router` for the standalone reviewer. The installer reports CLI candidates and refuses to overwrite different files.
 
@@ -104,7 +120,7 @@ python3 tools/install.py --host codex --with-router --dry-run
 python3 tools/install.py --host codex --with-router
 ```
 
-[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.5.3 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.5.3.zip) includes the installer, tests and documentation.
+[Repository](https://github.com/michaelblum/stackview) · [Published releases](https://github.com/michaelblum/stackview/releases). [v0.6.0 source](https://github.com/michaelblum/stackview/archive/refs/tags/v0.6.0.zip) includes the installer, tests and documentation.
 
 | Foreman app | Installer flag | Personal skills directory |
 | --- | --- | --- |
@@ -137,6 +153,10 @@ py -3 $J dashboard --usage
 The demo uses synthetic data. Inspect the detected paths before using `--usage`, which reads available provider account windows. Omit it for a local history view. The editor opens a private local URL in the default browser. Keep the terminal open and press Ctrl+C to stop. Use `rates --no-browser` to print the URL without opening it. From a source checkout, use `python3 skills/review-with-jury/scripts/jury.py rates`. Open the editor through this command because Python supplies data to the HTML template.
 
 ### Upgrade from a previous version
+
+The repository moved from `review-with-jury` to [`michaelblum/stackview`](https://github.com/michaelblum/stackview). The skill names and installation folders remain unchanged. In an existing clone, update the remote with `git remote set-url origin https://github.com/michaelblum/stackview.git`.
+
+Older summaries without a category appear under **Unclassified**. Open a run in **Breakdown** to move it into Real work, Mock trials or Benchmarks. Your receipts stay intact.
 
 Stop any running editor. Move the old `review-with-jury` folder and any matching `route-work` folder outside all skills directories for rollback, then install the new version and repeat the checks above. Keep your existing `~/.config/review-with-jury/` directory in place. The upgrade leaves profiles, playbook notes and private runs alone. Save to a separate `--billing FILE` if you need a profile compatible with an older reader that lacks the new rate fields.
 

@@ -2,6 +2,7 @@
 """Orchestrate independent reviews. Only batch --live submits prompts to provider CLIs."""
 import argparse
 import csv
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -68,8 +69,8 @@ def init(root, args, cfg, seats):
     require(0 <= now - t < cfg.offsets[cfg.steps[0]] - 30,
             "Check start time. The first assignment needs a valid, unexpired original clock.")
     prompts = load_prompts(cfg.profile, args.rubric)
-    limits = json.dumps(dict(project=activity.project(args.project), title=args.title,
-                             no_history=args.no_history,mode=cfg.mode, minutes=cfg.minutes, steps=cfg.steps, offsets=cfg.offsets))
+    limits = json.dumps(dict(project=activity.project(args.project), title=args.title, kind=args.kind,
+                             no_history=args.no_history or os.environ.get("JURY_NO_HISTORY") == "1",mode=cfg.mode, minutes=cfg.minutes, steps=cfg.steps, offsets=cfg.offsets))
     root.mkdir(mode=0o700, parents=True, exist_ok=False)
     private = root / "private"
     private.mkdir(mode=0o700)
@@ -93,6 +94,7 @@ def init(root, args, cfg, seats):
     with (private / "judgments.csv").open("x", encoding="utf-8", newline="") as f:
         csv.writer(f).writerow(judgments.COLUMNS)
     db.close()
+    activity.best_effort(publish_progress, root)
     return status(root)
 
 
@@ -121,8 +123,30 @@ def access(root, write=False):
                 require(time.time() >= db.execute("SELECT MAX(at) FROM audit").fetchone()[0],
                         "Clock moved backwards. Check the run.")
             yield db, r
+            changed = db.total_changes
+        if changed and not r.get("no_history"):
+            activity.best_effort(publish_progress, root)
     finally:
         db.close()
+
+
+def publish_progress(root):
+    with access(root) as (db, _):
+        # Hold a read snapshot while publishing so concurrent completions stay ordered.
+        db.execute("BEGIN")
+        row = db.execute("SELECT * FROM run").fetchone()
+        limits = json.loads(row["limits"])
+        if limits.get("no_history"):
+            return
+        stage = row["stage"]
+        step = limits["steps"][stage]
+        seats = json.loads(row["seats"])
+        eligible = participants(db, dict(stage=stage, seats=seats, steps=limits["steps"]))
+        states = {s: "waiting" for s in sorted(eligible)}
+        states.update(db.execute("SELECT seat,state FROM tasks WHERE step=?", (step,)))
+        activity.progress(row["id"], "Review with Jury", limits.get("project","Unassigned"),
+                          limits.get("title") or row["profile"].title()+" review", step,
+                          {} if row["closed"] else states, row["start"]+60*limits["minutes"], limits.get("kind","unclassified"))
 
 
 def responses(db, step):
@@ -382,6 +406,7 @@ def main():
             sub.add_argument("--recover",type=Path,action="append",help="Preview offline recovery for an indexed run (repeatable)")
             sub.add_argument("--price-run",type=Path,help="Use a saved run’s dated price snapshot during recovery")
             sub.add_argument("--apply",action="store_true",help="Fill missing measurements in the private activity ledger")
+            sub.add_argument("--kind",choices=activity.KINDS,help="Category for imported history")
             sub.add_argument("--index",type=Path,help="Import one closed review into private history")
             sub.add_argument("--project",type=activity.title)
             sub.add_argument("--title",type=activity.title)
@@ -470,7 +495,7 @@ def main():
         if args.index:
             require(args.project,"Supply a project label for import")
             return emit(dict(indexed=activity.index(args.index.resolve(),access,status,args.project,
-                                                     args.title,args.codex_log,args.agy_db)))
+                                                     args.title,args.codex_log,args.agy_db,args.kind)))
         return rates.launch(args, access, status)
     root = args.run.expanduser().resolve()
     if cmd == "init":

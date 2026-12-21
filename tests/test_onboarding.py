@@ -76,13 +76,16 @@ class Setup(unittest.TestCase):
         args=["--task","claude="+str(task),"--task","codex="+str(task),"--out",str(out)]
         def worker(spec,step,folder,handle,until,active):
             self.assertTrue(active())
+            self.assertEqual(route.activity.active()[0]["states"][spec["provider"]], "running")
             self.assertIn("task.md"," ".join(clients.argv(spec,step)))
             self.assertNotIn("required final line"," ".join(clients.argv(spec,step)))
             return "ignored",spec["provider"]+(folder/"task.md").read_text(),{}
         with patch.object(clients,"discover",return_value="/mock"),patch.object(clients,"probe",return_value=""),patch.object(clients.subprocess,"run",side_effect=OSError),patch.object(clients,"run_cli",side_effect=worker) as dispatch:
             self.assertFalse(route.run(args)["live"])
             dispatch.assert_not_called()
-            route.run(args+["--live"])
+            route.run(args+["--live", "--kind", "benchmark"])
+            self.assertEqual({r["kind"] for r in route.activity.read()}, {"benchmark"})
+            self.assertFalse(route.activity.active())
             for name in ("codex","claude"):
                 self.assertEqual((out/name/"result.md").read_text(),name+"fixture")
             with self.assertRaises(FileExistsError):

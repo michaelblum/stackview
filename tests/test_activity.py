@@ -52,6 +52,39 @@ class Activity(unittest.TestCase):
         self.args.include_history=True
         self.assertEqual(len(rates.snapshot(self.args,None,None)["activity"]),1)
 
+    def test_parallel_progress_and_expiry(self):
+        import time
+        def update(key, states, seconds=60):
+            activity.progress(key, "Route Work", "Sample", "Task", "work", states, time.time()+seconds)
+        update("one", {"A":"running"})
+        update("two", {"B":"running"})
+        update("old", {"C":"running"}, -1)
+        self.assertEqual(len(activity.active()), 2)
+        self.assertFalse(activity.read())
+        update("one", {"A":"returned"})
+        update("two", {})
+        self.assertEqual(activity.active()[0]["states"], {"claude":"returned"})
+        with patch.dict(os.environ,JURY_NO_HISTORY="1"):
+            update("hidden", {"B":"running"})
+        self.assertEqual(len(activity.active()), 1)
+        update("one", {})
+        self.assertFalse(activity.active())
+
+    def test_classify_legacy_without_changing_receipts(self):
+        row=dict(run="legacy",issued="2025-01-02",skill="Review with Jury",project="Example",
+                 name="Task",provider="codex",stage="walk",state="received")
+        activity.save("legacy",[row])
+        receipt=self.home/"activity/legacy.json"
+        original=receipt.read_bytes()
+        self.assertEqual(activity.read()[0]["kind"],"unclassified")
+        for kind in ("mock","benchmark","work"):
+            activity.classify("legacy",kind)
+            self.assertEqual(activity.read()[0]["kind"],kind)
+            self.assertEqual(receipt.read_bytes(),original)
+        for key,kind in (("../legacy","work"),("missing","mock"),("legacy","invalid")):
+            with self.assertRaises(ValueError):
+                activity.classify(key,kind)
+
     def test_optout(self):
         with patch.dict(os.environ,JURY_NO_HISTORY="1"):
             activity.save("run1",[dict(name="Skip")])
@@ -63,3 +96,40 @@ class Activity(unittest.TestCase):
             data=rates.snapshot(self.args,None,None)
         inspect.assert_called_once_with(["B"])
         self.assertEqual(data["enabled"],["antigravity"])
+
+
+class AdaptiveCharts(unittest.TestCase):
+    def test_activity_series(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required for dashboard JavaScript checks")
+        page = (Path(rates.__file__).parents[1]/"references/rates.html").read_text()
+        def block(start, end):
+            return page[page.index(start):page.index(end,page.index(start))]
+        js = block("const hbDate =", "const hbFormat") + block("const hbValue =", "const hbTotal")
+        js += block("function connectedSeries", "function drawSeries")
+        js += block("function activitySeries", "function hbRender")
+        subprocess.run([node, "-"],check=True,input=js+"""
+const assert = require("node:assert/strict");
+const ids = ["claude","codex"], title = s=>s, $ = ()=>({value:"work"});
+const first={run:"one",project:"Alpha",kind:"work",provider:"codex",stage:"walk",
+             issued:"2025-03-05T12:01:00Z",seconds:20,tokens:null};
+const D={activity:[first,{...first,kind:"mock"},{...first,kind:undefined},
+                   {...first,kind:"benchmark"},{...first,stage:"review",seconds:10,
+                   issued:"2025-03-05T12:02:00Z"}]};
+const rows=hbTasks();
+assert.equal(rows.length,2);
+const view=(r,key="seconds")=>activitySeries(r,"hour","today",key);
+assert.deepEqual(view(rows).bins,["walk","review"]);
+assert.equal(view(rows).compact,false);
+assert.equal(view(rows,"tokens").compact,true);
+assert.equal(view(rows,"tasks").tied,true);
+assert.equal(view([rows[0]]).compact,true);
+assert.equal(view([rows[0],{...rows[1],run:"two"}]).axis,"run");
+const distant=view([{...rows[0],hour:"2025-03-05 20"},{...rows[1],run:"two",hour:"2025-03-05 10"}]);
+assert.equal(distant.axis,"hour");
+assert.equal(distant.hasSeries,false);
+assert.equal(view([{...rows[0],seconds:null},rows[1]]).points[1].partial,true);
+""",text=True)

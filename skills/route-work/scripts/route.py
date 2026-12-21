@@ -1,5 +1,6 @@
 """Preview routes or collect independent work products with the shared CLI adapters."""
 import argparse
+import secrets
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -66,6 +67,17 @@ def run(argv=None):
     deadline = time.time() + a.minutes*60
     stop = threading.Event()
 
+    key = secrets.token_hex(8)
+    lock = threading.Lock()
+    states = dict.fromkeys(seats, "running")
+
+    def publish():
+        if not a.no_history:
+            activity.best_effort(activity.progress, key, "Route Work", activity.project(a.project),
+                                 a.title or "Work assignment", "work", states, deadline, a.kind)
+
+    publish()
+
     def work(s):
         folder = a.out/settings.PROVIDERS[s]
         issued = activity.now()
@@ -81,6 +93,9 @@ def run(argv=None):
             result = dict(status="check before retry",error=type(error).__name__)
         result["verification"] = verification.completed(specs[s],result.get("model"),result.get("effort"),
             meta.get("model_source") if result["status"]=="returned" else None,result["status"]=="returned")
+        with lock:
+            states[s] = result["status"]
+            publish()
         return dict(result,issued=issued,seconds=round(time.monotonic()-start,3))
 
     with ThreadPoolExecutor(max_workers=len(seats)) as pool:
@@ -89,7 +104,9 @@ def run(argv=None):
         finally:
             stop.set()
     if not a.no_history:
-        activity.best_effort(activity.routed,report,activity.project(a.project),a.title or "Work assignment")
+        activity.best_effort(activity.routed,report,activity.project(a.project),a.title or "Work assignment",a.kind)
+    states.clear()
+    publish()
     if a.usage:
         report["after"] = onboarding.inspect(seats,False)
     with (a.out/"manifest.json").open("x",encoding="utf-8") as f:

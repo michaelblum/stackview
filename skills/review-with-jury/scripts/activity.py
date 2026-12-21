@@ -19,7 +19,39 @@ def title(value):
     return value.strip()
 
 
+KINDS = ("work", "mock", "benchmark", "unclassified")
+
+
+def classify(key, kind):
+    """Keep manual labels separate so recovery and reindexing preserve them."""
+    require(os.environ.get("JURY_NO_HISTORY") != "1", "History disabled")
+    require(isinstance(key, str) and key.isascii() and key.isalnum() and kind in KINDS,
+            "Invalid run or category")
+    require(any(r["run"] == key for r in read()), "Unknown run")
+    folder = settings.HOME / "categories"
+    require(not folder.is_symlink(), "Invalid category folder")
+    folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=folder, delete=False) as f:
+        f.write(kind)
+    os.replace(f.name, folder / key)
+
+
+def category(key, default):
+    folder = settings.HOME / "categories"
+    if key.isascii() and key.isalnum() and not folder.is_symlink():
+        path = folder / key
+        try:
+            if path.is_file() and not path.is_symlink() and path.stat().st_size <= 32:
+                value = path.read_text()
+                if value in KINDS:
+                    return value
+        except (ValueError, OSError):
+            pass
+    return default if default in KINDS else "unclassified"
+
+
 def flags(parser):
+    parser.add_argument("--kind", choices=KINDS, default="work", help="Activity category")
     parser.add_argument("--project",type=title,help="Local grouping label, default current folder")
     parser.add_argument("--title",type=title,help="Short activity label, omit sensitive details")
     parser.add_argument("--no-history",action="store_true",help="Skip the private dashboard index")
@@ -53,7 +85,8 @@ def read():
                 continue
             value = json.loads(file.read_text())
             if isinstance(value,list):
-                rows.extend(r for r in value if isinstance(r,dict) and
+                kind = category(file.stem, value[0].get("kind") if value and isinstance(value[0],dict) else None)
+                rows.extend(dict(r,kind=kind) for r in value if isinstance(r,dict) and
                             all(isinstance(r.get(k),str) for k in ("run","issued","project","name","provider","skill","stage","state")))
         except (OSError,ValueError,RecursionError):
             continue
@@ -90,11 +123,12 @@ def jury_rows(info, turns, group, name):
     return rows
 
 
-def index(root, access, status, group=None, name=None, codex_log=None, agy_db=None):
+def index(root, access, status, group=None, name=None, codex_log=None, agy_db=None, kind=None):
     import rates
     with access(root) as (_, run):
         if run.get("no_history") and not group:
             return
+        kind = kind or run.get("kind","unclassified")
         group = group or run.get("project","Unassigned")
         name = name or run.get("title") or run["profile"].title()+" review"
     args = index_args(root,codex_log,agy_db)
@@ -102,11 +136,11 @@ def index(root, access, status, group=None, name=None, codex_log=None, agy_db=No
     info = status(root)
     require(info["closed"],"Only index closed reviews")
     rows = jury_rows(info,data["turns"],group,name)
-    save(info["run"],rows)
+    save(info["run"],[dict(r,kind=kind) for r in rows])
     return len(rows)
 
 
-def routed(report,group,name):
+def routed(report,group,name,kind="work"):
     key = secrets.token_hex(8)
     rows = []
     for s, result in report["results"].items():
@@ -117,7 +151,7 @@ def routed(report,group,name):
                          "Single CLI dispatch" if counts else None))
         rows[-1]["verification"] = result.get("verification")
         rows[-1]["safe"] = bool(counts and result.get("model"))
-    save(key,rows)
+    save(key,[dict(r,kind=kind) for r in rows])
 
 
 def best_effort(func,*args):
@@ -229,3 +263,45 @@ def index_args(root,codex_log,agy_db):
     return SimpleNamespace(run=root,refresh=False,billing=root/"private"/"unused-profile",
                            codex_log=codex_log,agy_db=agy_db,supplement=[],max_age=30,
                            prices=None,as_of=None,out=None,index_only=True)
+
+
+def progress(key, skill, group, name, stage, states, deadline, kind="work"):
+    """Atomic, short-lived status. Never pass packets, provider metadata or handles."""
+    if os.environ.get("JURY_NO_HISTORY") == "1":
+        return
+    require(key.isalnum() and key.isascii(), "Invalid progress key")
+    folder = settings.HOME / "active"
+    require(not folder.is_symlink(), "Invalid progress folder")
+    path = folder / (key + ".json")
+    if not states:
+        path.unlink(missing_ok=True)
+        return
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    row = dict(kind=kind, skill=skill, project=group, name=name, stage=stage, updated=now(),
+               states={settings.PROVIDERS[s]: v for s, v in states.items()}, expires=deadline)
+    with tempfile.NamedTemporaryFile(mode="w", dir=folder, delete=False) as f:
+        json.dump(row, f, allow_nan=False)
+    os.replace(f.name, path)
+
+
+def active():
+    import time
+    folder = settings.HOME / "active"
+    result = []
+    if folder.is_symlink():
+        return result
+    for path in sorted(folder.glob("*.json")):
+        try:
+            if path.is_symlink() or path.stat().st_size > 8192:
+                continue
+            row = json.loads(path.read_text())
+            if row["expires"] <= time.time():
+                continue
+            fields = ("skill", "project", "name", "stage", "updated")
+            states = row["states"]
+            if isinstance(states, dict) and all(isinstance(row[k], str) for k in fields):
+                result.append(dict({k: row[k] for k in fields}, kind=row.get("kind","unclassified"), states={
+                    k:v for k,v in states.items() if k in settings.PROVIDERS.values() and isinstance(v,str)}))
+        except (OSError, KeyError, ValueError, TypeError, RecursionError):
+            continue
+    return result

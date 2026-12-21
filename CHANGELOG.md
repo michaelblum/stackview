@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.6.0 · 2026-12-20
+
+- Follow active reviews and routed assignments across sessions. The host can open or reuse an in-app tab. Overview polls local progress every five seconds while visible.
+- Check remaining allowances, resets and potential depletion first. Expand model verification for evidence. Conflicts open automatically.
+- Compare stages within a review, runs within one time period or activity over time. Tied values get a concise summary. Partial totals identify gaps by provider.
+- Keep real work, mock trials and benchmarks separate with `--kind`. Previous entries without a label appear under Unclassified. Change the category in the local editor without rewriting receipts.
+- Upgrade both skill folders together if you use Route Work. Restart the dashboard to load the new view.
+
 ## v0.5.3 · 2026-12-20
 
 - Stackview is now the repository name and shared dashboard for Review with Jury and Route Work. Existing skill folder names stay the same.

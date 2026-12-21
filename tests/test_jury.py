@@ -67,6 +67,22 @@ class Fixture(unittest.TestCase):
 
 
 class Configuration(Fixture):
+    def test_progress_lifecycle(self):
+        info = self.init("--native", "--seats", "codex", "--project", "Sample", "--kind", "mock")
+        path = self.base/".config/review-with-jury/active"/(info["run"]+".json")
+        self.assertEqual(json.loads(path.read_text())["states"], {"codex":"waiting"})
+        self.assertEqual(json.loads(path.read_text())["kind"], "mock")
+        self.issue()
+        self.assertEqual(json.loads(path.read_text())["states"], {"codex":"issued"})
+        self.assertNotIn("private fixture",path.read_text())
+        self.call("close","walk","done","--partial")
+        self.assertFalse(path.exists())
+
+    def test_private_progress(self):
+        self.init("--native", "--seats", "codex", "--no-history")
+        self.issue()
+        self.assertFalse((self.base/".config/review-with-jury/active").exists())
+
     def test_each_host_can_reserve_only_its_own_seat(self):
         for host, seat in (("claude", "A"), ("antigravity", "B"), ("codex", "C")):
             plan = self.call("plan", "--host", host, "--native")

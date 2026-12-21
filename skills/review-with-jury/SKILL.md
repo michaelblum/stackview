@@ -10,6 +10,14 @@ You are the non-voting foreman. Own the decision process. Give each seat the sam
 
 Discover local commands and verified host or MCP routes automatically during installation and onboarding. Preserve explicit user exclusions. For missing or unreliable account readings, follow the approved browser fallback in references/onboarding.md. Get approval before a browser pilot reads a private dashboard. Let the user handle login.
 
+## Show Stackview during live work
+
+For a live run, the coordinating host should open Stackview once at startup. Reuse a working local Stackview tab if available. Otherwise run `python3 "$J" dashboard --no-browser` in the background, adding --usage for permitted account checks. Open the private loopback URL in a visible in-app browser tab and leave it available. Keep the server running. Never publish the URL. Skip this for workers, advice, previews, demos, private runs (--no-history or JURY_NO_HISTORY=1), headless sessions or a user opt-out.
+
+Label runs by purpose at init. Use `--kind mock` for synthetic trials, `--kind benchmark` for comparative experiments and `--kind unclassified` if uncertain. Real work is the default. Choose a recognizable non-sensitive project and title. Keep the same category on import.
+
+Overview follows local progress automatically. Respect the refresh preference. If live updates are unavailable, report progress at dispatch, round changes and completion. Refresh account balances at completion when authorized. Avoid duplicate reads and never block the work on a dashboard failure.
+
 ## Set up the active stacks
 
 On first use, account changes or missing readings, follow [provider onboarding](references/onboarding.md). Check setup before planning. Respect explicit offline requests. Use the saved provider set unless the user specifies another panel. A single provider can give an independent quick review. Reserve peer rounds for two or more. Use the optional sibling route-work skill when the user wants to delegate production work.

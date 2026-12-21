@@ -9,6 +9,12 @@ python3 skills/route-work/scripts/route.py dashboard --usage
 
 Add --no-browser to open the private URL in the host's in-app browser. Keep the process running. Use --refresh for public prices and plan samples. Pass a saved review directory after dashboard for stage costs and billing scenarios. The local editor works without a model call.
 
+## Separate real work from experiments
+
+The category menu shows the number of runs across all dates. **Real work** opens by default. **Filters** narrows the selected category by skill, project and provider. Account balances include all activity on a subscription, including mock trials and other sessions. Active runs show their own category independently of completed history.
+
+Use `--kind work` (default), `--kind mock`, `--kind benchmark` or `--kind unclassified` on jury init and Route Work. A closed jury import accepts the same flag. Legacy summaries without a category appear under **Unclassified**. To move a run, use **Breakdown → By run**, open its title and change the category. This moves the whole run immediately. Repeat to undo. The local editor saves manual labels under `~/.config/review-with-jury/categories/` by run ID. They take priority over imports and leave receipts intact. Portable reports are read-only.
+
 ## Choose a view
 
 The sliders at top right open Settings. System follows the device appearance. Dark and Light override it. Select Chart style here or beside a chart. Local preferences persist across launches.
@@ -20,7 +26,9 @@ The sliders at top right open Settings. System follows the device appearance. Da
 | Stacked bars | Inspect provider contributions to measured totals |
 | Table | Inspect individual values and totals without comparing heights |
 
-On Overview select a metric to redraw the chart and skill comparison. Dates use local dispatch time. Only active periods appear. Click a period or breakdown row for task details. In Run costs, select a stage to filter the receipt list. Compare plans uses saved and draft scenarios on the same workload. Lines across stages or scenarios show ordered comparisons, not elapsed time.
+Start with the provider gauges. Select one for its limits and reset details. Forecast opens Trends. The alert strip highlights low windows or potential depletion based on recent account activity. Check the sample period before acting. Expand model verification for preflight details. Mismatches open automatically.
+
+Overview starts with worker time, which adds parallel durations. Select a metric to compare stages within one jury, runs in one time bucket or multiple active periods. A single group gets a provider comparison. Equal values can collapse to one sentence. Disconnected observations fall back to a table when the selected line chart cannot draw a segment. Select any stage or point for receipts. A skill comparison appears only when both skills have activity. Token and price totals include measured tasks only. Missing measurements are identified below the selected chart. Dates use local dispatch time. Only active periods appear. Click a period or breakdown row for task details. In Run costs, select a stage to filter the receipt list. Compare plans uses saved and draft scenarios on the same workload. Lines across stages or scenarios show ordered comparisons, not elapsed time.
 
 ## Interpret insights
 
@@ -40,7 +48,7 @@ Closing a jury or finishing a routed CLI batch writes summaries to ~/.config/rev
 python3 skills/review-with-jury/scripts/jury.py dashboard --index "$RUN" --project Demo --title "Release review"
 ```
 
-The activity refresh switch reads local files every 30 seconds while Overview is visible. Provider meters refresh separately on demand. A snapshot created with --out omits activity history unless --include-history is supplied. Keep all rendered snapshots private.
+Overview checks local progress every five seconds and completed summaries every 30 seconds while visible. Settings can pause these checks. Provider meters refresh separately on demand. A snapshot created with --out omits activity history unless --include-history is supplied. Keep all rendered snapshots private.
 
 See [provider discovery, approved browser fallback and reset handling](../skills/review-with-jury/references/onboarding.md) and [pricing assumptions](benchmark.md#billing-editor).
 

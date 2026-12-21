@@ -111,6 +111,7 @@ def snapshot(args, access, status):
             if old:
                 revised = activity.jury_rows(info,turns,old[0]["project"],old[0]["name"])
                 for r in revised:
+                    r["kind"] = old[0]["kind"]
                     earlier = next((o for o in old if o["provider"]==r["provider"] and o["stage"]==r["stage"]),{})
                     if earlier.get("tokens") is not None and r["tokens"] is None:
                         r.update(earlier)
@@ -179,7 +180,7 @@ def server(path, data):
             return self.reply(200,render(data, token))
 
         def do_POST(self):
-            if (self.headers.get("Host") != host or self.path not in ("/save", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks")
+            if (self.headers.get("Host") != host or self.path not in ("/save", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
                     or self.headers.get("Origin") != "http://"+host
                     or self.headers.get("X-Editor") != token
                     or self.headers.get("Content-Type") != "application/json"):
@@ -214,6 +215,11 @@ def server(path, data):
                 if self.path == "/checks":
                     data["checks"] = verification.latest(enabled)
                     return self.reply(200,json.dumps(data["checks"]).encode(),"application/json")
+                if self.path == "/category":
+                    activity.classify(body["run"], body["kind"])
+                    return self.reply(204)
+                if self.path == "/active":
+                    return self.reply(200,json.dumps(activity.active()).encode(),"application/json")
                 if self.path == "/activity":
                     known = {(r["run"],r["stage"],r["provider"]):r for r in data.get("activity",[])}
                     latest = activity.read()

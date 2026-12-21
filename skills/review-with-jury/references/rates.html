@@ -1286,6 +1286,16 @@
         padding: 19px 22px;
         min-width: 0;
       }
+      #hblive article {
+        border: 1px solid currentColor;
+        border-color: color-mix(in srgb, currentColor 15%, transparent);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        overflow-wrap: anywhere;
+      }
+      #hblive .row { flex-wrap: wrap; margin-top: 8px; gap: 16px; }
+      #hblive span { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
       #hbaccounts,
       .hbduo {
         display: grid;
@@ -2079,6 +2089,63 @@
       #preflight { padding:12px 16px 6px; margin:12px 0; }
       #preflight h2 { font-size:14px; margin:0 0 9px; }
       @media(max-width:620px){ .proofs { order:3; width:100%; } }
+      #hub [hidden] { display:none !important }
+      #hub .hbduo.single { grid-template-columns:minmax(0,1fr) }
+      #hub .hbtitle { margin:16px 0 8px }
+      #hub .hbtitle h1 { font-size:22px; margin:0 }
+      #hub #hbaccounts { gap:10px; margin:12px 0 }
+      #hub .hbaccount { padding:15px; border-top:2px solid var(--tone) }
+      .hbaccount .resetline,.hbaccount .sessionline { font-size:11.5px; margin-top:3px }
+      #hbalerts { color:var(--ink); font-size:12px; background:color-mix(in srgb,#e59422 9%,var(--paper)); border-left:3px solid #da942c; padding:9px 12px; border-radius:6px }
+      #hub .hbaccount .hbquota { margin-top:3px }
+      #hbtable td:first-child { white-space:normal; min-width:130px; overflow-wrap:anywhere }
+      #hbtable td:first-child button { overflow-wrap:anywhere }
+      #hub #hbtable table { min-width:565px }
+      #hub #hbtable th,#hub #hbtable td { padding:11px 5px }
+      #hub #activityHead { margin-bottom:10px; padding-top:12px; margin-top:12px }
+      #hub #activityHead .row { flex-wrap:wrap }
+      #hbplot .series { height:175px; padding-top:12px }
+      #hbmetrics button small { display:block }
+      #hbmetrics button b { white-space:nowrap; font-size:clamp(17px,2.6vw,25px) }
+      #hub #hbmetrics button small { font-size:11px }
+      #hub .hbpanel .split h2 { font-weight:620 }
+      #hub #hbcontext { margin:5px 0 7px }
+      #hub .hbfilters { margin:8px 0 }
+      #hub #hbpager { margin-bottom:0 }
+      #hub #preflight { padding:0; border:none; background:none; box-shadow:none }
+      #preflight > details > summary { font-size:13px; color:var(--quiet); cursor:pointer }
+      #activityHead { border-top:1px solid var(--line); padding-top:16px; margin-top:18px; flex-wrap:wrap }
+      #activityHead h2 { margin:0; font-size:19px }
+      #hub .hbfilters { margin:10px 0; flex-wrap:wrap }
+      #hbkind { font-weight:650; color:var(--accent) }
+      #hbmetrics button[aria-pressed="true"] { box-shadow:inset 0 -3px var(--accent) }
+      #hbmetrics button[aria-pressed="true"]::before { content:"✓ "; font-weight:700 }
+      #hbmetrics button { cursor:pointer }
+      #hbmetrics button small { font-size:11px }
+      #hub #hbcontext { display:block; margin:6px 0 12px; overflow-wrap:anywhere }
+      #hub #hbcoverage:not(:empty),#hbempty,.equal { background:var(--layer); padding:10px 12px; margin-top:12px; border-radius:10px; font-size:13px; color:var(--quiet) }
+      .rank { display:flex; align-items:center; gap:6px; margin:10px 0 4px }
+      .rank b { margin-left:auto }
+      #hbbody label { display:block; margin:10px 0 }
+      @media(min-width:650px) and (max-width:1020px) {
+        #hub #hbaccounts { grid-template-columns:repeat(var(--cols),minmax(0,1fr)) }
+        #hub .hbaccount { padding:12px; align-items:flex-start; font-size:14px }
+        #hub .hbaccount .row { gap:5px; min-height:46px; margin-right:48px; flex-wrap:wrap }
+        #hub .hbaccount .row .icon, #hub .hbaccount .row img { width:18px; height:18px }
+        #hub .hbaccount .row { flex-wrap:nowrap; margin-right:40px; font-size:13px }
+        #hub .hbaccount small { font-size:11px }
+        #hub .hbaccount .hbgauge { position:absolute; right:10px; top:10px; width:48px; height:48px }
+        #hub .hbgauge b { font-size:14px }
+        #hbmetrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+        #hbmetrics button { padding:10px 8px; font-size:12px }
+        #hbmetrics b { font-size:19px }
+      }
+      @media(max-width:649px) {
+        #hub .hbaccount { padding:10px 14px }
+        #hub .hbaccount .row { margin:0 }
+        #hub .hbfilters select { flex:1 1 100px }
+        #activityHead .row { flex-wrap:wrap }
+      }
     </style>
   </head>
   <body>
@@ -2121,16 +2188,11 @@
       <section id="hub" role="tabpanel" hidden>
         <div class="split hbtitle">
           <div>
-            <h1>Workspace</h1>
+            <h1>Usage remaining</h1>
             <small id="hbstamp"></small>
           </div>
           <div class="row">
-            <select id="hbrange" aria-label="Date range">
-              <option value="today">Today</option>
-              <option value="week">Last 7 days</option>
-              <option value="month">This month</option>
-              <option value="all">All time</option>
-            </select>
+            <button class="flat" id="pace">Forecast ↗</button>
             <button
               class="hbicon"
               id="hbrefresh"
@@ -2151,8 +2213,20 @@
           </div>
         </div>
         <div id="hbaccounts"></div>
-        <section id="preflight" class="sheet" aria-label="Model verification" hidden></section>
-        <div class="hbfilters">
+        <div id="hblive" role="status" aria-live="polite" hidden></div>
+        <div id="hbalerts" hidden></div>
+        <div class="split" id="activityHead">
+          <h2>Activity</h2>
+          <div class="row">
+            <button id="filtersToggle" class="flat" aria-expanded="false" aria-controls="filters">Filters</button>
+            <select id="hbkind" aria-label="Activity category"></select>
+            <select id="hbrange" aria-label="Date range">
+              <option value="today">Today</option><option value="week">Last 7 days</option>
+              <option value="month">This month</option><option value="all">All time</option>
+            </select>
+          </div>
+        </div>
+        <div class="hbfilters" id="filters" hidden>
           <select id="hbskill" aria-label="Skill">
             <option value="">Both skills</option>
             <option>Review with Jury</option>
@@ -2166,7 +2240,9 @@
           </select>
           <button class="flat" id="hbclear">Clear</button>
         </div>
-        <div class="hbpanel" id="hbmetrics"></div>
+        <p id="hbempty" hidden></p>
+        <div id="history">
+        <div class="hbpanel" id="hbmetrics" role="group" aria-label="Choose a metric to compare"></div>
         <div class="hbduo">
           <div class="hbpanel">
             <div class="split">
@@ -2180,7 +2256,9 @@
                 </select>
               </div>
             </div>
+            <small id="hbcontext"></small>
             <div id="hbplot"></div>
+            <div id="hbcoverage"></div>
           </div>
           <div class="hbpanel">
             <div class="split">
@@ -2231,6 +2309,8 @@
             </div>
           </div>
         </div>
+        </div>
+        <section id="preflight" class="sheet" aria-label="Model verification" hidden></section>
         <p class="fine">
           Local task history · Dates use dispatch time in your time zone. Worker time adds parallel
           durations. Token and API totals include measured tasks only. Plan allowances are account-wide.
@@ -2415,7 +2495,7 @@
         <label class="split"
           >Chart style<select class="chart-choice" aria-label="Chart style"></select></label
         ><label class="split" id="pollrow"
-          >Refresh local activity every 30s<input type="checkbox" role="switch" id="poll"
+          >Refresh local activity automatically<input type="checkbox" role="switch" id="poll"
         /></label>
       </section>
       <section id="discovery">
@@ -2714,8 +2794,13 @@
             : key === "seconds"
               ? Number(v.toFixed(1)) + "s"
               : v.toLocaleString("en-US");
+      function connectedSeries(points) {
+        return points.some((p,i)=>i && !p.gap &&
+          p.values.some((v,j)=>Number.isFinite(v) && Number.isFinite(points[i-1].values[j])));
+      }
       function drawSeries(host, points, providers, key, action) {
-        const type = prefs.chart;
+        const connected = connectedSeries(points);
+        const type = prefs.chart === "line" && !connected ? "table" : prefs.chart;
         const target = $(host);
         const fmt = (v) => chartText(key, v);
         const total = (p) =>
@@ -2762,7 +2847,7 @@
         if (type === "table") {
           target.innerHTML =
             '<div class="series-scroll"><table class="exact"><thead><tr><th>' +
-            (host === "stages" ? "Stage" : host === "summaryPlot" ? "Plan" : "Period") +
+            (host === "stages" ? "Stage" : host === "summaryPlot" ? "Plan" : host==="hbplot" ? target.dataset.axis : "Period") +
             "</th>" +
             providers.map((k) => "<th>" + names[k] + "</th>").join("") +
             "<th>Total</th></tr></thead><tbody>" +
@@ -3027,6 +3112,7 @@
               [last],
             );
         }
+        $("insights").hidden = !list.length;
         if (!list.length)
           add(
             rows.length ? "No clear outliers" : "No tasks in view",
@@ -4255,9 +4341,11 @@
           String(d.getMonth() + 1).padStart(2, "0"),
           String(d.getDate()).padStart(2, "0"),
         ].join("-");
+      const categories = {work:"Real work", mock:"Mock trials", benchmark:"Benchmarks", unclassified:"Unclassified"};
+      const kindOf = r => Object.hasOwn(categories,r.kind) ? r.kind : "unclassified";
       const hbTasks = () =>
         (D.activity || [])
-          .filter((r) => ids.includes(r.provider))
+          .filter((r) => ids.includes(r.provider) && kindOf(r) === $("hbkind").value)
           .map((r) => {
             const t = new Date(r.issued),
               day = hbDate(t);
@@ -4288,17 +4376,25 @@
             ? rows.reduce((a, r) => a + (Number.isFinite(r[key]) ? r[key] : 0), 0)
             : null;
       const hbTotal = (rows, key) => hbFormat(key, hbValue(rows, key));
-      let hbMetric = "tasks",
+      let hbMetric = "seconds",
         hbPage = 0,
         hbSort = "issued",
         hbDirection = -1;
       const hbLabels = {
-        tasks: "Tasks",
         seconds: "Worker time",
         tokens: "Tokens",
         usd: "API equivalent",
+        tasks: "Tasks",
       };
       function hbInit() {
+        const chosen = $("hbkind").value || "work", provider = $("hbprovider").value;
+        $("hbkind").length = 0;
+        for (const [key, label] of Object.entries(categories)) {
+          const runs = new Set((D.activity || []).filter(r => ids.includes(r.provider) && kindOf(r)===key).map(r=>r.run));
+          if (runs.size || key === "work" || key === chosen)
+            $("hbkind").add(new Option(label+" · "+runs.size, key));
+        }
+        $("hbkind").value = chosen;
         const original = $("hbproject").value;
         $("hbproject").length = 1;
         for (const group of [...new Set(hbTasks().map((r) => r.project))].sort())
@@ -4307,6 +4403,7 @@
         if ($("hbproject").selectedIndex < 0) $("hbproject").selectedIndex = 0;
         $("hbprovider").length = 1;
         ids.forEach((k) => $("hbprovider").add(new Option(names[k], k)));
+        $("hbprovider").value = provider;
         $("hbrefresh").hidden = !D.token;
       }
       function proof(k,v,label="") {
@@ -4337,9 +4434,14 @@
         area.hidden = !active.length;
         if (!active.length) return;
         const at = D.checks[active[0]].at;
-        area.innerHTML = '<h2 class="split">Model verification <small>Preflight · '+esc(time(at))+
-          (Date.now()-Date.parse(at)>86400000 ? " · Recheck before use" : "")+"</small></h2>"+
-          active.map(k=>proof(k,D.checks[k])).join("");
+        const conflict = active.some(k=>Object.values(D.checks[k]).some(x=>x?.state==="conflict"));
+        if (conflict) $("hbalerts").after(area);
+        const open = area.querySelector("details")?.open || conflict;
+        area.innerHTML = '<details '+(open?"open":"")+'><summary>' +
+          (conflict ? "⚠ Model mismatch" : "Model verification")+
+          ' <small> · Preflight '+esc(time(at))+
+          (Date.now()-Date.parse(at)>86400000 ? " · Recheck before use" : "")+"</small></summary>"+
+          active.map(k=>proof(k,D.checks[k])).join("")+"</details>";
       }
       function hbOpen(rows) {
         $("hbbody").innerHTML =
@@ -4388,7 +4490,67 @@
                 "</small>" + proof(r.provider,r.verification) + "</details>",
             )
             .join("");
+        if (D.token && rows.length && rows.every(r=>r.run===rows[0].run)) {
+          const first = rows[0], label = document.createElement("label");
+          label.textContent = "Category for this entire run ";
+          const select = document.createElement("select");
+          for (const [key,name] of Object.entries(categories)) select.add(new Option(name,key));
+          select.value = kindOf(first);
+          select.onchange = async () => {
+            select.disabled = true;
+            try {
+              await postSetting("category",{run:first.run,kind:select.value});
+              for (const r of D.activity) if (r.run===first.run) r.kind=select.value;
+              $("hbdetail").close();
+              hbInit();
+              hbRender();
+              note("Moved to "+categories[select.value]);
+            } catch {
+              select.value=kindOf(first);
+              select.disabled=false;
+              note("Could not change the category.");
+            }
+          };
+          label.append(select);
+          $("hbbody").prepend(label);
+        }
         $("hbdetail").showModal();
+      }
+      function activitySeries(rows,period,range,hbMetric) {
+        const runs = new Set(rows.map(r=>r.run));
+        const providers = ids.filter(k=>rows.some(r=>r.provider===k));
+        const byStage = runs.size===1 && new Set(rows.map(r=>r.stage)).size>1;
+        const byRun = runs.size>1 && new Set(rows.map(r=>r[period])).size===1;
+        const axis = byStage ? "stage" : byRun ? "run" : period;
+        const groups = new Map();
+        for (const r of [...rows].reverse()) {
+          const label = r[axis];
+          if (!groups.has(label)) groups.set(label, []);
+          groups.get(label).push(r);
+        }
+        const bins = [...groups.keys()];
+        function ordinal(d) {
+          if (period === "month") return +d.slice(0,4)*12 + Number(d.slice(5));
+          return Date.parse(d.slice(0,10)+"T"+(period==="hour"?d.slice(-2):"00")+":00Z") /
+            (period==="hour"?3600000:86400000);
+        }
+        const measured = r=>hbMetric==="tasks" || Number.isFinite(r[hbMetric]);
+        const points = bins.map((d,i)=>{
+          const g = groups.get(d);
+          const label = byStage ? (d ? title(d) : "Unknown") : byRun ? "Run "+(i+1) :
+            period==="hour" ? (range==="today"?"":d.slice(5,10)+" ")+d.slice(-2)+":00" : d;
+          return {label,full:byRun ? label+" · "+g[0].project+" / "+g[0].name : byStage ? label :
+            d+(period==="hour"?":00":""),
+            gap: !byStage && !byRun && i>0 && ordinal(d)-ordinal(bins[i-1])!==1,
+            values:providers.map(k=>hbValue(g.filter(r=>r.provider===k),hbMetric)),
+            partial:g.some(r=>!measured(r))};
+        });
+        const values = points.flatMap(p=>p.values).filter(Number.isFinite);
+        const tied = values.length && new Set(values).size===1 &&
+          !points.some(p=>p.partial || p.values.some(v=>v===null));
+        const compact = points.length<=1 || tied || !values.length;
+        const hasSeries = connectedSeries(points);
+        return { runs, providers, byStage, byRun, axis, groups, bins, measured, points, values, tied, compact, hasSeries };
       }
       function hbRender() {
         preflight();
@@ -4407,14 +4569,21 @@
               (k) => !$("hb" + k).value || r[k] === $("hb" + k).value,
             ),
         );
+        const count = ["hbskill","hbproject","hbprovider"].filter(key=>$(key).value).length;
+        $("filtersToggle").textContent = count ? "Filters · "+count : "Filters";
+        $("history").hidden = !rows.length;
+        $("hbempty").hidden = !!rows.length;
+        $("hbempty").textContent = all.length ? "No matching runs. Clear filters or widen the date range."
+          : "No completed runs in this category. Use the category menu to explore other activity.";
         const last = ids
           .map((k) => getRow(k)?.at)
           .filter(Boolean)
           .sort()
           .at(-1);
         $("hbstamp").textContent = last
-          ? "Account balances · " + time(last)
+          ? "Account-wide · " + time(last)
           : "Connect your providers in settings";
+        const alerts = [];
         $("hbaccounts").style.setProperty("--cols", ids.length);
         $("hbaccounts").innerHTML = ids
           .map((k) => {
@@ -4425,6 +4594,17 @@
                 entries[0];
             const pct = primary ? Math.round(percent(primary[1])) : null,
               bank = inventory(k);
+            const warnings = entries.flatMap(([name,w])=>{
+              const f=data.forecast?.[name]?.[24];
+              if (Date.now()-Date.parse(data.at)>3600000 || Date.parse(f?.reset)<=Date.now()) return [];
+              if (percent(w)<=10) return [pretty(name)+" · "+percent(w)+"% left"];
+              if (!f?.empty || f.rate*f.minutes/60<2) return [];
+              return [pretty(name)+" may run out "+time(f.empty)+" at the recent pace"];
+            });
+            if (warnings.length) alerts.push(names[k]+" · "+warnings[0]);
+            const parsedReset = data?.forecast?.[primary?.[0]]?.[24]?.reset;
+            const reset = primary ? resetTime(parsedReset || primary[1].reset) : "";
+            const short = entries.find(([name])=>/5-hour/.test(pretty(name)) && name!==primary?.[0]);
             const tip = entries
               .map(([n, w]) => pretty(n) + " · " + percent(w) + "% left · " + resetTime(w.reset))
               .join("\n");
@@ -4446,7 +4626,10 @@
               '</small><small class="hbquota">' +
               (primary ? esc(pretty(primary[0])) + " left" : "Check access") +
               (bank?.count ? " · ↻ " + esc(bank.count) + " " + esc(bank.scope || "banked") : "") +
-              '</small></span><span class="hbgauge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" stroke="#e8ecf3" stroke-width="7" fill="none"/><circle cx="40" cy="40" r="35" fill="none" stroke="' +
+              '</small><small class="resetline">'+reset+'</small>'+
+              (short ? '<small class="sessionline">5h · '+percent(short[1])+'% left</small>' : '')+
+
+              '</span><span class="hbgauge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" stroke="#e8ecf3" stroke-width="7" fill="none"/><circle cx="40" cy="40" r="35" fill="none" stroke="' +
               colors[k] +
               '" pathLength="100" stroke-dasharray="' +
               (pct || 0) +
@@ -4458,6 +4641,8 @@
             );
           })
           .join("");
+        $("hbalerts").hidden = !alerts.length;
+        $("hbalerts").textContent = alerts.join(" • ");
         $("hbaccounts").onclick = (e) => {
           const b = e.target.closest("[data-id]");
           if (b) {
@@ -4468,7 +4653,7 @@
         $("hbmetrics").innerHTML = Object.entries(hbLabels)
           .map(
             ([k, n]) =>
-              '<button data-m="' +
+              '<button title="Compare '+n.toLowerCase()+'" data-m="' +
               k +
               '" aria-pressed="' +
               (k === hbMetric) +
@@ -4479,7 +4664,7 @@
               "</b><small>" +
               (k === "tasks"
                 ? new Set(rows.map((r) => r.run)).size +
-                  " runs · " +
+                  (new Set(rows.map(r=>r.run)).size===1 ? " run · " : " runs · ") +
                   rows.filter((r) => ["received", "returned"].includes(r.state)).length +
                   " returned"
                 : rows.filter((r) => Number.isFinite(r[k])).length + " / " + rows.length + " measured") +
@@ -4494,48 +4679,43 @@
           }
         };
         const period = $("hbperiod").value;
-        $("hbcaption").textContent = hbLabels[hbMetric] + " over time";
+        const plot = $("hbplot"), menu = $("hub").querySelector(".chart-choice");
+        const { runs, providers, byStage, byRun, axis, groups, bins, measured, points, values, tied, compact, hasSeries } = activitySeries(rows,period,range,hbMetric);
+        const single = runs.size===1;
+        $("hbperiod").hidden = single;
+        menu.hidden = compact;
+        menu.value = prefs.chart==="line" && !hasSeries ? "table" : prefs.chart;
+        for (const option of menu.options) option.disabled = option.value==="line" && !hasSeries;
+        plot.dataset.axis = title(axis);
+        $("hbcaption").textContent = hbLabels[hbMetric] + (compact ? "" : byStage ? " by stage" : byRun ? " by run" : " by "+period);
+        $("hbcontext").textContent = (single ? rows[0].project+" / "+rows[0].name :
+          runs.size+" runs · "+(new Set(rows.map(r=>r.project)).size===1 ? rows[0]?.project : new Set(rows.map(r=>r.project)).size+" projects")) +
+          (hbMetric==="seconds" ? " · Includes parallel work" : hbMetric==="usd" ? " · Estimated, not billed" : "");
+        if (compact) {
+          plot.onclick = null;
+          plot.innerHTML = !values.length ? "<p>No measurements for this metric.</p>" :
+            tied && points.length>1 ? '<p class="equal">'+esc(chartText(hbMetric,values[0]))+
+              " per provider per "+axis+" · "+bins.length+" "+axis+"s</p>" :
+            providers.map(k=>{
+              const g=rows.filter(r=>r.provider===k), v=hbValue(g,hbMetric);
+              return '<div class="rank">'+dot(k)+' <b>'+esc(chartText(hbMetric,v))+'</b></div>'+
+                (v==null ? "" : track(100*v/(Math.max(...values)||1),colors[k]));
+            }).join("");
+        } else {
+          drawSeries("hbplot",points,providers,hbMetric,i=>hbOpen(groups.get(bins[i])));
+        }
+        const missing = providers.flatMap(k=>{
+          const g=rows.filter(r=>r.provider===k && !measured(r));
+          if (!g.length) return [];
+          const counters=g.filter(r=>r.tokens==null).length;
+          return [names[k]+" · "+g.length+" missing "+(hbMetric==="seconds"?"durations":
+            hbMetric==="tokens"?"token counts":"estimates"+(counters?" ("+counters+" without token counts)":" (no matched price)"))];
+        });
+        $("hbcoverage").textContent = missing.length ? "Partial coverage · "+missing.join(" · ") : "";
+        const multiple = new Set(rows.map(r=>r.skill)).size>1;
+        $("hbshares").parentElement.hidden = !multiple;
+        $("hbshares").closest(".hbduo").classList.toggle("single",!multiple);
         $("hbunit").textContent = hbLabels[hbMetric];
-        const groups = new Map();
-        for (const r of rows) {
-          if (!groups.has(r[period])) groups.set(r[period], []);
-          groups.get(r[period]).push(r);
-        }
-        const bins = [...groups.keys()].sort();
-        const visible = ids.filter((k) => !$("hbprovider").value || $("hbprovider").value === k);
-        function ordinal(d) {
-          if (period === "month") return +d.slice(0, 4) * 12 + Number(d.slice(5));
-          return (
-            Date.parse(d.slice(0, 10) + "T" + (period === "hour" ? d.slice(-2) : "00") + ":00Z") /
-            (period === "hour" ? 3600000 : 86400000)
-          );
-        }
-        drawSeries(
-          "hbplot",
-          bins.map((d, i) => {
-            const g = groups.get(d);
-            return {
-              full: d + (period === "hour" ? ":00" : ""),
-              label:
-                period === "hour"
-                  ? (range === "today" ? "" : d.slice(5, 10) + " ") + d.slice(-2) + ":00"
-                  : period === "day" && range !== "all"
-                    ? d.slice(5)
-                    : d,
-              gap: i > 0 && ordinal(d) - ordinal(bins[i - 1]) !== 1,
-              values: visible.map((k) =>
-                hbValue(
-                  g.filter((r) => r.provider === k),
-                  hbMetric,
-                ),
-              ),
-              partial: hbMetric !== "tasks" && g.some((r) => !Number.isFinite(r[hbMetric])),
-            };
-          }),
-          visible,
-          hbMetric,
-          (i) => hbOpen(groups.get(bins[i])),
-        );
         insights(rows, hbMetric);
         $("hbshares").innerHTML = skillsList
           .map((name, i) => {
@@ -4650,6 +4830,7 @@
         };
         $("hbcount").textContent =
           sets.length + (sets.length === 1 ? " entry" : " entries") + " · * partial coverage";
+        $("hbprev").parentElement.hidden = sets.length<=10;
         $("hbprev").disabled = !hbPage;
         $("hbnext").disabled = start + 10 >= sets.length;
       }
@@ -4667,6 +4848,18 @@
           if (id === "hbrange") $("hbperiod").value = $("hbrange").value === "today" ? "hour" : "day";
           hbRender();
         };
+      $("filtersToggle").onclick = () => {
+        $("filters").hidden = !$("filters").hidden;
+        $("filtersToggle").setAttribute("aria-expanded", String(!$("filters").hidden));
+      };
+      $("pace").onclick = () => show("trends");
+      $("hbkind").onchange = () => {
+        for (const id of ["hbskill","hbproject","hbprovider"]) $(id).value="";
+        hbInit();
+        hbMetric = "seconds";
+        hbPage = 0;
+        hbRender();
+      };
       $("hbclear").onclick = () => {
         for (const k of ["hbskill", "hbprovider", "hbproject"]) $(k).value = "";
         $("hbrange").value = "all";
@@ -4674,10 +4867,46 @@
         hbPage = 0;
         hbRender();
       };
+      let liveVersion = "", readingLive = false;
+      async function readLive() {
+        if (readingLive || !D.token) return;
+        readingLive = true;
+        const box = $("hblive");
+        try {
+          const rows = await (await postSetting("active")).json();
+          const version = JSON.stringify(rows);
+          if (version === liveVersion) return;
+          const finished = liveVersion && JSON.parse(liveVersion).length > rows.length;
+          box.innerHTML = rows.map((run) => {
+            const time = new Date(run.updated).toLocaleTimeString();
+            const people = ids.filter(k => run.states[k]).map(k =>
+              '<span>' + icon(k) + names[k] + ' · ' + esc(run.states[k]) + '</span>').join("");
+            return '<article><small>In progress · ' + esc(run.skill) + " · " + categories[kindOf(run)] + ' · Updated ' + esc(time) +
+              '</small><div><strong>' + esc(run.project) + ' / ' + esc(run.name) +
+              '</strong> · ' + esc(run.stage) + '</div><div class="row">' + people + '</div></article>';
+          }).join("");
+          box.hidden = !rows.length;
+          liveVersion = version;
+          if (finished && prefs.poll) {
+            // Allow the closing process to finish indexing receipts.
+            setTimeout(() => {
+              if (prefs.poll && !document.hidden && !$("hub").hidden &&
+                  !$("hbrefresh").disabled && !document.querySelector("dialog[open]")) hbSync(false);
+            }, 1500);
+          }
+        } catch {
+          box.hidden = false;
+          box.textContent = "Live updates unavailable. Check the local dashboard server.";
+          liveVersion = "";
+        } finally {
+          readingLive = false;
+        }
+      }
       async function hbSync(manual) {
+        if (manual) readLive();
         $("hbrefresh").disabled = true;
         try {
-          if (manual) await $("refresh").onclick();
+          if (manual) { await $("refresh").onclick(); hbRender(); }
           const checks = await fetch("/checks", {
             method:"POST", headers:{"Content-Type":"application/json","X-Editor":D.token},body:"{}"
           });
@@ -4708,6 +4937,15 @@
         }
       }
       $("hbrefresh").onclick = () => hbSync(true);
+      if (D.token) {
+        readLive();
+        const pollLive = () => {
+          if (prefs.poll && !document.hidden && !$("hub").hidden &&
+              !$("hbrefresh").disabled && !document.querySelector("dialog[open]")) readLive();
+        };
+        document.addEventListener("visibilitychange", pollLive);
+        setInterval(pollLive, 5000);
+      }
       if (D.token)
         setInterval(() => {
           if (
@@ -4719,12 +4957,11 @@
           )
             hbSync(false);
         }, 30000);
+      hbInit();
       if (!hbTasks().some((r) => r.day === hbDate(new Date()))) {
         $("hbrange").value = "all";
         $("hbperiod").value = "day";
       }
-      hbInit();
-
       chartMenus();
       overview();
       show("hub");

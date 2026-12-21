@@ -21,6 +21,8 @@ Keep portable HTML, JSON exports and browser screenshots private. They can conta
 
 ### Local dashboard history
 
+Live progress summaries in `~/.config/review-with-jury/active/` contain short labels, provider states, timing and category. These are visible to local dashboard sessions even when history filters hide the corresponding project. Closing a run normally removes its progress file. Interrupted runs can leave an expired file. Manual category overrides live in `categories/` under the same configuration directory. Delete the matching entry when removing a run permanently. Use `--no-history` to skip automatic progress and task history for sensitive work.
+
 Completed reviews and Route Work CLI batches may store project labels, titles, provider names, measured counters, times and estimates under ~/.config/review-with-jury/activity. Use generic labels or --no-history. Keep generated HTML separate from release files. Prefer local tools for account data. Obtain user approval before a browser worker reads private dashboards and let users handle sign-in directly. See [Stackview history controls](docs/stackview.md#history-and-privacy).
 
 Recovery reads trusted local run files and may inspect matching provider logs containing private prompts. Preview matches first. Only --apply writes recovered fields to the private activity index. Keep raw logs, price snapshots, balances and exported reports out of source control and release archives.
