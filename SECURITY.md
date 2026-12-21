@@ -15,7 +15,7 @@ Keep billing profiles, usage snapshots and playbook notes private. Use generic n
 
 ### Billing editor privacy
 
-The editor listens on 127.0.0.1. Its URL contains a temporary access token. Keep it private and stop the server with Ctrl+C when finished. Imported files are read in the browser. Only a confirmed save writes the billing profile. Keep provider credentials out of profile fields. Optional public refreshes send requests to the documented sources without attaching profiles or review content.
+The editor listens on 127.0.0.1. Its URL contains a temporary access token. Keep it private and stop the server with Ctrl+C when finished. Imported files are read in the browser. Only a confirmed save or profile removal writes the billing file. Removing a profile leaves historical receipts, prior exports and provider accounts intact. Keep provider credentials out of profile fields. Optional public refreshes send requests to the documented sources without attaching profiles or review content.
 
 Keep portable HTML, JSON exports and browser screenshots private. They can contain prices, plan names and usage estimates. The distributable file is the unrendered template at `references/rates.html`. Never replace it with a generated comparison. Build releases from the installer file list in a clean checkout.
 

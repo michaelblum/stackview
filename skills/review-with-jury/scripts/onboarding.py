@@ -31,10 +31,11 @@ def write(name, data):
             os.unlink(tmp)
 
 
-def save(providers):
+def save(providers, keep_observations=False):
     seats = settings.selected(providers)
     write("providers.json", [settings.PROVIDERS[s] for s in seats])
-    write("observations.json", {})
+    if not keep_observations:
+        write("observations.json", {})
 
 
 def use_auto(tools):
@@ -185,13 +186,14 @@ def remember(rows, include=False):
             events = old.get("_events",[])
             plan = plan_key(plans.get(settings.PROVIDERS[seat],{}))
             tier = row.get("tier") or old.get("_tier")
-            changed = old.get("_plan",plan) != plan or (
-                old.get("_tier") and old["_tier"] != tier)
+            # Removing a local price does not change the provider's quota window.
+            plan_changed = settings.PROVIDERS[seat] in plans and old.get("_plan",plan) != plan
+            changed = plan_changed or (old.get("_tier") and old["_tier"] != tier)
             version = old.get("_version") or secrets.token_hex(8)
             def event(reason, window=None):
                 events.insert(0,dict(at=row["at"],reason=reason,window=window))
             if changed:
-                event("Plan changed" if old.get("_plan") != plan else "Provider tier changed")
+                event("Plan changed" if plan_changed else "Provider tier changed")
                 version = secrets.token_hex(8)
                 old = {}
             count = row.get("bank",{}).get("count",old.get("_bank"))

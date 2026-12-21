@@ -2146,6 +2146,29 @@
         #hub .hbfilters select { flex:1 1 100px }
         #activityHead .row { flex-wrap:wrap }
       }
+      .pop > div { width:min(235px,80vw); z-index:12; }
+      .pop > summary { cursor:pointer }
+      .pop > div button { background:transparent; line-height:1.35; }
+      .pop > div button:hover:not(:disabled) { background:var(--layer) }
+      .pop > div button:disabled { opacity:.55; cursor:not-allowed }
+      .pop > div small { display:block; font-size:11px; color:var(--quiet); margin-top:2px }
+      .pop > div a + .providerAction { border-top:1px solid var(--line) }
+      .pop > div .removeProfile { color:#ac3434 }
+      [data-scheme="dark"] .pop > div .removeProfile { color:#ffaba3 }
+      #cards .top { flex-wrap:wrap; gap:8px }
+      #cards .providerTools { display:flex; align-items:center; gap:8px }
+      #cards .providerTools .seg { width:auto; flex:1 }
+      #cards .omitted { background:var(--layer); border-style:dashed; padding-block:14px }
+      #cards .omitted .split { flex-wrap:wrap; gap:8px }
+      #cards .omitted small, .unsavedProfile { font-size:12px; color:var(--quiet) }
+      #cards .unsavedProfile { display:block; margin:6px 0 }
+      #providerConfirm .split { gap:10px; flex-wrap:wrap }
+      #providerConfirm h2 { margin-top:0 }
+      #providerError { color:var(--ink); font-weight:600 }
+      @media(max-width:540px) {
+        #cards .providerTools { width:100% }
+        #cards .omitted .providerTools { justify-content:flex-end }
+      }
     </style>
   </head>
   <body>
@@ -2418,7 +2441,7 @@
         <div class="intro split">
           <div>
             <h1>Compare billing setups</h1>
-            <p>Try different plans and API rates. Your saved setup stays put until you save.</p>
+            <p>Try different plans and API rates. Use ••• on a provider to manage it or leave it out of this comparison.</p>
           </div>
           <div class="row"><button id="reset">↺ Reset</button><button id="api">Try all API</button></div>
         </div>
@@ -2526,6 +2549,15 @@
         </details>
       </section>
       <p id="selection-msg" role="status"></p>
+    </dialog>
+    <dialog id="providerConfirm" aria-labelledby="actionTitle" aria-describedby="actionText">
+      <h2 id="actionTitle"></h2>
+      <p id="actionText"></p>
+      <p role="alert" id="providerError" hidden></p>
+      <div class="split">
+        <button id="actionCancel">Cancel</button>
+        <button class="primary" id="actionApply"></button>
+      </div>
     </dialog>
     <dialog id="confirm">
       <h2>Save this setup?</h2>
@@ -2657,7 +2689,39 @@
           opened[k] = true;
         }
       }
+      // The comparison is local to this tab. Provider selection belongs to both skills.
+      const excluded = new Set(), configured = new Set();
+      const compared = () => ids.filter(k => !excluded.has(k));
+      const edits = () => Object.fromEntries(compared().filter(k =>
+        D.saved[k] ? JSON.stringify(draft[k]) !== JSON.stringify(saved[k]) :
+          configured.has(k) || JSON.stringify(draft[k]) !== JSON.stringify(defaults())
+      ).map(k => [k, draft[k]]));
+
+      function providerActions(k) {
+        const omitted = excluded.has(k);
+        function item(action,label,hint,disabled=false) {
+          return '<button type="button" class="providerAction '+action+'" data-provider="'+k+
+            '" data-action="'+action+'"'+(disabled?' disabled':'')+'>'+label+
+            '<small>'+hint+'</small></button>';
+        }
+        const last = !omitted && compared().length === 1;
+        const toggle = item("compareOnly", omitted ? "Include in comparison" : "Exclude from comparison",
+          last ? "Keep one provider in the comparison" : "This tab only", last);
+        if (!D.token) return toggle;
+        return toggle + item("disableProvider","Disable provider",
+            ids.length===1 ? "Keep one provider active" : "Both skills · keep billing and history", ids.length===1) +
+          item("removeProfile","Remove billing profile",
+            D.saved[k] ? "Forget local rates · keep provider" : "No saved profile", !D.saved[k]);
+      }
+      function billingMenu(k) {
+        return '<details class="pop"><summary aria-label="'+names[k]+' options" title="Provider options">•••</summary><div>'+
+          providerActions(k)+'</div></details>';
+      }
       function card(k) {
+        if (excluded.has(k)) return '<article class="omitted" id="'+k+'"><div class="split"><div class="row">'+
+          icon(k)+'<div><h2>'+names[k]+'</h2><small>Excluded from this comparison</small></div></div>'+
+          '<div class="providerTools"><button class="flat" data-action="compareOnly" data-provider="'+k+
+          '">Include again</button>'+billingMenu(k)+'</div></div></article>';
         const p = draft[k],
           api = p.type === "api",
           a = chosen(k, p),
@@ -2729,11 +2793,13 @@
           icon(k) +
           "<h2>" +
           names[k] +
-          '</h2></div><div class="seg" role="group" aria-label="' +
+          '</h2></div><div class="providerTools"><div class="seg" role="group" aria-label="' +
           names[k] +
           ' billing mode">' +
           tab +
-          '</div></div><div class="fields">' +
+          '</div>'+billingMenu(k)+'</div></div>'+
+          (!D.saved[k] ? '<small class="unsavedProfile">No saved profile · Select a billing mode and save to configure.</small>' : '')+
+          '<div class="fields">' +
           fields +
           (p.type === "mixed"
             ? input(k, "api_share_pct", "% of usage billed via API", p.api_share_pct ?? 50, "", 100) +
@@ -2771,7 +2837,7 @@
         return '<div class="line split"><span>' + a + "</span><strong>" + b + "</strong></div>";
       }
       function total(obj) {
-        const parts = ids.map((k) => amount(k, obj[k]));
+        const parts = compared().map((k) => amount(k, obj[k]));
         return {
           usd: parts.reduce((t, x) => t + x.usd, 0),
           parts,
@@ -3149,17 +3215,18 @@
       }
 
       function update() {
+        const included = compared();
         const b = total(saved),
           d = total(draft);
         const delta = d.usd - b.usd,
           partial = d.unknown || b.unknown;
         const label = (x) =>
           x.unknown && !x.usd ? "Unknown" : money(x.usd) + (x.unknown ? " + ?" : "");
-        const missing = ids
+        const missing = included
           .filter((k, i) => d.parts[i].unknown || b.parts[i].unknown)
           .map((k) => names[k]);
         $("summary").innerHTML =
-          '<div class="kicker">SCENARIO · USD</div><div class="big">' +
+          '<div class="kicker">SCENARIO · USD'+(excluded.size ? " · "+included.length+" OF "+ids.length+" INCLUDED" : "")+'</div><div class="big">' +
           label(d) +
           "<span> / month</span></div><small>" +
           (partial
@@ -3171,7 +3238,7 @@
           line("Saved setup", label(b)) +
           line("Scenario", label(d)) +
           '<div id="summaryPlot"></div>' +
-          ids
+          included
             .map((k, i) =>
               line(
                 '<i class="dot" style="background:' + colors[k] + '"></i>' + names[k],
@@ -3194,14 +3261,14 @@
             values: x.parts.map((v) => (v.unknown ? null : v.usd)),
             partial: x.unknown,
           })),
-          ids,
+          included,
           "usd",
         );
         let count = 0,
           all = 0,
           known = 0,
           n = 0;
-        ids.forEach((k) => {
+        included.forEach((k) => {
           const p = draft[k],
             r = group(k),
             c = cap(p),
@@ -3237,13 +3304,13 @@
             ? count + " of " + all + " assignments priced from receipts."
             : "No run attached. Enter API values using Adjust rates.");
         $("equiv").innerHTML =
-          line("API value per run", n ? money(known) + (n < ids.length ? " + ?" : "") : "Unknown") +
+          line("API value per run", n ? money(known) + (n < included.length ? " + ?" : "") : "Unknown") +
           line(
             "List value / month",
-            n ? money(known * volume) + (n < ids.length ? " + ?" : "") : "Unknown",
+            n ? money(known * volume) + (n < included.length ? " + ?" : "") : "Unknown",
           ) +
           '<p class="hint">Estimated at list rates before discounts. Plan fees exclude overages and taxes.</p><details class="hint"><summary>Per-run values</summary>' +
-          ids
+          included
             .map((k) =>
               line(
                 names[k],
@@ -3251,12 +3318,11 @@
               ),
             )
             .join("") +
-          (Object.keys(manual).length ? "* Temporary override for both setups." : "") +
+          (included.some(k=>manual[k]!=null) ? "* Temporary override for both setups." : "") +
           "</details>";
         $("save").disabled =
           !!document.querySelector("input:invalid") ||
-          (JSON.stringify(draft) === JSON.stringify(saved) &&
-            Object.keys(D.saved).length === ids.length);
+          (D.token && !Object.keys(edits()).length);
       }
 
       function validate(obj) {
@@ -3306,7 +3372,10 @@
         const el = e.target,
           k = el.closest("article")?.id;
         if (!k) return;
-        if (el.dataset.kind) change(k, el.dataset.kind);
+        if (el.dataset.kind) {
+          configured.add(k);
+          change(k, el.dataset.kind);
+        }
         else if (el.hasAttribute("data-more")) opened[k] = !opened[k];
         else if (el.hasAttribute("data-multiple"))
           draft[k].weekly_usd = 10 * D.samples.plus.weekly_equivalent_usd;
@@ -3341,6 +3410,8 @@
         update();
       };
       $("reset").onclick = () => {
+        excluded.clear();
+        configured.clear();
         draft = copy(saved);
         manual = {};
         opened = {};
@@ -3349,16 +3420,17 @@
         display();
       };
       $("api").onclick = () => {
-        ids.forEach((k) => change(k, "api"));
+        compared().forEach((k) => { configured.add(k); change(k, "api"); });
         display();
       };
       function download() {
         if (document.querySelector("input:invalid"))
           return note("Correct the highlighted amounts first.");
-        validate(draft);
+        const selected = Object.fromEntries(compared().map(k=>[k,draft[k]]));
+        validate(selected);
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
-          new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }),
+          new Blob([JSON.stringify(selected, null, 2)], { type: "application/json" }),
         );
         a.download = "billing.json";
         a.click();
@@ -3369,8 +3441,8 @@
       $("save").textContent = D.token ? "Save setup" : "Download billing.json";
       $("save").onclick = () => {
         if (!D.token) return download();
-        $("question").textContent = "Update the local billing file with these settings?";
-        $("changes").innerHTML = ids
+        $("question").textContent = "Update these profiles in the local billing file? Other profiles stay unchanged.";
+        $("changes").innerHTML = Object.keys(edits())
           .map((k) =>
             line(
               names[k],
@@ -3386,22 +3458,26 @@
       $("yes").onclick = async () => {
         $("yes").disabled = true;
         try {
-          validate(draft);
+          const patch = edits();
+          validate(patch);
           const res = await fetch("/save", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Editor": D.token },
-            body: JSON.stringify({ before: D.saved, after: draft }),
+            body: JSON.stringify({ before: D.saved, after: patch }),
           });
           if (!res.ok) throw Error();
-          for (const k of ids) {
+          for (const k of Object.keys(patch)) {
             if (JSON.stringify(D.saved[k]) !== JSON.stringify(draft[k])) {
               D.windows = Object.fromEntries(
                 Object.entries(D.windows || {}).filter(([s, r]) => r.source !== k),
               );
             }
           }
-          saved = copy(draft);
-          D.saved = copy(saved);
+          Object.assign(D.saved, copy(patch));
+          Object.assign(saved, copy(patch));
+          for (const k of Object.keys(patch)) configured.delete(k);
+          display();
+          quotas();
           note("Saved. Refresh usage for updated plan readings.");
           update();
         } catch {
@@ -3442,6 +3518,7 @@
           }
           validate(doc);
           draft = { ...draft, ...doc };
+          Object.keys(doc).forEach(k=>configured.add(k));
           opened = {};
           display();
           note("Imported " + Object.keys(doc).length + " provider settings into the draft.");
@@ -3955,7 +4032,7 @@
               '">Resets &amp; plan</button><button data-planfor="' +
               k +
               '">Compare rates</button>' +
-              link(docs[k], k === "antigravity" ? "Quota guide" : "Account usage") +
+              link(docs[k], k === "antigravity" ? "Quota guide" : "Account usage") + providerActions(k) +
               "</div></details></div>" +
               (ordered
                 .slice(0, 2)
@@ -3999,6 +4076,65 @@
           .join("");
         $("meters").style.setProperty("--n", ids.length);
       }
+      function manageProvider(e) {
+        const button = e.target.closest("button[data-action][data-provider]");
+        if (!button || button.disabled) return;
+        const {provider:k, action} = button.dataset;
+        if (!ids.includes(k)) return;
+        if (action === "compareOnly") {
+          if (excluded.has(k)) excluded.delete(k);
+          else if (compared().length > 1) excluded.add(k);
+          else return;
+          display();
+          quotas();
+          note(names[k]+(excluded.has(k) ? " excluded from this comparison." : " included again."));
+          return;
+        }
+        if (!D.token) return;
+        const remove = action === "removeProfile";
+        const remaining = ids.filter(id=>id!==k);
+        if (remove ? !D.saved[k] : !remaining.length) return;
+        const dialog = $("providerConfirm"), apply = $("actionApply");
+        $("providerError").hidden = true;
+        $("actionTitle").textContent = remove ? "Remove "+names[k]+" billing profile?" : "Disable "+names[k]+"?";
+        $("actionText").textContent = remove
+          ? "Delete the saved plan and rates for "+names[k]+" from this local billing file. Its draft will reset. The provider stays enabled. Your subscription, usage history and other profiles stay unchanged."
+          : "Use only "+remaining.map(id=>names[id]).join(" and ")+" for future runs of both skills. Automatic detection will turn off. Billing and usage history stay saved. The dashboard will reload and discard unsaved drafts. Re-enable in Settings → Providers.";
+        apply.textContent = remove ? "Remove billing profile" : "Disable provider";
+        apply.onclick = async () => {
+          apply.disabled = $("actionCancel").disabled = true;
+          try {
+            if (remove) {
+              await postSetting("remove-profile", {before:D.saved,provider:k});
+              delete D.saved[k];
+              saved[k] = defaults();
+              draft[k] = defaults();
+              delete manual[k];
+              delete opened[k];
+              configured.delete(k);
+              dialog.close();
+              display();
+              quotas();
+              hbRender();
+              note(names[k]+" billing profile removed.");
+            } else {
+              await postSetting("providers", {providers:remaining,auto:false,before:D.enabled,automatic:D.discovery.auto});
+              location.reload();
+            }
+          } catch {
+            $("providerError").hidden = false;
+            $("providerError").textContent = "Could not apply this change. Reload the dashboard and check the saved settings.";
+          } finally {
+            apply.disabled = $("actionCancel").disabled = false;
+          }
+        };
+        dialog.showModal();
+        $("actionCancel").focus();
+      }
+      $("providerConfirm").oncancel = e => { if ($("actionApply").disabled) e.preventDefault(); };
+      $("actionCancel").onclick = () => $("providerConfirm").close();
+      $("cards").addEventListener("click", manageProvider);
+      $("meters").addEventListener("click", manageProvider);
       $("meters").onclick = (e) => {
         const b = e.target.closest("button");
         if (!b) return;

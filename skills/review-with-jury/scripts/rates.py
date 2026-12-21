@@ -180,7 +180,7 @@ def server(path, data):
             return self.reply(200,render(data, token))
 
         def do_POST(self):
-            if (self.headers.get("Host") != host or self.path not in ("/save", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
+            if (self.headers.get("Host") != host or self.path not in ("/save", "/remove-profile", "/usage", "/providers", "/boundary", "/bank", "/activity", "/preferences", "/scan", "/checks", "/active", "/category")
                     or self.headers.get("Origin") != "http://"+host
                     or self.headers.get("X-Editor") != token
                     or self.headers.get("Content-Type") != "application/json"):
@@ -200,13 +200,16 @@ def server(path, data):
                 if self.path == "/scan":
                     return self.reply(200,json.dumps(onboarding.inventory()).encode(),"application/json")
                 if self.path == "/providers":
+                    if "before" in body and (body["before"] != enabled or
+                                             body.get("automatic") != settings.automatic()):
+                        return self.reply(409)
                     if not settings.automatic() and settings.enabled() != settings.selected(enabled):
                         return self.reply(409)
                     if body.get("auto") is True:
                         seats = onboarding.use_auto(settings.native_tools())
                     else:
                         seats = settings.selected(body["providers"])
-                        onboarding.save(body["providers"])
+                        onboarding.save(body["providers"], keep_observations=True)
                     active = [PROVIDERS[s] for s in seats]
                     data.update(enabled=active,discovery=onboarding.inventory(),
                                 windows={s:data["windows"].get(s,dict(source=PROVIDERS[s],windows={})) for s in seats},
@@ -256,6 +259,13 @@ def server(path, data):
                 if (body["before"] != data["saved"] or
                         {k:v for k,v in before.items() if k in enabled} != data["saved"]):
                     return self.reply(409)
+                if self.path == "/remove-profile":
+                    name = body["provider"]
+                    require(name in enabled and name in data["saved"], "Unknown active profile")
+                    remaining = {k:v for k,v in before.items() if k != name}
+                    persist(path, remaining, before)
+                    del data["saved"][name]
+                    return self.reply(204)
                 require(set(body["after"]) <= set(enabled), "Inactive provider")
                 persist(path, {**before, **billing.validate(body["after"])}, before)
                 if path.resolve() == (settings.HOME/"billing.json").resolve():
@@ -264,7 +274,7 @@ def server(path, data):
                             seat = settings.seat(name)
                             data.get("windows",{}).pop(seat,None)
                             onboarding.mark(seat)
-                data["saved"] = body["after"]
+                data["saved"].update(body["after"])
             except (KeyError, ValueError, OSError, TypeError, RecursionError):
                 return self.reply(400)
             return self.reply(204)

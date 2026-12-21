@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"skills/review-with-jury/scripts"))
 import billing
+import settings
 import rates
 import telemetry
 
@@ -52,7 +53,9 @@ class Rates(unittest.TestCase):
         self.profile["codex"]["plan"]="</script><script>PRIVATE</script>"
         rates.persist(self.file,self.profile,{})
         args=SimpleNamespace(run=None,billing=self.file,refresh=False)
-        with patch.object(billing,"refresh",side_effect=AssertionError):
+        roster = self.file.parent/"providers.json"
+        roster.write_text('["codex"]')
+        with patch.object(settings,"HOME",self.file.parent), patch.object(billing,"refresh",side_effect=AssertionError):
             data=rates.snapshot(args,None,None)
         self.assertEqual(data["costs"],{})
         rendered=rates.render(data)
@@ -83,6 +86,80 @@ class Rates(unittest.TestCase):
         self.assertEqual(save(origin,token),204)
         self.assertEqual(save(origin,token),409)
         self.assertEqual(billing.profile(self.file),self.profile)
+
+    def test_provider_actions_preserve_independent_state(self):
+        root = self.file.parent
+        with patch.object(settings, "HOME", root):
+            profiles = dict(self.profile, claude={"type":"api"}, antigravity={"type":"api"})
+            path = root/"billing.json"
+            rates.persist(path, profiles, {})
+            enabled = ["codex", "claude"]
+            (root/"providers.json").write_text(json.dumps(enabled))
+            history = [root/"balances.json", root/"observations.json", root/"activity"/"sample.json"]
+            history[-1].parent.mkdir()
+            for file in history:
+                file.write_text('{"sample":1}')
+            before = {k:profiles[k] for k in enabled}
+            data = dict(saved=before.copy(), enabled=enabled, windows={})
+            server, url = rates.server(path, data)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+            u = urlsplit(url)
+
+            def post(action, token=u.path[1:], **body):
+                conn = http.client.HTTPConnection(u.netloc, timeout=5)
+                try:
+                    conn.request("POST", "/"+action, json.dumps(body),
+                                 {"Content-Type":"application/json", "Origin":"http://"+u.netloc, "X-Editor":token})
+                    return conn.getresponse().status
+                finally:
+                    conn.close()
+
+            self.assertEqual(post("remove-profile",token="wrong",provider="codex",before=before),403)
+            self.assertEqual(post("remove-profile",provider="codex",before={}),409)
+            self.assertEqual(post("remove-profile",provider="antigravity",before=before),400)
+            self.assertEqual(post("providers",before=enabled,automatic=False,providers=[]),400)
+            self.assertEqual(billing.profile(path),profiles)
+            self.assertEqual(post("remove-profile",provider="claude",before=before),204)
+            self.assertEqual(settings.enabled(),settings.selected(enabled))
+            self.assertEqual(post("save",before=before,after=before),409)
+            del profiles["claude"]
+            self.assertEqual(billing.profile(path),profiles)
+            self.assertEqual(post("providers",before=enabled,automatic=False,providers=["codex"]),204)
+            self.assertEqual(post("providers",before=enabled,automatic=False,providers=["claude"]),409)
+            self.assertEqual(settings.enabled(),settings.selected(["codex"]))
+            self.assertEqual(billing.profile(path),profiles)
+            self.assertEqual(post("remove-profile",provider="codex",before=self.profile),204)
+            self.assertEqual(billing.profile(path),{"antigravity":{"type":"api"}})
+            for file in history:
+                self.assertEqual(file.read_text(),'{"sample":1}')
+
+    def test_comparison_exclusions_are_temporary(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node required for dashboard JavaScript checks")
+        html = (Path(rates.__file__).parents[1]/"references/rates.html").read_text(encoding="utf-8")
+        def block(start,end):
+            return html[html.index(start):html.index(end,html.index(start))]
+        js = block("const excluded =","function providerActions") + block("function total(obj)", "const prefs =")
+        subprocess.run([node, "-"],input=js+"""
+const assert = require("node:assert/strict");
+const ids = ["claude","codex","antigravity"], defaults=()=>({type:"api"});
+const D={saved:{claude:{fee:20},codex:{fee:40}}},saved=D.saved;
+const draft={claude:{fee:30},codex:{fee:60},antigravity:defaults()};
+const amount=(_,p)=>({usd:p?.fee||0});
+excluded.add("claude");
+assert.equal(total(saved).usd,40);
+assert.equal(total(draft).usd,60);
+assert.deepEqual(edits(),{codex:{fee:60}});
+excluded.clear();
+assert.equal(total(draft).usd,90);
+assert.deepEqual(Object.keys(edits()),["claude","codex"]);
+assert.deepEqual(D.saved,{claude:{fee:20},codex:{fee:40}});
+""", encoding="utf-8",check=True)
 
     def test_resolved_sonnet_price(self):
         from datetime import date

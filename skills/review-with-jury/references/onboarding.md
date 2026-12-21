@@ -34,6 +34,18 @@ Codex reads the reported available count independently of the potentially partia
 
 A change in the reported tier, saved plan or a manually marked plan change starts fresh provider trends. Save current prices under Compare plans after an upgrade. Draft comparisons have no effect. Generic tier names can mask upgrades. If the provider silently refills a meter between samples and usage catches up, only a manual mark may reveal the interruption. Use Mark a change for each affected window. A lower bank count can reflect expiry or redemption and starts a conservative new baseline. A grant alone does not refill a window. Recent changes keeps up to 24 observations per stack. A new baseline replaces the prior chart segment. Private run receipts keep their original measurements.
 
+## Manage providers
+
+Open **Compare plans** or **Usage** and select **•••** on a provider. These actions have different scopes.
+
+| Action | Effect | How to reverse it |
+| --- | --- | --- |
+| Exclude from comparison | Temporarily omit the provider from both comparison totals, charts, workload estimates and draft exports. Its rates stay saved. Other tabs and routing are unaffected. | **Include again** restores the draft. **Reset** or reload restores all providers and discards draft edits. |
+| Disable provider | Confirm a fixed selection for both skills. The dashboard reloads and discards unsaved drafts. The provider’s billing profile, readings and history remain on disk. | Open **Settings → Providers** and reselect it or enable automatic detection, then **Apply providers**. |
+| Remove billing profile | Confirm deletion of this provider’s saved plan and rates in the current billing file. Its draft resets. The provider remains available, with usage history intact. | Choose a billing mode and save again, or import a previously exported profile. |
+
+Keep at least one provider enabled and one included in a comparison. **Save setup** applies only changed, included profiles. An unconfigured provider starts with an API example. Choose a mode explicitly to save the default. A portable HTML snapshot supports temporary comparisons only. None of these actions change subscriptions, credentials or historical receipts.
+
 ## Stackview shared dashboard
 
 Open with `python3 "$J" dashboard --usage --no-browser` and show the printed local URL in the in-app browser. Route Work exposes the same dashboard with `python3 "$R" dashboard --usage --no-browser`. Add --refresh for public prices and plan samples. Pass one closed jury run for the Run costs and Compare plans tabs. Overview covers the private index for both skills. Select any total to chart it, choose a breakdown and click a row for individual tasks. Dates use local dispatch time. Bars show active periods. Worker seconds add parallel durations. API equivalents cover priced tasks only and exclude monthly fees.

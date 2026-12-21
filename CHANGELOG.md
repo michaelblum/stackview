@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.6.1 · 2026-12-20
+
+- Open the provider menu in Compare plans or Usage to exclude a provider temporarily, disable it for both skills or remove its local billing profile.
+- Confirm persistent changes before applying them. Billing profile removal preserves provider access and usage history.
+- Save only edited profiles in the comparison. Excluded profiles retain their saved settings. Clearing a local price no longer resets a usage trend.
+
 ## v0.6.0 · 2026-12-20
 
 - Follow active reviews and routed assignments across sessions. The host can open or reuse an in-app tab. Overview polls local progress every five seconds while visible.

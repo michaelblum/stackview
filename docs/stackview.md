@@ -15,6 +15,18 @@ The category menu shows the number of runs across all dates. **Real work** opens
 
 Use `--kind work` (default), `--kind mock`, `--kind benchmark` or `--kind unclassified` on jury init and Route Work. A closed jury import accepts the same flag. Legacy summaries without a category appear under **Unclassified**. To move a run, use **Breakdown → By run**, open its title and change the category. This moves the whole run immediately. Repeat to undo. The local editor saves manual labels under `~/.config/review-with-jury/categories/` by run ID. They take priority over imports and leave receipts intact. Portable reports are read-only.
 
+## Manage providers
+
+Open **Compare plans** or **Usage** and select **•••** on a provider. These actions have different scopes.
+
+| Action | Effect | How to reverse it |
+| --- | --- | --- |
+| Exclude from comparison | Temporarily omit the provider from both comparison totals, charts, workload estimates and draft exports. Its rates stay saved. Other tabs and routing are unaffected. | **Include again** restores the draft. **Reset** or reload restores all providers and discards draft edits. |
+| Disable provider | Confirm a fixed selection for both skills. The dashboard reloads and discards unsaved drafts. The provider’s billing profile, readings and history remain on disk. | Open **Settings → Providers** and reselect it or enable automatic detection, then **Apply providers**. |
+| Remove billing profile | Confirm deletion of this provider’s saved plan and rates in the current billing file. Its draft resets. The provider remains available, with usage history intact. | Choose a billing mode and save again, or import a previously exported profile. |
+
+Keep at least one provider enabled and one included in a comparison. **Save setup** applies only changed, included profiles. An unconfigured provider starts with an API example. Choose a mode explicitly to save the default. A portable HTML snapshot supports temporary comparisons only. None of these actions change subscriptions, credentials or historical receipts.
+
 ## Choose a view
 
 The sliders at top right open Settings. System follows the device appearance. Dark and Light override it. Select Chart style here or beside a chart. Local preferences persist across launches.

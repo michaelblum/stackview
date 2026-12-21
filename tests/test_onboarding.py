@@ -125,6 +125,17 @@ class Setup(unittest.TestCase):
         self.assertNotIn("full_use_share_usd",summary["codex"])
         self.assertEqual(summary["codex"]["priced_equivalent_usd"],2)
 
+    def test_removing_billing_keeps_meter_continuity(self):
+        path = self.root/"billing.json"
+        path.write_text(json.dumps({"codex":dict(type="subscription",monthly_usd=31)}))
+        first = self.sample(1,10)
+        path.write_text("{}")
+        second = self.sample(2,14)
+        self.assertEqual(first["plan_version"],second["plan_version"])
+        self.assertEqual(len(second["history"]["weekly"]),2)
+        self.assertEqual(second["events"],[])
+        self.assertEqual(self.sample(3,18,tier="new")["events"][0]["reason"],"Provider tier changed")
+
     def test_saved_upgrade_even_with_same_generic_provider_tier(self):
         self.sample(1,10)
         (self.root/"billing.json").write_text(json.dumps({"codex":dict(
