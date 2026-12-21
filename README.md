@@ -4,7 +4,7 @@ Coordinate AI agents and track your remaining usage in one local dashboard. Use 
 
 [Download Stackview v0.8.0](https://github.com/michaelblum/stackview/releases/download/v0.8.0/stackview.zip) · [Upgrade](docs/install.md#upgrade-from-a-previous-version) · [Try the offline demo](docs/install.md#try-the-demo)
 
-![Stackview showing remaining usage, a task in progress and today's totals for a fictional project](docs/images/workspace.png)
+<a href="docs/images/workspace.png"><img src="docs/images/balances.png" width="560" alt="Weekly balances and reset times for three fictional accounts. Open the full dashboard view."></a>
 
 ## Two ways to work
 
@@ -34,7 +34,7 @@ You’ll need Python 3.10+ and an agent that supports skills.
 
 Open **Trends** to compare providers. Drag the handles to zoom in on a busy period. Hover for exact readings or choose **To reset** to see where your current pace could take you.
 
-![Three weekly balances with a draggable time range and an exact reading for each provider](docs/images/trends.png)
+<a href="docs/images/trends.png"><img src="docs/images/range.png" width="560" alt="Weekly balances with a draggable time range and a reading for each provider. Open the full dashboard view."></a>
 
 *Screenshots use fictional data. Available readings vary by account. Forecasts include activity outside Stackview.*
 
