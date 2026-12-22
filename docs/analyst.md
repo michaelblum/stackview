@@ -18,6 +18,15 @@ Choose **Enable for this visit** and select one JSONL file or JSON event array u
 
 The scanner recognizes Codex response items, Claude message content blocks and compatible tool events. It flags exact repeated calls with identical serialized arguments, explicit errors, output of at least 10,000 characters and compaction markers. Positions refer to parsed records, with up to six examples per signal. Skipped counts cover malformed lines and non-object records. Unrecognized event types are ignored. Formats vary and intentional polling can resemble wasted work.
 
+## Try the checkout demo
+
+1. Open [checkout-demo.json](../examples/checkout-demo.json) on GitHub and choose **Download raw file**. The six events are fictional.
+2. In the live dashboard, select **Analyst → Enable for this visit** and choose the downloaded file. No model call is needed.
+3. Check the three calls and three results. Event 3 repeats the first search. Its result at event 4 reports a timeout. Event 5 narrows the search to the cart and succeeds. The repeat is worth investigating, but the transcript alone cannot establish why it happened.
+4. Choose **Clear & turn off**. The report disappears. Receipt coverage and worker time come from your own ledger and can differ from the example below.
+
+[![Analyst with a fictional work ledger and two transcript findings](images/analyst.png)](images/analyst.png)
+
 ## Ask a model
 
 Choose an enabled provider or the current host under **Review settings**. Optional model and effort identifiers are preferences subject to live verification. The default requests economical selection within five minutes. **Preview brief** shows the aggregate request including stage metrics. Only a separate check adds transcript counts. Raw messages, tool arguments, file paths, project names and event positions stay out of the brief.

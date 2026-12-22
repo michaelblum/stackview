@@ -1,0 +1,8 @@
+[
+  {"type":"function_call","name":"search","arguments":{"query":"checkout"}},
+  {"type":"function_call_output","output":"Two matches in the demo store."},
+  {"type":"function_call","name":"search","arguments":{"query":"checkout"}},
+  {"type":"function_call_output","exit_code":1,"output":"Search timed out."},
+  {"type":"function_call","name":"search","arguments":{"query":"checkout","scope":"cart"}},
+  {"type":"function_call_output","output":"One match in the demo cart."}
+]

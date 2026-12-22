@@ -42,6 +42,14 @@ In **Trends**, select providers to compare their balances. Drag either handle to
 
 [Still image](docs/images/range.png) · [Full dashboard view](docs/images/trends.png)
 
+## Where did the extra calls come from?
+
+Open **Analyst** and choose **Enable for this visit**. Load the [fictional checkout transcript](examples/checkout-demo.json) to see a repeated search at event 3 and a timeout at event 4. The file stays in your browser.
+
+<a href="docs/images/analyst.png"><img src="docs/images/transcript.png" width="480" alt="Analyst flags a repeated call at event 3 and an error at event 4. Open the full Analyst dashboard."></a>
+
+[Full Analyst view](docs/images/analyst.png) · [Try the demo](docs/analyst.md#try-the-checkout-demo)
+
 ## Are my subscriptions worth it?
 
 [Compare plans](docs/stackview.md#compare-plans) shows your monthly fees alongside the estimated API cost of recorded work. Select a task count to check the receipts. If prices are missing, Stackview shows what it could price and holds off on a savings estimate. [Recover missing prices](docs/stackview.md#recover-missing-measurements) from saved runs without another model call.

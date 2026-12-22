@@ -22,6 +22,14 @@ For live validation, freeze a synthetic answer key, capture start and end readin
 
 Version 0.4 tests billing profile validation, stale saves, local request checks, mixed pricing, portable template rendering and installation. For a manual smoke test, use a new temporary directory and pass `rates --billing FILE` with a nonexistent file there. Try different scenarios and cancel a save. Verify that no profile exists until you confirm. Reload after saving, then export to a new private HTML file with `--out`. No live provider session is needed.
 
+### Public visual assets
+
+- [ ] Compare the release candidate with every image in `docs/images/`, including linked full views, README crops and the chart GIF. Regenerate affected assets when tabs, labels, layout, controls or behavior change.
+- [ ] Render the candidate with an isolated home and fictional receipts, meters and activity. Use only `examples/checkout-demo.json` for the transcript demo. Confirm the repeat and error appear at events 3 and 4.
+- [ ] Personally inspect the rendered pixels at README size and full size. Check the navigation includes Analyst, text is legible, controls are complete and no private data or paths appear. Check image metadata before staging.
+- [ ] Watch the GIF loop through provider selection, range dragging, panning, hover and reset. Check the cursor stays aligned, tooltips fit and the still alternative is current.
+- [ ] After pushing, verify the rendered GitHub README, linked full views and example download. Record the revision and the views checked.
+
 ### Stackview release checks
 
 Install all three skills under a temporary directory with `--with-router --with-analyst`. Run the installed Analyst against an isolated home. Test transcript consent with synthetic events and verify that no raw text enters the brief, notebook or network requests. Compare the Review with Jury and Route Work exports using `dashboard --out` with an isolated home. Check grouped, line, stacked and table settings across reloads, dark and light appearance, narrow screens, a single active period, missing counters and filters with no tasks. Open an insight and verify the selected evidence against the underlying records. Confirm the ZIPs include the SVG, the unrendered template and the license notices, and exclude generated activity and preferences.
